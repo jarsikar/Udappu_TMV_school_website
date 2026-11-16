@@ -46,6 +46,8 @@ const LEGACY_FIELDS_TO_UNSET = [
   'awardWon_ta',
   'awardWon_en',
   'year',
+  'attachment',
+  'attachments',
 ];
 
 const SCHEMA_FIELD_PAIRS: Record<string, Array<[string, string]>> = {
@@ -329,7 +331,7 @@ export function TeacherActionBar(props: DocumentLayoutProps) {
       const rawLegacyImages: Array<Record<string, unknown>> = [];
 
       // Single image legacy fields
-      for (const key of ['coverImage', 'mainImage', 'image', 'photo']) {
+      for (const key of ['coverImage', 'mainImage', 'image', 'photo', 'attachment']) {
         const val = doc[key];
         if (val && typeof val === 'object' && ('asset' in val || '_type' in val)) {
           rawLegacyImages.push(val as Record<string, unknown>);
@@ -337,7 +339,7 @@ export function TeacherActionBar(props: DocumentLayoutProps) {
       }
 
       // Array image legacy fields
-      for (const key of ['highlightPhotos', 'images', 'gallery', 'galleryPhotos']) {
+      for (const key of ['highlightPhotos', 'images', 'gallery', 'galleryPhotos', 'attachments']) {
         const arr = doc[key];
         if (Array.isArray(arr)) {
           for (const item of arr) {

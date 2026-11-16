@@ -1,13 +1,14 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { useLanguage } from '@/context/LanguageContext';
 import { Notice } from '@/data/mockData';
 import { useLiveNotices } from '@/sanity/client';
 import { FormattedText, cleanTitle } from '@/components/FormattedText';
+import { ImageLightboxModal } from '@/components/ImageLightboxModal';
 import {
-  Bell,
   Search,
   Calendar,
   FileText,
@@ -15,6 +16,9 @@ import {
   AlertCircle,
   ChevronRight,
   Filter,
+  Image as ImageIcon,
+  Maximize2,
+  Eye,
 } from 'lucide-react';
 
 type FilterCategory = 'All' | Notice['category'];
@@ -24,6 +28,10 @@ export default function NoticesPage() {
   const { notices } = useLiveNotices();
   const [selectedCategory, setSelectedCategory] = useState<FilterCategory>('All');
   const [searchQuery, setSearchQuery] = useState('');
+  const [activeLightbox, setActiveLightbox] = useState<{
+    photos: string[];
+    index: number;
+  } | null>(null);
 
   const categories: { key: FilterCategory; label_ta: string; label_en: string }[] = [
     { key: 'All', label_ta: 'அனைத்தும்', label_en: 'All' },
@@ -234,26 +242,113 @@ export default function NoticesPage() {
                       text={summary}
                       className="text-xs sm:text-sm text-slate-600 mb-6"
                     />
+
+                    {/* Attached Timetables & Images (Click to Zoom & View Fullscreen) */}
+                    {notice.photos && notice.photos.length > 0 && (
+                      <div className="mb-6 p-4 rounded-2xl bg-amber-50/60 border border-amber-200/90">
+                        <div className="flex items-center justify-between gap-2 mb-3">
+                          <div className="flex items-center gap-1.5 text-xs font-bold text-[#800020]">
+                            <ImageIcon className="w-4 h-4 text-amber-600" />
+                            <span>
+                              {language === 'ta'
+                                ? `இணைக்கப்பட்ட அட்டவணைகள் / படங்கள் (${notice.photos.length})`
+                                : `Attached Timetables & Sheets (${notice.photos.length})`}
+                            </span>
+                          </div>
+                          <span className="text-[11px] font-semibold text-amber-800">
+                            {language === 'ta' ? 'பெரிதாக்க கிளிக் செய்க' : 'Click to zoom'}
+                          </span>
+                        </div>
+
+                        {/* Thumbnail Grid */}
+                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                          {notice.photos.map((photo, idx) => {
+                            const sheetLabel =
+                              language === 'ta'
+                                ? `அட்டவணை ${idx + 1}`
+                                : `Sheet ${idx + 1}`;
+                            return (
+                              <button
+                                key={idx}
+                                type="button"
+                                onClick={() =>
+                                  setActiveLightbox({
+                                    photos: notice.photos!,
+                                    index: idx,
+                                  })
+                                }
+                                className="group relative rounded-xl overflow-hidden border border-amber-200 bg-white hover:border-[#800020] hover:shadow-md transition-all text-left flex flex-col cursor-pointer"
+                              >
+                                <div className="relative aspect-4/3 w-full bg-slate-100 overflow-hidden">
+                                  <Image
+                                    src={photo}
+                                    alt={`${title} - Attachment ${idx + 1}`}
+                                    fill
+                                    sizes="(max-width: 640px) 50vw, 220px"
+                                    className="object-cover group-hover:scale-105 transition-transform duration-300"
+                                  />
+                                  <div className="absolute inset-0 bg-black/0 group-hover:bg-black/25 transition-colors flex items-center justify-center">
+                                    <Maximize2 className="w-5 h-5 text-white opacity-0 group-hover:opacity-100 drop-shadow-md transition-opacity" />
+                                  </div>
+                                </div>
+                                <div className="p-2 bg-white flex items-center justify-between">
+                                  <span className="text-[11px] font-bold text-slate-800 truncate">
+                                    {sheetLabel}
+                                  </span>
+                                  <span className="text-[10px] text-amber-700 font-semibold flex items-center gap-0.5">
+                                    <Eye className="w-3 h-3" />
+                                    <span>{language === 'ta' ? 'பார்வை' : 'View'}</span>
+                                  </span>
+                                </div>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
                   </div>
 
                   {/* Actions Bar */}
-                  <div className="pt-4 border-t border-slate-100 flex items-center justify-between">
+                  <div className="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
                     <span className="text-[11px] text-slate-400 font-medium">
                       Ref ID: #{notice.id.slice(0, 8).toUpperCase()}
                     </span>
 
-                    {notice.pdfUrl && notice.pdfUrl !== '#' && (
-                      <a
-                        href={notice.pdfUrl}
-                        download={notice.pdfFilename || `circular_${notice.id.slice(0, 8)}.pdf`}
-                        className="inline-flex items-center gap-2 text-xs font-bold px-4 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 transition-colors shadow-xs cursor-pointer"
-                        title={t('downloadAttachment')}
-                      >
-                        <FileText className="w-4 h-4 text-amber-700" />
-                        <span>{t('downloadAttachment')}</span>
-                        <Download className="w-3.5 h-3.5 text-amber-700" />
-                      </a>
-                    )}
+                    <div className="flex items-center gap-2">
+                      {notice.photos && notice.photos.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setActiveLightbox({
+                              photos: notice.photos!,
+                              index: 0,
+                            })
+                          }
+                          className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors cursor-pointer"
+                          title={language === 'ta' ? 'அட்டவணைகளை முழுத்திரையில் பார்க்க' : 'View all sheets fullscreen'}
+                        >
+                          <ImageIcon className="w-3.5 h-3.5 text-amber-600" />
+                          <span>
+                            {language === 'ta'
+                              ? `அட்டவணைகள் (${notice.photos.length})`
+                              : `View Sheets (${notice.photos.length})`}
+                          </span>
+                        </button>
+                      )}
+
+                      {notice.pdfUrl && notice.pdfUrl !== '#' && (
+                        <a
+                          href={notice.pdfUrl}
+                          download={notice.pdfFilename || `circular_${notice.id.slice(0, 8)}.pdf`}
+                          className="inline-flex items-center gap-2 text-xs font-bold px-4 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 transition-colors shadow-xs cursor-pointer"
+                          title={t('downloadAttachment')}
+                        >
+                          <FileText className="w-4 h-4 text-amber-700" />
+                          <span>{t('downloadAttachment')}</span>
+                          <Download className="w-3.5 h-3.5 text-amber-700" />
+                        </a>
+                      )}
+                    </div>
                   </div>
                 </article>
               );
@@ -261,6 +356,17 @@ export default function NoticesPage() {
           </div>
         )}
       </section>
+
+      {/* Lightbox Modal for Timetable & Circular Fullscreen Reading */}
+      <ImageLightboxModal
+        isOpen={Boolean(activeLightbox)}
+        photos={activeLightbox?.photos || []}
+        currentIndex={activeLightbox?.index || 0}
+        onClose={() => setActiveLightbox(null)}
+        onSelectIndex={(index) =>
+          setActiveLightbox((prev) => (prev ? { ...prev, index } : null))
+        }
+      />
     </div>
   );
 }

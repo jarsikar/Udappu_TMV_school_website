@@ -9,6 +9,7 @@ export interface Notice {
   pdfUrl?: string;
   pdfFilename?: string;
   isUrgentTicker?: boolean;
+  photos?: string[];
 }
 
 export interface SchoolEvent {

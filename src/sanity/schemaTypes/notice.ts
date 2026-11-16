@@ -1,5 +1,6 @@
 import { defineField, defineType } from 'sanity';
 import { bilingualRequiredError, requirePairedField } from './validationHelpers';
+import { MultiPhotoUploadInput } from '../components/MultiPhotoUploadInput';
 
 export const noticeType = defineType({
   name: 'notice',
@@ -94,12 +95,53 @@ export const noticeType = defineType({
           .custom(requirePairedField('summary_ta', 'தமிழ்')),
     }),
     defineField({
+      name: 'photos',
+      title: 'Attached Images / Timetables (இணைக்கப்படும் படங்கள் / நேரச்சூசிகள்)',
+      type: 'array',
+      group: 'attachments',
+      description:
+        'தேர்வு நேர அட்டவணைகள், சுற்றறிக்கைப் படங்கள் அல்லது அறிவித்தல் புகைப்படங்களை ஒரே தடவையில் தெரிவு செய்து பதிவேற்றலாம் / Upload multiple timetable images, circular snapshots, or notice photos at once.',
+      of: [{ type: 'image', options: { hotspot: true } }],
+      options: { layout: 'grid' },
+      components: {
+        input: MultiPhotoUploadInput,
+      },
+    }),
+    defineField({
       name: 'pdfAttachment',
       title: 'PDF Circular / Attachment (PDF ஆவணம்)',
       type: 'file',
       group: 'attachments',
       description: 'சுற்றறிக்கை அல்லது மாதிரி வினாத்தாள் PDF கோப்பு (இணைக்காவிடின் பதிவிறக்க பொத்தான் காட்டப்படாது)',
       options: { accept: '.pdf,image/*' },
+    }),
+
+    // ─── Hidden Legacy Fallback Fields (Prevents "Unknown fields found" warnings) ───
+    defineField({
+      name: 'image',
+      title: 'Image (Legacy)',
+      type: 'image',
+      hidden: true,
+    }),
+    defineField({
+      name: 'attachment',
+      title: 'Attachment (Legacy)',
+      type: 'image',
+      hidden: true,
+    }),
+    defineField({
+      name: 'images',
+      title: 'Images (Legacy)',
+      type: 'array',
+      of: [{ type: 'image' }],
+      hidden: true,
+    }),
+    defineField({
+      name: 'attachments',
+      title: 'Attachments (Legacy)',
+      type: 'array',
+      of: [{ type: 'image' }],
+      hidden: true,
     }),
   ],
   preview: {
@@ -108,8 +150,9 @@ export const noticeType = defineType({
       titleEn: 'title_en',
       category: 'category',
       date: 'date',
+      media: 'photos.0.asset',
     },
-    prepare({ titleTa, titleEn, category, date }) {
+    prepare({ titleTa, titleEn, category, date, media }) {
       const categoryLabels: Record<string, string> = {
         Urgent: '🚨 Urgent (அவசரம்)',
         Exam: '📝 Exam (பரீட்சை)',
@@ -121,6 +164,7 @@ export const noticeType = defineType({
       return {
         title: titleTa || titleEn || 'புதிய அறிவித்தல் (Untitled Notice)',
         subtitle,
+        media,
       };
     },
   },

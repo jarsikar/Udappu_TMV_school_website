@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import { useLanguage } from '@/context/LanguageContext';
 import { Notice } from '@/data/mockData';
@@ -8,6 +8,7 @@ import { useLiveNotices, useLiveEvents } from '@/sanity/client';
 import { ViewMorePhotosButton } from '@/components/ViewMorePhotosButton';
 import { FormattedText, cleanTitle } from '@/components/FormattedText';
 import { SmartCoverImage } from '@/components/SmartCoverImage';
+import { ImageLightboxModal } from '@/components/ImageLightboxModal';
 import {
   Bell,
   Calendar,
@@ -16,6 +17,7 @@ import {
   MapPin,
   Download,
   AlertCircle,
+  Image as ImageIcon,
 } from 'lucide-react';
 
 export function NoticeAndEventsFeed() {
@@ -51,6 +53,10 @@ export function NoticeAndEventsFeed() {
 
   const { notices } = useLiveNotices();
   const { events } = useLiveEvents();
+  const [activeNoticeLightbox, setActiveNoticeLightbox] = useState<{
+    photos: string[];
+    index: number;
+  } | null>(null);
 
   // Show latest 4 notices (live Sanity items appear first)
   const latestNotices = notices.slice(0, 4);
@@ -138,6 +144,29 @@ export function NoticeAndEventsFeed() {
                         text={summary}
                         className="text-xs sm:text-sm text-slate-600 line-clamp-2 leading-relaxed mb-3"
                       />
+
+                      {/* Attached Timetable Photos */}
+                      {notice.photos && notice.photos.length > 0 && (
+                        <div className="mb-3">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setActiveNoticeLightbox({
+                                photos: notice.photos!,
+                                index: 0,
+                              })
+                            }
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-bold transition-colors cursor-pointer"
+                          >
+                            <ImageIcon className="w-3.5 h-3.5 text-amber-600" />
+                            <span>
+                              {language === 'ta'
+                                ? `📸 ${notice.photos.length} நேரச்சூசி / படங்கள் (பார்க்க)`
+                                : `📸 ${notice.photos.length} Timetable / Sheets (View)`}
+                            </span>
+                          </button>
+                        </div>
+                      )}
 
                       <div className="flex items-center justify-between pt-2 border-t border-slate-100">
                         <div className="flex items-center gap-2.5">
@@ -302,6 +331,17 @@ export function NoticeAndEventsFeed() {
         </div>
 
       </div>
+
+      {/* Lightbox Modal for Notice Timetable / Circular Attachments */}
+      <ImageLightboxModal
+        isOpen={Boolean(activeNoticeLightbox)}
+        photos={activeNoticeLightbox?.photos || []}
+        currentIndex={activeNoticeLightbox?.index || 0}
+        onClose={() => setActiveNoticeLightbox(null)}
+        onSelectIndex={(index) =>
+          setActiveNoticeLightbox((prev) => (prev ? { ...prev, index } : null))
+        }
+      />
     </section>
   );
 }

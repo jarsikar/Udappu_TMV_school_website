@@ -47,6 +47,11 @@ export async function getNotices(): Promise<Notice[]> {
       summary_en?: string;
       pdfUrl?: string | null;
       pdfFilename?: string | null;
+      photos?: string[];
+      image?: string;
+      attachment?: string;
+      images?: string[];
+      attachments?: string[];
     }>>(
       `*[_type == "notice"] | order(date desc, _createdAt desc) {
         _id,
@@ -57,7 +62,12 @@ export async function getNotices(): Promise<Notice[]> {
         summary_ta,
         summary_en,
         "pdfUrl": pdfAttachment.asset->url,
-        "pdfFilename": pdfAttachment.asset->originalFilename
+        "pdfFilename": pdfAttachment.asset->originalFilename,
+        "photos": photos[].asset->url,
+        "image": image.asset->url,
+        "attachment": attachment.asset->url,
+        "images": images[].asset->url,
+        "attachments": attachments[].asset->url
       }`
     );
 
@@ -75,6 +85,14 @@ export async function getNotices(): Promise<Notice[]> {
           }
         }
 
+        const allPhotos: string[] = [
+          ...(n.photos || []),
+          ...(n.image ? [n.image] : []),
+          ...(n.attachment ? [n.attachment] : []),
+          ...(n.images || []),
+          ...(n.attachments || []),
+        ].filter(Boolean);
+
         return {
           id: n._id,
           category: (n.category as Notice['category']) || 'General',
@@ -86,6 +104,7 @@ export async function getNotices(): Promise<Notice[]> {
           pdfUrl: downloadUrl,
           pdfFilename: n.pdfFilename || undefined,
           isUrgentTicker: n.category === 'Urgent',
+          photos: allPhotos,
         };
       });
 
