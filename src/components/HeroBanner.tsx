@@ -1,0 +1,117 @@
+'use client';
+
+import React from 'react';
+import Image from 'next/image';
+import Link from 'next/link';
+import { useLanguage } from '@/context/LanguageContext';
+import { mockSiteSettings } from '@/data/mockData';
+import { useLiveSiteSettings } from '@/sanity/client';
+import { ArrowRight, Bell, Sparkles, Compass } from 'lucide-react';
+
+export function HeroBanner() {
+  const { language, t } = useLanguage();
+  const { settings } = useLiveSiteSettings();
+
+  const schoolName_ta = settings.schoolName_ta?.trim() ? settings.schoolName_ta : mockSiteSettings.schoolName_ta;
+  const schoolName_en = settings.schoolName_en?.trim() ? settings.schoolName_en : mockSiteSettings.schoolName_en;
+  const motto_ta = settings.motto_ta?.trim() ? settings.motto_ta : mockSiteSettings.motto_ta;
+  const motto_en = settings.motto_en?.trim() ? settings.motto_en : mockSiteSettings.motto_en;
+  const foundedYear = settings.foundedYear || mockSiteSettings.foundedYear;
+
+  return (
+    <section className="relative min-h-[580px] lg:min-h-[640px] flex items-center justify-center overflow-hidden bg-gradient-to-br from-[#3B000E] via-[#5A0016] to-[#800020] text-white">
+      {/* Background Image with Rich Maroon Gradient Overlay */}
+      <div className="absolute inset-0 z-0">
+        <Image
+          src="/hero-entrance.png"
+          alt="பு/உடப்பு தமிழ் மகா வித்தியாலயம் பிரதான நுழைவாயில் - P/Udappu Tamil Maha Vidyalayam Main Entrance"
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover object-center scale-105 transition-transform duration-1000 ease-out"
+        />
+        {/* Layered Maroon & Dark Gradients for 100% Text Legibility */}
+        <div className="absolute inset-0 bg-gradient-to-t from-[#250009] via-[#4A0012]/85 to-[#3B000E]/75" />
+        <div className="absolute inset-0 bg-black/40 backdrop-blur-[0.5px]" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-amber-500/15 via-transparent to-transparent" />
+      </div>
+
+      {/* Hero Content */}
+      <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-20 text-center flex flex-col items-center">
+        
+        {/* Academic Heritage Pill */}
+        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-amber-400/40 text-amber-300 text-xs sm:text-sm font-semibold mb-6 shadow-lg animate-in fade-in slide-in-from-bottom-2">
+          <Sparkles className="w-4 h-4 text-amber-400" />
+          <span>{t('heroBadge')}</span>
+          <span className="text-amber-400/60">•</span>
+          <span className="text-white/90">Est. {foundedYear}</span>
+        </div>
+
+        {/* Primary School Title */}
+        <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white mb-3 drop-shadow-md">
+          {language === 'ta' ? schoolName_ta : schoolName_en}
+        </h1>
+
+        {/* Secondary Title in alternate language */}
+        <h2 className="text-lg sm:text-2xl font-medium text-amber-200/90 mb-6 tracking-wide drop-shadow-sm font-serif">
+          {language === 'ta' ? schoolName_en : schoolName_ta}
+        </h2>
+
+        {/* Motto Ribbon */}
+        <div className="inline-block bg-gradient-to-r from-amber-500/20 via-amber-500/30 to-amber-500/20 border-y border-amber-400/50 py-2 px-6 rounded-md mb-6 backdrop-blur-xs">
+          <p className="text-amber-300 font-bold text-sm sm:text-base tracking-wide italic">
+            <span className="text-amber-200/70 mr-1.5">{t('heroMottoPrefix')}</span>
+            {language === 'ta' ? motto_ta : motto_en}
+          </p>
+        </div>
+
+        {/* Vision / Subtitle */}
+        <p className="max-w-2xl text-sm sm:text-base text-slate-200 leading-relaxed mb-8 drop-shadow-xs">
+          {t('heroSubtitle')}
+        </p>
+
+        {/* Action Buttons */}
+        <div className="flex flex-wrap items-center justify-center gap-4 mb-10">
+          <a
+            href="#notices-section"
+            className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-lg bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold text-sm shadow-xl hover:shadow-amber-500/20 transition-all transform hover:-translate-y-0.5 cursor-pointer"
+          >
+            <Bell className="w-4 h-4 text-slate-900" />
+            <span>{t('heroNoticesBtn')}</span>
+            <ArrowRight className="w-4 h-4" />
+          </a>
+
+          <Link
+            href="/about"
+            className="inline-flex items-center gap-2 px-6 py-3.5 rounded-lg bg-white/10 hover:bg-white/20 text-white font-semibold text-sm border border-white/25 backdrop-blur-md transition-all hover:border-amber-400"
+          >
+            <Compass className="w-4 h-4 text-amber-400" />
+            <span>{t('heroExploreBtn')}</span>
+          </Link>
+        </div>
+
+        {/* 2026 Admissions Alert Strip */}
+        <div className="w-full max-w-xl mx-auto bg-black/40 backdrop-blur-md border border-amber-400/30 rounded-xl p-3 flex items-center justify-between gap-3 text-left">
+          <div className="flex items-center gap-3">
+            <span className="flex h-3 w-3 relative shrink-0">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-3 w-3 bg-amber-500"></span>
+            </span>
+            <span className="text-xs sm:text-sm font-semibold text-amber-100">
+              {t('admissionsBadge')}
+            </span>
+          </div>
+          <a
+            href="/grade1-application.pdf"
+            download="P_Udappu_TMV_Grade1_Application.pdf"
+            className="shrink-0 text-xs font-bold text-amber-400 hover:text-amber-300 underline flex items-center gap-1"
+          >
+            <span>{language === 'ta' ? 'விண்ணப்பப் படிவம்' : 'Download Application'}</span>
+            <ArrowRight className="w-3 h-3" />
+          </a>
+        </div>
+
+      </div>
+    </section>
+  );
+}

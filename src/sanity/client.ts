@@ -1,0 +1,641 @@
+import { createClient } from 'next-sanity';
+import imageUrlBuilder from '@sanity/image-url';
+import { useState, useEffect } from 'react';
+import {
+  mockNotices,
+  mockEvents,
+  mockAchievements,
+  mockSiteSettings,
+  mockGallery,
+  Notice,
+  SchoolEvent,
+  Achievement,
+  SiteSettings,
+  GalleryItem,
+} from '@/data/mockData';
+
+export const projectId = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID || '2x82k58u';
+export const dataset = process.env.NEXT_PUBLIC_SANITY_DATASET || 'production';
+export const apiVersion = process.env.NEXT_PUBLIC_SANITY_API_VERSION || '2025-01-01';
+
+// Set useCdn: false so newly published documents in /admin appear instantly without caching delays
+export const client = createClient({
+  projectId,
+  dataset,
+  apiVersion,
+  useCdn: false,
+});
+
+const builder = imageUrlBuilder(client);
+
+export function urlFor(source: Parameters<typeof builder.image>[0]) {
+  return builder.image(source);
+}
+
+/**
+ * Fetch Notices from live Sanity CMS, mapping fields and prepending at top of mockData
+ */
+export async function getNotices(): Promise<Notice[]> {
+  try {
+    const rawNotices = await client.fetch<Array<{
+      _id: string;
+      category?: string;
+      title_ta?: string;
+      title_en?: string;
+      date?: string;
+      summary_ta?: string;
+      summary_en?: string;
+      pdfUrl?: string | null;
+      pdfFilename?: string | null;
+    }>>(
+      `*[_type == "notice"] | order(date desc, _createdAt desc) {
+        _id,
+        category,
+        title_ta,
+        title_en,
+        date,
+        summary_ta,
+        summary_en,
+        "pdfUrl": pdfAttachment.asset->url,
+        "pdfFilename": pdfAttachment.asset->originalFilename
+      }`
+    );
+
+    if (rawNotices && rawNotices.length > 0) {
+      const liveNotices: Notice[] = rawNotices.map((n) => {
+        let downloadUrl: string | undefined = undefined;
+        if (n.pdfUrl && n.pdfUrl.trim() !== '' && n.pdfUrl !== '#') {
+          if (n.pdfUrl.includes('cdn.sanity.io')) {
+            const param = n.pdfFilename ? `?dl=${encodeURIComponent(n.pdfFilename)}` : '?dl=';
+            downloadUrl = n.pdfUrl.includes('?')
+              ? `${n.pdfUrl}&dl=${n.pdfFilename ? encodeURIComponent(n.pdfFilename) : ''}`
+              : `${n.pdfUrl}${param}`;
+          } else {
+            downloadUrl = n.pdfUrl;
+          }
+        }
+
+        return {
+          id: n._id,
+          category: (n.category as Notice['category']) || 'General',
+          title_ta: n.title_ta || n.title_en || '',
+          title_en: n.title_en || n.title_ta || '',
+          date: n.date || new Date().toISOString().split('T')[0],
+          summary_ta: n.summary_ta || n.summary_en || '',
+          summary_en: n.summary_en || n.summary_ta || '',
+          pdfUrl: downloadUrl,
+          pdfFilename: n.pdfFilename || undefined,
+          isUrgentTicker: n.category === 'Urgent',
+        };
+      });
+
+      // Avoid duplicates with mockData, prepending live Sanity items at the top!
+      const filteredMock = mockNotices.filter(
+        (m) => !liveNotices.some((ln) => ln.id === m.id)
+      );
+      return [...liveNotices, ...filteredMock];
+    }
+  } catch (err) {
+    console.warn('Sanity notices fetch fallback to mockData:', err);
+  }
+  return mockNotices;
+}
+
+/**
+ * Automatically generate a URL slug from the English Title (title_en)
+ * slugified into lowercase words with hyphens + a short suffix from _id,
+ * falling back to _id if title is missing.
+ */
+export function generateEventSlug(
+  titleEn?: string,
+  id?: string,
+  legacySlug?: string
+): string {
+  if (legacySlug && legacySlug.trim()) {
+    return legacySlug.trim().toLowerCase();
+  }
+
+  const cleanId = (id || '').replace(/^drafts\./, '').replace(/[^a-zA-Z0-9]/g, '');
+  const idSuffix = cleanId ? cleanId.slice(-6).toLowerCase() : '';
+
+  if (titleEn && titleEn.trim()) {
+    const slugified = titleEn
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9\s-]/g, '')
+      .replace(/\s+/g, '-')
+      .replace(/-+/g, '-')
+      .replace(/^-+|-+$/g, '');
+
+    if (slugified) {
+      return idSuffix ? `${slugified}-${idSuffix}` : slugified;
+    }
+  }
+
+  return cleanId ? `event-${cleanId}` : 'event';
+}
+
+/**
+ * Automatically generate a URL slug for an Achievement from the English Title
+ * (title_en) slugified into lowercase words with hyphens + a short suffix from _id,
+ * falling back to _id if title is missing.
+ */
+export function generateAchievementSlug(
+  titleEn?: string,
+  id?: string
+): string {
+  const cleanId = (id || '').replace(/^drafts\./, '').replace(/[^a-zA-Z0-9]/g, '');
+  const idSuffix = cleanId ? cleanId.slice(-6).toLowerCase() : '';
+
+  if (titleEn && titleEn.trim()) {
+    const slugified = titleEn
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9\s-]/g, '')
+      .replace(/\s+/g, '-')
+      .replace(/-+/g, '-')
+      .replace(/^-+|-+$/g, '');
+
+    if (slugified) {
+      return idSuffix ? `${slugified}-${idSuffix}` : slugified;
+    }
+  }
+
+  return cleanId ? `achievement-${cleanId}` : 'achievement';
+}
+
+/**
+ * Fetch Events from live Sanity CMS, mapping fields and prepending at top of mockData
+ */
+export async function getEvents(): Promise<SchoolEvent[]> {
+  try {
+    const rawEvents = await client.fetch<Array<{
+      _id: string;
+      slug?: string;
+      title_ta?: string;
+      title_en?: string;
+      eventDate?: string;
+      category?: string;
+      location_ta?: string;
+      location_en?: string;
+      summary_ta?: string;
+      summary_en?: string;
+      article_ta?: string;
+      article_en?: string;
+      photos?: string[];
+      coverImage?: string;
+      highlightPhotos?: string[];
+      galleryPhotos?: string[];
+      morePhotosUrl?: string;
+    }>>(
+      `*[_type == "event"] | order(eventDate desc, _createdAt desc) {
+        _id,
+        "slug": slug.current,
+        title_ta,
+        title_en,
+        eventDate,
+        category,
+        location_ta,
+        location_en,
+        summary_ta,
+        summary_en,
+        article_ta,
+        article_en,
+        "photos": photos[].asset->url,
+        "coverImage": coverImage.asset->url,
+        "highlightPhotos": highlightPhotos[].asset->url,
+        "galleryPhotos": galleryPhotos[].asset->url,
+        morePhotosUrl
+      }`
+    );
+
+    if (rawEvents && rawEvents.length > 0) {
+      const liveEvents: SchoolEvent[] = rawEvents.map((e) => {
+        // Collect all photos from unified photos array or legacy fields
+        const allPhotos: string[] = [
+          ...(e.photos || []),
+          ...(e.coverImage ? [e.coverImage] : []),
+          ...(e.highlightPhotos || []),
+          ...(e.galleryPhotos || []),
+        ].filter(Boolean);
+
+        const coverImage = allPhotos[0] || e.coverImage || '';
+
+        const eventSlug = generateEventSlug(e.title_en, e._id, e.slug);
+
+        return {
+          id: e._id,
+          slug: eventSlug,
+          title_ta: e.title_ta || e.title_en || '',
+          title_en: e.title_en || e.title_ta || '',
+          eventDate: e.eventDate || new Date().toISOString().split('T')[0],
+          coverImage,
+          summary_ta: e.summary_ta || e.article_ta || '',
+          summary_en: e.summary_en || e.article_en || '',
+          category: (e.category as SchoolEvent['category']) || 'Academics',
+          location_ta: e.location_ta || 'பாடசாலை வளாகம்',
+          location_en: e.location_en || 'School Campus',
+          article_ta: e.article_ta || e.summary_ta || '',
+          article_en: e.article_en || e.summary_en || '',
+          photos: allPhotos,
+          highlightPhotos: allPhotos,
+          galleryPhotos: allPhotos,
+          morePhotosUrl: e.morePhotosUrl?.trim() || undefined,
+        };
+      });
+
+      const filteredMock = mockEvents.filter(
+        (m) => !liveEvents.some((le) => le.id === m.id || le.slug === m.slug)
+      );
+      return [...liveEvents, ...filteredMock];
+    }
+  } catch (err) {
+    console.warn('Sanity events fetch fallback to mockData:', err);
+  }
+  return mockEvents;
+}
+
+/**
+ * Fetch Achievements from live Sanity CMS, mapping fields and prepending at top of mockData
+ */
+export async function getAchievements(): Promise<Achievement[]> {
+  try {
+    const rawAchievements = await client.fetch<Array<{
+      _id: string;
+      titleTa?: string;
+      titleEn?: string;
+      descriptionTa?: string;
+      descriptionEn?: string;
+      date?: string;
+      year?: number;
+      photos?: string[];
+      photo?: string;
+      coverImage?: string;
+      mainImage?: string;
+      highlightPhotos?: string[];
+      morePhotosUrl?: string;
+      // legacy fields
+      studentOrTeam_ta?: string;
+      studentOrTeam_en?: string;
+      competition_ta?: string;
+      competition_en?: string;
+      awardWon_ta?: string;
+      awardWon_en?: string;
+      category?: string;
+    }>>(
+      `*[_type == "achievement"] | order(date desc, year desc, _createdAt desc) {
+        _id,
+        titleTa,
+        titleEn,
+        descriptionTa,
+        descriptionEn,
+        date,
+        year,
+        studentOrTeam_ta,
+        studentOrTeam_en,
+        competition_ta,
+        competition_en,
+        awardWon_ta,
+        awardWon_en,
+        category,
+        "photos": photos[].asset->url,
+        "photo": photo.asset->url,
+        "coverImage": coverImage.asset->url,
+        "mainImage": mainImage.asset->url,
+        "highlightPhotos": highlightPhotos[].asset->url,
+        morePhotosUrl
+      }`
+    );
+
+    if (rawAchievements && rawAchievements.length > 0) {
+      const liveAchievements: Achievement[] = rawAchievements.map((a) => {
+        // Collect all photos from unified photos array or legacy fields
+        const allPhotos: string[] = Array.from(
+          new Set(
+            [
+              ...(a.photos || []),
+              ...(a.coverImage ? [a.coverImage] : []),
+              ...(a.mainImage ? [a.mainImage] : []),
+              ...(a.photo ? [a.photo] : []),
+              ...(a.highlightPhotos || []),
+            ].filter(Boolean)
+          )
+        );
+
+        const primaryPhoto = allPhotos[0] || '';
+
+        const title_ta =
+          a.titleTa ||
+          [a.studentOrTeam_ta, a.awardWon_ta].filter(Boolean).join(' - ') ||
+          a.titleEn ||
+          a.studentOrTeam_en ||
+          '';
+
+        const title_en =
+          a.titleEn ||
+          [a.studentOrTeam_en, a.awardWon_en].filter(Boolean).join(' - ') ||
+          a.titleTa ||
+          a.studentOrTeam_ta ||
+          '';
+
+        const description_ta =
+          a.descriptionTa ||
+          [a.competition_ta, a.awardWon_ta].filter(Boolean).join(' • ') ||
+          a.descriptionEn ||
+          '';
+
+        const description_en =
+          a.descriptionEn ||
+          [a.competition_en, a.awardWon_en].filter(Boolean).join(' • ') ||
+          a.descriptionTa ||
+          '';
+
+        const date =
+          a.date ||
+          (a.year ? `${a.year}-01-01` : new Date().toISOString().split('T')[0]);
+
+        return {
+          id: a._id,
+          slug: generateAchievementSlug(title_en, a._id),
+          title_ta,
+          title_en,
+          description_ta,
+          description_en,
+          date,
+          photos: allPhotos,
+          morePhotosUrl: a.morePhotosUrl?.trim() || undefined,
+
+          // Legacy fields for backwards compatibility
+          studentOrTeam_ta: a.studentOrTeam_ta || title_ta,
+          studentOrTeam_en: a.studentOrTeam_en || title_en,
+          competition_ta: a.competition_ta || description_ta,
+          competition_en: a.competition_en || description_en,
+          awardWon_ta: a.awardWon_ta || title_ta,
+          awardWon_en: a.awardWon_en || title_en,
+          category: (a.category as Achievement['category']) || 'academic',
+          year: a.year || (a.date ? new Date(a.date).getFullYear() : 2026),
+          photo: primaryPhoto,
+          highlightPhotos: allPhotos,
+        };
+      });
+
+      const filteredMock = mockAchievements
+        .filter((m) => !liveAchievements.some((la) => la.id === m.id))
+        .map((m) => ({
+          ...m,
+          slug: m.slug || generateAchievementSlug(m.title_en, m.id),
+        }));
+      return [...liveAchievements, ...filteredMock];
+    }
+  } catch (err) {
+    console.warn('Sanity achievements fetch fallback to mockData:', err);
+  }
+  return mockAchievements.map((m) => ({
+    ...m,
+    slug: m.slug || generateAchievementSlug(m.title_en, m.id),
+  }));
+}
+
+/**
+ * Fetch Site Settings with instant fallback to mockData
+ */
+export async function getSiteSettings(): Promise<SiteSettings> {
+  try {
+    const settings = await client.fetch<Partial<SiteSettings>>(
+      `*[_type == "siteSettings"][0] {
+        schoolName_ta,
+        schoolName_en,
+        motto_ta,
+        motto_en,
+        principalName_ta,
+        principalName_en,
+        "principalPhoto": principalPhoto.asset->url,
+        principalMessage_ta,
+        principalMessage_en,
+        phone,
+        email,
+        address_ta,
+        address_en,
+        urgentTicker_ta,
+        urgentTicker_en,
+        totalStudents,
+        totalTeachers,
+        foundedYear,
+        awardsCount
+      }`
+    );
+    if (settings) {
+      const cleaned: Partial<SiteSettings> = {};
+      (Object.keys(settings) as Array<keyof SiteSettings>).forEach((key) => {
+        const val = settings[key];
+        if (typeof val === 'string') {
+          if (val.trim() !== '') {
+            (cleaned as Record<string, unknown>)[key] = val.trim();
+          }
+        } else if (typeof val === 'number') {
+          if (val > 0) {
+            (cleaned as Record<string, unknown>)[key] = val;
+          }
+        } else if (val !== null && val !== undefined) {
+          (cleaned as Record<string, unknown>)[key] = val;
+        }
+      });
+
+      return {
+        ...mockSiteSettings,
+        ...cleaned,
+      } as SiteSettings;
+    }
+  } catch (err) {
+    console.warn('Sanity siteSettings fetch fallback to mockData:', err);
+  }
+  return mockSiteSettings;
+}
+
+/**
+ * Fetch Gallery Albums from live Sanity CMS, incorporating event photos
+ */
+export async function getGallery(): Promise<GalleryItem[]> {
+  try {
+    const rawEvents = await client.fetch<Array<{
+      _id: string;
+      title_ta?: string;
+      title_en?: string;
+      category?: string;
+      photos?: string[];
+      coverImage?: string;
+      highlightPhotos?: string[];
+      galleryPhotos?: string[];
+    }>>(
+      `*[_type == "event" && (defined(photos) || defined(coverImage))] | order(eventDate desc) {
+        _id,
+        title_ta,
+        title_en,
+        category,
+        "photos": photos[].asset->url,
+        "coverImage": coverImage.asset->url,
+        "highlightPhotos": highlightPhotos[].asset->url,
+        "galleryPhotos": galleryPhotos[].asset->url
+      }`
+    );
+
+    if (rawEvents && rawEvents.length > 0) {
+      const liveAlbums: GalleryItem[] = [];
+      for (const e of rawEvents) {
+        const photos = [
+          ...(e.photos || []),
+          ...(e.coverImage ? [e.coverImage] : []),
+          ...(e.highlightPhotos && e.highlightPhotos.length > 0
+            ? e.highlightPhotos
+            : e.galleryPhotos || []),
+        ].filter(Boolean);
+
+        if (photos.length === 0) continue;
+
+        liveAlbums.push({
+          id: e._id,
+          title_ta: e.title_ta || e.title_en || '',
+          title_en: e.title_en || e.title_ta || '',
+          category:
+            e.category === 'Sports'
+              ? 'Sports'
+              : e.category === 'Co-Curricular'
+              ? 'Culture'
+              : 'Academics',
+          imageUrl: photos[0],
+          photosCount: photos.length,
+          photos: photos,
+        });
+      }
+
+      return [...liveAlbums, ...mockGallery];
+    }
+  } catch (err) {
+    console.warn('Sanity gallery fetch fallback to mockData:', err);
+  }
+  return mockGallery;
+}
+
+/* =========================================================================
+   React Hooks for dynamic Client-Side rendering and immediate live updates
+   ========================================================================= */
+
+export function useLiveNotices() {
+  const [notices, setNotices] = useState<Notice[]>(mockNotices);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let mounted = true;
+    getNotices()
+      .then((data) => {
+        if (mounted) {
+          setNotices(data);
+          setLoading(false);
+        }
+      })
+      .catch(() => {
+        if (mounted) setLoading(false);
+      });
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  return { notices, loading };
+}
+
+export function useLiveEvents() {
+  const [events, setEvents] = useState<SchoolEvent[]>(mockEvents);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let mounted = true;
+    getEvents()
+      .then((data) => {
+        if (mounted) {
+          setEvents(data);
+          setLoading(false);
+        }
+      })
+      .catch(() => {
+        if (mounted) setLoading(false);
+      });
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  return { events, loading };
+}
+
+export function useLiveAchievements() {
+  const [achievements, setAchievements] = useState<Achievement[]>(mockAchievements);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let mounted = true;
+    getAchievements()
+      .then((data) => {
+        if (mounted) {
+          setAchievements(data);
+          setLoading(false);
+        }
+      })
+      .catch(() => {
+        if (mounted) setLoading(false);
+      });
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  return { achievements, loading };
+}
+
+export function useLiveSiteSettings() {
+  const [settings, setSettings] = useState<SiteSettings>(mockSiteSettings);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let mounted = true;
+    getSiteSettings()
+      .then((data) => {
+        if (mounted) {
+          setSettings(data);
+          setLoading(false);
+        }
+      })
+      .catch(() => {
+        if (mounted) setLoading(false);
+      });
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  return { settings, loading };
+}
+
+export function useLiveGallery() {
+  const [gallery, setGallery] = useState<GalleryItem[]>(mockGallery);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let mounted = true;
+    getGallery()
+      .then((data) => {
+        if (mounted) {
+          setGallery(data);
+          setLoading(false);
+        }
+      })
+      .catch(() => {
+        if (mounted) setLoading(false);
+      });
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  return { gallery, loading };
+}
