@@ -25,7 +25,7 @@ type FilterCategory = 'All' | Notice['category'];
 
 export default function NoticesPage() {
   const { language, t, getLocalized } = useLanguage();
-  const { notices } = useLiveNotices();
+  const { notices, loading } = useLiveNotices();
   const [selectedCategory, setSelectedCategory] = useState<FilterCategory>('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [activeLightbox, setActiveLightbox] = useState<{
@@ -171,27 +171,47 @@ export default function NoticesPage() {
 
       {/* 3. Notices Grid */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        {filteredNotices.length === 0 ? (
-          <div className="bg-white rounded-3xl p-12 text-center border border-slate-200 shadow-sm max-w-xl mx-auto">
-            <AlertCircle className="w-12 h-12 text-slate-400 mx-auto mb-3" />
-            <h3 className="text-lg font-bold text-slate-800 mb-1">
-              {t('noNoticesMatched')}
-            </h3>
-            <p className="text-xs text-slate-500 mb-4">
-              {language === 'ta'
-                ? 'தயவுசெய்து வேறு தேடல் சொற்களைப் பயன்படுத்தி மீண்டும் முயற்சிக்கவும்.'
-                : 'Please try searching with different keywords or clear the category filter.'}
+        {loading && notices.length === 0 ? (
+          <div className="bg-white rounded-3xl p-12 text-center border border-slate-200 shadow-sm max-w-xl mx-auto animate-pulse">
+            <p className="text-sm font-semibold text-slate-400">
+              {language === 'ta' ? 'அறிவித்தல்கள் ஏற்றப்படுகின்றன...' : 'Loading notices...'}
             </p>
-            <button
-              onClick={() => {
-                setSearchQuery('');
-                setSelectedCategory('All');
-              }}
-              className="text-xs font-bold px-4 py-2 rounded-xl bg-[#800020] text-white hover:bg-[#5A0016]"
-            >
-              Reset Filters
-            </button>
           </div>
+        ) : filteredNotices.length === 0 ? (
+          notices.length === 0 ? (
+            <div className="bg-white rounded-3xl p-12 text-center border border-slate-200 shadow-sm max-w-xl mx-auto">
+              <AlertCircle className="w-12 h-12 text-slate-400 mx-auto mb-3" />
+              <h3 className="text-lg font-bold text-slate-800 mb-1">
+                {language === 'ta' ? 'தற்போது புதிய அறிவித்தல்கள் எதுவும் இல்லை.' : 'No notices posted at this time.'}
+              </h3>
+              <p className="text-xs text-slate-500">
+                {language === 'ta'
+                  ? 'பாடசாலையின் உத்தியோகபூர்வ அறிவித்தல்கள் மற்றும் சுற்றறிக்கைகள் வெளியிடப்படும்போது இங்கு உடனுக்குடன் தோன்றும்.'
+                  : 'Official school notices and circulars will appear here once published.'}
+              </p>
+            </div>
+          ) : (
+            <div className="bg-white rounded-3xl p-12 text-center border border-slate-200 shadow-sm max-w-xl mx-auto">
+              <AlertCircle className="w-12 h-12 text-slate-400 mx-auto mb-3" />
+              <h3 className="text-lg font-bold text-slate-800 mb-1">
+                {t('noNoticesMatched')}
+              </h3>
+              <p className="text-xs text-slate-500 mb-4">
+                {language === 'ta'
+                  ? 'தயவுசெய்து வேறு தேடல் சொற்களைப் பயன்படுத்தி மீண்டும் முயற்சிக்கவும்.'
+                  : 'Please try searching with different keywords or clear the category filter.'}
+              </p>
+              <button
+                onClick={() => {
+                  setSearchQuery('');
+                  setSelectedCategory('All');
+                }}
+                className="text-xs font-bold px-4 py-2 rounded-xl bg-[#800020] text-white hover:bg-[#5A0016] cursor-pointer"
+              >
+                Reset Filters
+              </button>
+            </div>
+          )
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {filteredNotices.map((notice) => {

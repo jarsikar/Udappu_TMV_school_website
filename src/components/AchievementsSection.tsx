@@ -12,7 +12,7 @@ import { Trophy, Calendar, ArrowRight, Camera } from 'lucide-react';
 
 export function AchievementsSection() {
   const { language, t, getLocalized } = useLanguage();
-  const { achievements } = useLiveAchievements();
+  const { achievements, loading } = useLiveAchievements();
 
   return (
     <section className="py-20 bg-gradient-to-b from-[#FAF8F5] to-white relative overflow-hidden">
@@ -39,111 +39,133 @@ export function AchievementsSection() {
         </div>
 
         {/* Achievements Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {achievements.slice(0, 6).map((item) => {
-            const title = cleanTitle(
-              getLocalized(item, 'title') ||
-                item.title_ta ||
-                item.title_en ||
-                getLocalized(item, 'studentOrTeam') ||
-                ''
-            );
+        {loading && achievements.length === 0 ? (
+          <div className="max-w-2xl mx-auto p-12 rounded-3xl border border-dashed border-slate-200 text-center bg-white/70 backdrop-blur-xs animate-pulse">
+            <p className="text-sm font-semibold text-slate-400">
+              {language === 'ta' ? 'சாதனைகள் ஏற்றப்படுகின்றன...' : 'Loading achievements...'}
+            </p>
+          </div>
+        ) : achievements.length === 0 ? (
+          <div className="max-w-2xl mx-auto p-12 rounded-3xl border border-dashed border-amber-200 text-center bg-amber-50/40 backdrop-blur-xs">
+            <div className="w-14 h-14 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center mx-auto mb-4 border border-amber-200 shadow-sm">
+              <Trophy className="w-7 h-7 text-amber-600" />
+            </div>
+            <h3 className="text-base font-bold text-slate-800 mb-1">
+              {language === 'ta' ? 'தற்போது சாதனைகள் பதிவுகள் எதுவும் இல்லை.' : 'No achievements posted yet.'}
+            </h3>
+            <p className="text-xs sm:text-sm text-slate-500 max-w-md mx-auto">
+              {language === 'ta'
+                ? 'பாடசாலையின் கல்வி, விளையாட்டு மற்றும் இணைப்பாடவிதான சாதனைகள் விரைவில் இங்கு பகிரப்படும்.'
+                : 'School academic, sports, and co-curricular achievements will be updated here shortly.'}
+            </p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {achievements.slice(0, 6).map((item) => {
+              const title = cleanTitle(
+                getLocalized(item, 'title') ||
+                  item.title_ta ||
+                  item.title_en ||
+                  getLocalized(item, 'studentOrTeam') ||
+                  ''
+              );
 
-            const description =
-              getLocalized(item, 'description') ||
-              item.description_ta ||
-              item.description_en ||
-              [getLocalized(item, 'competition'), getLocalized(item, 'awardWon')].filter(Boolean).join(' • ') ||
-              '';
+              const description =
+                getLocalized(item, 'description') ||
+                item.description_ta ||
+                item.description_en ||
+                [getLocalized(item, 'competition'), getLocalized(item, 'awardWon')].filter(Boolean).join(' • ') ||
+                '';
 
-            const coverPhoto =
-              (item.photos && item.photos[0]) ||
-              item.photo ||
-              '';
+              const coverPhoto =
+                (item.photos && item.photos[0]) ||
+                item.photo ||
+                '';
 
-            const displayDate = item.date || (item.year ? String(item.year) : '');
-            const photosCount =
-              (item.photos && item.photos.length) ||
-              (item.highlightPhotos && item.highlightPhotos.length) ||
-              (item.photo ? 1 : 0);
-            const detailUrl = `/achievements/${item.slug || item.id}`;
+              const displayDate = item.date || (item.year ? String(item.year) : '');
+              const photosCount =
+                (item.photos && item.photos.length) ||
+                (item.highlightPhotos && item.highlightPhotos.length) ||
+                (item.photo ? 1 : 0);
+              const detailUrl = `/achievements/${item.slug || item.id}`;
 
-            return (
-              <div
-                key={item.id}
-                className="bg-white rounded-3xl border border-slate-200 shadow-md hover:shadow-2xl hover:border-amber-400 transition-all duration-300 overflow-hidden flex flex-col justify-between group transform hover:-translate-y-1.5"
-              >
-                <div>
-                  {/* Photo & Badges */}
-                  <div className="relative h-56 w-full overflow-hidden bg-slate-900">
-                    <SmartCoverImage
-                      src={coverPhoto}
-                      alt={title}
-                      title={title}
-                      description={description}
-                      category={item.category}
-                      searchContext={`${item.title_ta} ${item.title_en} ${item.description_ta} ${item.description_en}`}
-                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                      className="object-cover group-hover:scale-105 transition-transform duration-500"
-                    />
-                    {coverPhoto && (
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent pointer-events-none" />
-                    )}
+              return (
+                <div
+                  key={item.id}
+                  className="bg-white rounded-3xl border border-slate-200 shadow-md hover:shadow-2xl hover:border-amber-400 transition-all duration-300 overflow-hidden flex flex-col justify-between group transform hover:-translate-y-1.5"
+                >
+                  <div>
+                    {/* Photo & Badges */}
+                    <div className="relative h-56 w-full overflow-hidden bg-slate-900">
+                      <SmartCoverImage
+                        src={coverPhoto}
+                        alt={title}
+                        title={title}
+                        description={description}
+                        category={item.category}
+                        searchContext={`${item.title_ta} ${item.title_en} ${item.description_ta} ${item.description_en}`}
+                        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                        className="object-cover group-hover:scale-105 transition-transform duration-500"
+                      />
+                      {coverPhoto && (
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent pointer-events-none" />
+                      )}
 
-                    {/* Date Pill (Top Left) */}
-                    {displayDate && (
-                      <div className="absolute top-3 left-3 z-20 bg-[#800020] text-amber-300 text-[11px] font-bold px-2.5 py-1 rounded-md shadow-md border border-amber-400/30 flex items-center gap-1.5">
-                        <Calendar className="w-3 h-3 text-amber-300" />
-                        <span>{displayDate}</span>
+                      {/* Date Pill (Top Left) */}
+                      {displayDate && (
+                        <div className="absolute top-3 left-3 z-20 bg-[#800020] text-amber-300 text-[11px] font-bold px-2.5 py-1 rounded-md shadow-md border border-amber-400/30 flex items-center gap-1.5">
+                          <Calendar className="w-3 h-3 text-amber-300" />
+                          <span>{displayDate}</span>
+                        </div>
+                      )}
+
+                      {/* Photos Count Badge (Top Right) */}
+                      {photosCount > 1 && (
+                        <div className="absolute top-3 right-3 z-20 bg-black/60 backdrop-blur-xs text-amber-300 text-[11px] font-bold px-2.5 py-1 rounded-md border border-white/20 flex items-center gap-1">
+                          <Camera className="w-3 h-3 text-amber-300" />
+                          <span>{photosCount}</span>
+                        </div>
+                      )}
+
+                      {/* Category Pill (Bottom Left) */}
+                      <div className="absolute bottom-3 left-3 z-20 flex items-center gap-1.5 text-xs text-amber-300 font-medium drop-shadow-sm">
+                        <Trophy className="w-3 h-3 text-amber-400" />
+                        <span>{getAchievementCategoryLabel(item.category, language)}</span>
                       </div>
-                    )}
+                    </div>
 
-                    {/* Photos Count Badge (Top Right) */}
-                    {photosCount > 1 && (
-                      <div className="absolute top-3 right-3 z-20 bg-black/60 backdrop-blur-xs text-amber-300 text-[11px] font-bold px-2.5 py-1 rounded-md border border-white/20 flex items-center gap-1">
-                        <Camera className="w-3 h-3 text-amber-300" />
-                        <span>{photosCount}</span>
-                      </div>
-                    )}
+                    {/* Card Details: Title & Small Summary */}
+                    <div className="p-6 space-y-3">
+                      <Link href={detailUrl} className="block group-hover:text-[#800020]">
+                        <h3 className="font-extrabold text-slate-900 group-hover:text-[#800020] text-lg leading-snug line-clamp-2 transition-colors">
+                          {title}
+                        </h3>
+                      </Link>
 
-                    {/* Category Pill (Bottom Left) */}
-                    <div className="absolute bottom-3 left-3 z-20 flex items-center gap-1.5 text-xs text-amber-300 font-medium drop-shadow-sm">
-                      <Trophy className="w-3 h-3 text-amber-400" />
-                      <span>{getAchievementCategoryLabel(item.category, language)}</span>
+                      <FormattedText
+                        text={description}
+                        className="text-xs sm:text-sm text-slate-600 line-clamp-3"
+                      />
                     </div>
                   </div>
 
-                  {/* Card Details: Title & Small Summary */}
-                  <div className="p-6 space-y-3">
-                    <Link href={detailUrl} className="block group-hover:text-[#800020]">
-                      <h3 className="font-extrabold text-slate-900 group-hover:text-[#800020] text-lg leading-snug line-clamp-2 transition-colors">
-                        {title}
-                      </h3>
-                    </Link>
+                  {/* Footer Action: View More Photos & Read More */}
+                  <div className="px-6 pb-6 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <ViewMorePhotosButton url={item.morePhotosUrl} size="sm" />
 
-                    <FormattedText
-                      text={description}
-                      className="text-xs sm:text-sm text-slate-600 line-clamp-3"
-                    />
+                    <Link
+                      href={detailUrl}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-[#800020] font-bold text-xs border border-amber-300 transition-colors ml-auto"
+                    >
+                      <span>{t('eventReadMore')}</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </Link>
                   </div>
                 </div>
-
-                {/* Footer Action: View More Photos & Read More */}
-                <div className="px-6 pb-6 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <ViewMorePhotosButton url={item.morePhotosUrl} size="sm" />
-
-                  <Link
-                    href={detailUrl}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-[#800020] font-bold text-xs border border-amber-300 transition-colors ml-auto"
-                  >
-                    <span>{t('eventReadMore')}</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
-                </div>
-              </div>
-            );
-          })}
-        </div>
+              );
+            })}
+          </div>
+        )}
 
         {/* View All CTA */}
         <div className="mt-14 text-center">

@@ -29,7 +29,7 @@ type CategoryFilter = 'All' | string;
 
 export default function AchievementsPage() {
   const { language, t, getLocalized } = useLanguage();
-  const { achievements } = useLiveAchievements();
+  const { achievements, loading } = useLiveAchievements();
   const [selectedYear, setSelectedYear] = useState<YearFilter>('All');
   const [selectedCategory, setSelectedCategory] = useState<CategoryFilter>('All');
   const [searchQuery, setSearchQuery] = useState('');
@@ -207,27 +207,48 @@ export default function AchievementsPage() {
 
       {/* 3. Achievements Grid (Structured identically to Events Page) */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        {filteredAchievements.length === 0 ? (
-          <div className="bg-white rounded-3xl p-12 text-center border border-slate-200 shadow-sm max-w-md mx-auto">
-            <Trophy className="w-12 h-12 text-slate-300 mx-auto mb-3" />
-            <h3 className="text-base font-bold text-slate-800 mb-1">
-              {t('noAchievementsMatched')}
-            </h3>
-            <p className="text-xs text-slate-500 mb-4">
-              {language === 'ta'
-                ? 'தேடலை மாற்றி அமைத்து மீண்டும் முயற்சிக்கவும்.'
-                : 'Try adjusting your search criteria or resetting filters.'}
+        {loading && achievements.length === 0 ? (
+          <div className="bg-white rounded-3xl p-12 text-center border border-slate-200 shadow-sm max-w-md mx-auto animate-pulse">
+            <p className="text-sm font-semibold text-slate-400">
+              {language === 'ta' ? 'சாதனைகள் ஏற்றப்படுகின்றன...' : 'Loading achievements...'}
             </p>
-            <button
-              onClick={() => {
-                setSelectedYear('All');
-                setSearchQuery('');
-              }}
-              className="text-xs font-bold px-4 py-2 rounded-xl bg-[#800020] text-white hover:bg-[#5A0016] transition-colors cursor-pointer"
-            >
-              {language === 'ta' ? 'வடிகட்டியை மீட்டமைக்க' : 'Reset Filters'}
-            </button>
           </div>
+        ) : filteredAchievements.length === 0 ? (
+          achievements.length === 0 ? (
+            <div className="bg-white rounded-3xl p-12 text-center border border-slate-200 shadow-sm max-w-md mx-auto">
+              <Trophy className="w-12 h-12 text-slate-300 mx-auto mb-3" />
+              <h3 className="text-base font-bold text-slate-800 mb-1">
+                {language === 'ta' ? 'தற்போது சாதனைகள் பதிவுகள் எதுவும் இல்லை.' : 'No achievements posted yet.'}
+              </h3>
+              <p className="text-xs text-slate-500">
+                {language === 'ta'
+                  ? 'மாணவர்கள் மற்றும் பாடசாலையின் புதிய சாதனைகள் விரைவில் இங்கு பகிரப்படும்.'
+                  : 'Student and school achievements will be shared here shortly.'}
+              </p>
+            </div>
+          ) : (
+            <div className="bg-white rounded-3xl p-12 text-center border border-slate-200 shadow-sm max-w-md mx-auto">
+              <Trophy className="w-12 h-12 text-slate-300 mx-auto mb-3" />
+              <h3 className="text-base font-bold text-slate-800 mb-1">
+                {t('noAchievementsMatched')}
+              </h3>
+              <p className="text-xs text-slate-500 mb-4">
+                {language === 'ta'
+                  ? 'தேடலை மாற்றி அமைத்து மீண்டும் முயற்சிக்கவும்.'
+                  : 'Try adjusting your search criteria or resetting filters.'}
+              </p>
+              <button
+                onClick={() => {
+                  setSelectedYear('All');
+                  setSelectedCategory('All');
+                  setSearchQuery('');
+                }}
+                className="text-xs font-bold px-4 py-2 rounded-xl bg-[#800020] text-white hover:bg-[#5A0016] transition-colors cursor-pointer"
+              >
+                {language === 'ta' ? 'வடிகட்டியை மீட்டமைக்க' : 'Reset Filters'}
+              </button>
+            </div>
+          )
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             {filteredAchievements.map((item) => {

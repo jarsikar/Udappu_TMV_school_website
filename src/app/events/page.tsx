@@ -24,7 +24,7 @@ type EventFilter = 'All' | SchoolEvent['category'];
 
 export default function EventsPage() {
   const { language, t, getLocalized } = useLanguage();
-  const { events } = useLiveEvents();
+  const { events, loading } = useLiveEvents();
   const [selectedCategory, setSelectedCategory] = useState<EventFilter>('All');
   const [activeLightbox, setActiveLightbox] = useState<{
     photos: string[];
@@ -106,8 +106,45 @@ export default function EventsPage() {
 
       {/* 3. Event Cards Grid */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          {filteredEvents.map((event) => {
+        {loading && events.length === 0 ? (
+          <div className="bg-white rounded-3xl p-12 text-center border border-slate-200 shadow-sm max-w-xl mx-auto animate-pulse">
+            <p className="text-sm font-semibold text-slate-400">
+              {language === 'ta' ? 'நிகழ்வுகள் ஏற்றப்படுகின்றன...' : 'Loading events...'}
+            </p>
+          </div>
+        ) : filteredEvents.length === 0 ? (
+          events.length === 0 ? (
+            <div className="bg-white rounded-3xl p-12 text-center border border-slate-200 shadow-sm max-w-xl mx-auto">
+              <Calendar className="w-12 h-12 text-slate-300 mx-auto mb-3" />
+              <h3 className="text-lg font-bold text-slate-800 mb-1">
+                {language === 'ta' ? 'தற்போது வரவிருக்கும் நிகழ்வுகள் எதுவும் இல்லை.' : 'No events scheduled at this time.'}
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-500">
+                {language === 'ta'
+                  ? 'பாடசாலையின் புதிய நிகழ்வுகள், போட்டிகள் மற்றும் விழாக்கள் பற்றிய விபரங்கள் இங்கு பகிரப்படும்.'
+                  : 'School events, competitions, and celebration details will be updated here.'}
+              </p>
+            </div>
+          ) : (
+            <div className="bg-white rounded-3xl p-12 text-center border border-slate-200 shadow-sm max-w-xl mx-auto">
+              <Calendar className="w-12 h-12 text-slate-300 mx-auto mb-3" />
+              <h3 className="text-lg font-bold text-slate-800 mb-1">
+                {language === 'ta' ? 'இவ்வகையில் நிகழ்வுகள் எதுவும் இல்லை.' : 'No events found in this category.'}
+              </h3>
+              <p className="text-xs text-slate-500 mb-4">
+                {language === 'ta' ? 'தயவுசெய்து வேறு வகையைத் தெரிவு செய்யவும்.' : 'Please select a different category.'}
+              </p>
+              <button
+                onClick={() => setSelectedCategory('All')}
+                className="text-xs font-bold px-4 py-2 rounded-xl bg-[#800020] text-white hover:bg-[#5A0016] cursor-pointer"
+              >
+                {language === 'ta' ? 'அனைத்து நிகழ்வுகளையும் பார்க்க' : 'View All Events'}
+              </button>
+            </div>
+          )
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            {filteredEvents.map((event) => {
             const title = cleanTitle(getLocalized(event, 'title'));
             const summary = getLocalized(event, 'summary');
             const location = getLocalized(event, 'location');
@@ -237,6 +274,7 @@ export default function EventsPage() {
             );
           })}
         </div>
+        )}
       </section>
 
       {/* Lightbox Modal */}

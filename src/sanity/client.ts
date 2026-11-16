@@ -2,11 +2,7 @@ import { createClient } from 'next-sanity';
 import { createImageUrlBuilder } from '@sanity/image-url';
 import { useState, useEffect } from 'react';
 import {
-  mockNotices,
-  mockEvents,
-  mockAchievements,
   mockSiteSettings,
-  mockGallery,
   Notice,
   SchoolEvent,
   Achievement,
@@ -108,16 +104,13 @@ export async function getNotices(): Promise<Notice[]> {
         };
       });
 
-      // Avoid duplicates with mockData, prepending live Sanity items at the top!
-      const filteredMock = mockNotices.filter(
-        (m) => !liveNotices.some((ln) => ln.id === m.id)
-      );
-      return [...liveNotices, ...filteredMock];
+      return liveNotices;
     }
+    return [];
   } catch (err) {
-    console.warn('Sanity notices fetch fallback to mockData:', err);
+    console.warn('Sanity notices fetch error:', err);
+    return [];
   }
-  return mockNotices;
 }
 
 /**
@@ -263,15 +256,13 @@ export async function getEvents(): Promise<SchoolEvent[]> {
         };
       });
 
-      const filteredMock = mockEvents.filter(
-        (m) => !liveEvents.some((le) => le.id === m.id || le.slug === m.slug)
-      );
-      return [...liveEvents, ...filteredMock];
+      return liveEvents;
     }
+    return [];
   } catch (err) {
-    console.warn('Sanity events fetch fallback to mockData:', err);
+    console.warn('Sanity events fetch error:', err);
+    return [];
   }
-  return mockEvents;
 }
 
 /**
@@ -398,21 +389,13 @@ export async function getAchievements(): Promise<Achievement[]> {
         };
       });
 
-      const filteredMock = mockAchievements
-        .filter((m) => !liveAchievements.some((la) => la.id === m.id))
-        .map((m) => ({
-          ...m,
-          slug: m.slug || generateAchievementSlug(m.title_en, m.id),
-        }));
-      return [...liveAchievements, ...filteredMock];
+      return liveAchievements;
     }
+    return [];
   } catch (err) {
-    console.warn('Sanity achievements fetch fallback to mockData:', err);
+    console.warn('Sanity achievements fetch error:', err);
+    return [];
   }
-  return mockAchievements.map((m) => ({
-    ...m,
-    slug: m.slug || generateAchievementSlug(m.title_en, m.id),
-  }));
 }
 
 /**
@@ -527,12 +510,13 @@ export async function getGallery(): Promise<GalleryItem[]> {
         });
       }
 
-      return [...liveAlbums, ...mockGallery];
+      return liveAlbums;
     }
+    return [];
   } catch (err) {
-    console.warn('Sanity gallery fetch fallback to mockData:', err);
+    console.warn('Sanity gallery fetch error:', err);
+    return [];
   }
-  return mockGallery;
 }
 
 /* =========================================================================
@@ -540,7 +524,7 @@ export async function getGallery(): Promise<GalleryItem[]> {
    ========================================================================= */
 
 export function useLiveNotices() {
-  const [notices, setNotices] = useState<Notice[]>(mockNotices);
+  const [notices, setNotices] = useState<Notice[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -564,7 +548,7 @@ export function useLiveNotices() {
 }
 
 export function useLiveEvents() {
-  const [events, setEvents] = useState<SchoolEvent[]>(mockEvents);
+  const [events, setEvents] = useState<SchoolEvent[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -588,7 +572,7 @@ export function useLiveEvents() {
 }
 
 export function useLiveAchievements() {
-  const [achievements, setAchievements] = useState<Achievement[]>(mockAchievements);
+  const [achievements, setAchievements] = useState<Achievement[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -636,7 +620,7 @@ export function useLiveSiteSettings() {
 }
 
 export function useLiveGallery() {
-  const [gallery, setGallery] = useState<GalleryItem[]>(mockGallery);
+  const [gallery, setGallery] = useState<GalleryItem[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {

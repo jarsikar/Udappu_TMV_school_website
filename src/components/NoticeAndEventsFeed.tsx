@@ -51,8 +51,8 @@ export function NoticeAndEventsFeed() {
     }
   };
 
-  const { notices } = useLiveNotices();
-  const { events } = useLiveEvents();
+  const { notices, loading: noticesLoading } = useLiveNotices();
+  const { events, loading: eventsLoading } = useLiveEvents();
   const [activeNoticeLightbox, setActiveNoticeLightbox] = useState<{
     photos: string[];
     index: number;
@@ -99,105 +99,127 @@ export function NoticeAndEventsFeed() {
 
               {/* Notice Cards List */}
               <div className="space-y-4">
-                {latestNotices.map((notice) => {
-                  const title = cleanTitle(getLocalized(notice, 'title'));
-                  const summary = getLocalized(notice, 'summary');
-                  const isUrgent = notice.category === 'Urgent';
+                {noticesLoading && latestNotices.length === 0 ? (
+                  <div className="p-8 rounded-2xl border border-dashed border-slate-200 text-center bg-slate-50/50 animate-pulse">
+                    <p className="text-xs font-semibold text-slate-400">
+                      {language === 'ta' ? 'அறிவித்தல்கள் ஏற்றப்படுகின்றன...' : 'Loading notices...'}
+                    </p>
+                  </div>
+                ) : latestNotices.length === 0 ? (
+                  <div className="p-8 rounded-2xl border border-dashed border-slate-200 text-center bg-slate-50/50">
+                    <Bell className="w-8 h-8 text-slate-300 mx-auto mb-2" />
+                    <p className="text-sm font-semibold text-slate-700">
+                      {language === 'ta'
+                        ? 'தற்போது புதிய அறிவித்தல்கள் எதுவும் இல்லை.'
+                        : 'No active notices at this time.'}
+                    </p>
+                    <p className="text-xs text-slate-400 mt-1">
+                      {language === 'ta'
+                        ? 'பாடசாலையின் புதிய அறிவித்தல்கள் வெளியிடப்படும் போது இங்கு காண்பிக்கப்படும்.'
+                        : 'New school circulars and announcements will appear here once published.'}
+                    </p>
+                  </div>
+                ) : (
+                  latestNotices.map((notice) => {
+                    const title = cleanTitle(getLocalized(notice, 'title'));
+                    const summary = getLocalized(notice, 'summary');
+                    const isUrgent = notice.category === 'Urgent';
 
-                  return (
-                    <article
-                      key={notice.id}
-                      className={`p-5 rounded-2xl border transition-all duration-200 bg-white hover:shadow-lg ${
-                        isUrgent
-                          ? 'border-red-300 bg-red-50/20'
-                          : 'border-slate-200 hover:border-amber-400/60'
-                      }`}
-                    >
-                      <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-                        <div className="flex items-center gap-2">
-                          <span
-                            className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold border uppercase tracking-wider ${getCategoryBadge(
-                              notice.category
-                            )}`}
-                          >
-                            {getCategoryLabel(notice.category)}
-                          </span>
-                          {isUrgent && (
-                            <span className="flex items-center gap-1 text-[11px] text-red-600 font-semibold">
-                              <AlertCircle className="w-3 h-3" />
-                              <span>{language === 'ta' ? 'முக்கியமானது' : 'High Priority'}</span>
+                    return (
+                      <article
+                        key={notice.id}
+                        className={`p-5 rounded-2xl border transition-all duration-200 bg-white hover:shadow-lg ${
+                          isUrgent
+                            ? 'border-red-300 bg-red-50/20'
+                            : 'border-slate-200 hover:border-amber-400/60'
+                        }`}
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                          <div className="flex items-center gap-2">
+                            <span
+                              className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold border uppercase tracking-wider ${getCategoryBadge(
+                                notice.category
+                              )}`}
+                            >
+                              {getCategoryLabel(notice.category)}
                             </span>
+                            {isUrgent && (
+                              <span className="flex items-center gap-1 text-[11px] text-red-600 font-semibold">
+                                <AlertCircle className="w-3 h-3" />
+                                <span>{language === 'ta' ? 'முக்கியமானது' : 'High Priority'}</span>
+                              </span>
+                            )}
+                          </div>
+
+                          <div className="flex items-center gap-1.5 text-xs text-slate-500 font-medium">
+                            <Calendar className="w-3.5 h-3.5 text-amber-600" />
+                            <span>{notice.date}</span>
+                          </div>
+                        </div>
+
+                        <h3 className="text-base font-bold text-slate-900 mb-1.5 hover:text-[#800020] transition-colors leading-snug">
+                          {title}
+                        </h3>
+
+                        <FormattedText
+                          text={summary}
+                          className="text-xs sm:text-sm text-slate-600 line-clamp-2 leading-relaxed mb-3"
+                        />
+
+                        {/* Attached Timetable Photos */}
+                        {notice.photos && notice.photos.length > 0 && (
+                          <div className="mb-3">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setActiveNoticeLightbox({
+                                  photos: notice.photos!,
+                                  index: 0,
+                                })
+                              }
+                              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-bold transition-colors cursor-pointer"
+                            >
+                              <ImageIcon className="w-3.5 h-3.5 text-amber-600" />
+                              <span>
+                                {language === 'ta'
+                                  ? `📸 ${notice.photos.length} நேரச்சூசி / படங்கள் (பார்க்க)`
+                                  : `📸 ${notice.photos.length} Timetable / Sheets (View)`}
+                              </span>
+                            </button>
+                          </div>
+                        )}
+
+                        <div className="flex items-center justify-between pt-2 border-t border-slate-100">
+                          <div className="flex items-center gap-2.5">
+                            <Link
+                              href={`/notices#${notice.id}`}
+                              className="text-xs font-semibold text-[#800020] hover:underline flex items-center gap-1"
+                            >
+                              <span>{language === 'ta' ? 'முழு விபரம்' : 'View Details'}</span>
+                              <ArrowRight className="w-3 h-3" />
+                            </Link>
+                            <span className="text-[10px] text-slate-400 font-medium">
+                              #{notice.id.slice(0, 8).toUpperCase()}
+                            </span>
+                          </div>
+
+                          {notice.pdfUrl && notice.pdfUrl !== '#' && (
+                            <a
+                              href={notice.pdfUrl}
+                              download={notice.pdfFilename || `circular_${notice.id.slice(0, 8)}.pdf`}
+                              className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 transition-colors cursor-pointer"
+                              title={t('downloadAttachment')}
+                            >
+                              <FileText className="w-3.5 h-3.5 text-amber-700" />
+                              <span>{t('downloadAttachment')}</span>
+                              <Download className="w-3 h-3 text-amber-700" />
+                            </a>
                           )}
                         </div>
-
-                        <div className="flex items-center gap-1.5 text-xs text-slate-500 font-medium">
-                          <Calendar className="w-3.5 h-3.5 text-amber-600" />
-                          <span>{notice.date}</span>
-                        </div>
-                      </div>
-
-                      <h3 className="text-base font-bold text-slate-900 mb-1.5 hover:text-[#800020] transition-colors leading-snug">
-                        {title}
-                      </h3>
-
-                      <FormattedText
-                        text={summary}
-                        className="text-xs sm:text-sm text-slate-600 line-clamp-2 leading-relaxed mb-3"
-                      />
-
-                      {/* Attached Timetable Photos */}
-                      {notice.photos && notice.photos.length > 0 && (
-                        <div className="mb-3">
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setActiveNoticeLightbox({
-                                photos: notice.photos!,
-                                index: 0,
-                              })
-                            }
-                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-bold transition-colors cursor-pointer"
-                          >
-                            <ImageIcon className="w-3.5 h-3.5 text-amber-600" />
-                            <span>
-                              {language === 'ta'
-                                ? `📸 ${notice.photos.length} நேரச்சூசி / படங்கள் (பார்க்க)`
-                                : `📸 ${notice.photos.length} Timetable / Sheets (View)`}
-                            </span>
-                          </button>
-                        </div>
-                      )}
-
-                      <div className="flex items-center justify-between pt-2 border-t border-slate-100">
-                        <div className="flex items-center gap-2.5">
-                          <Link
-                            href={`/notices#${notice.id}`}
-                            className="text-xs font-semibold text-[#800020] hover:underline flex items-center gap-1"
-                          >
-                            <span>{language === 'ta' ? 'முழு விபரம்' : 'View Details'}</span>
-                            <ArrowRight className="w-3 h-3" />
-                          </Link>
-                          <span className="text-[10px] text-slate-400 font-medium">
-                            #{notice.id.slice(0, 8).toUpperCase()}
-                          </span>
-                        </div>
-
-                        {notice.pdfUrl && notice.pdfUrl !== '#' && (
-                          <a
-                            href={notice.pdfUrl}
-                            download={notice.pdfFilename || `circular_${notice.id.slice(0, 8)}.pdf`}
-                            className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 transition-colors cursor-pointer"
-                            title={t('downloadAttachment')}
-                          >
-                            <FileText className="w-3.5 h-3.5 text-amber-700" />
-                            <span>{t('downloadAttachment')}</span>
-                            <Download className="w-3 h-3 text-amber-700" />
-                          </a>
-                        )}
-                      </div>
-                    </article>
-                  );
-                })}
+                      </article>
+                    );
+                  })
+                )}
               </div>
             </div>
 
@@ -242,78 +264,96 @@ export function NoticeAndEventsFeed() {
 
               {/* Event Cards List */}
               <div className="space-y-5">
-                {latestEvents.map((event) => {
-                  const title = cleanTitle(getLocalized(event, 'title'));
-                  const summary = getLocalized(event, 'summary');
-                  const location = getLocalized(event, 'location');
-                  const coverPhoto =
-                    event.coverImage ||
-                    (event.photos && event.photos[0]) ||
-                    (event.highlightPhotos && event.highlightPhotos[0]) ||
-                    '';
+                {eventsLoading && latestEvents.length === 0 ? (
+                  <div className="p-8 rounded-2xl border border-dashed border-slate-200 text-center bg-slate-50/50 animate-pulse">
+                    <p className="text-xs font-semibold text-slate-400">
+                      {language === 'ta' ? 'நிகழ்வுகள் ஏற்றப்படுகின்றன...' : 'Loading events...'}
+                    </p>
+                  </div>
+                ) : latestEvents.length === 0 ? (
+                  <div className="p-8 rounded-2xl border border-dashed border-slate-200 text-center bg-slate-50/50">
+                    <Calendar className="w-8 h-8 text-slate-300 mx-auto mb-2" />
+                    <p className="text-sm font-semibold text-slate-700">
+                      {language === 'ta' ? 'தற்போது வரவிருக்கும் நிகழ்வுகள் எதுவும் இல்லை.' : 'No events scheduled at this time.'}
+                    </p>
+                    <p className="text-xs text-slate-400 mt-1">
+                      {language === 'ta' ? 'பாடசாலையின் புதிய நிகழ்வுகள் மற்றும் செய்திகள் இங்கு பகிரப்படும்.' : 'Upcoming school events and news updates will appear here.'}
+                    </p>
+                  </div>
+                ) : (
+                  latestEvents.map((event) => {
+                    const title = cleanTitle(getLocalized(event, 'title'));
+                    const summary = getLocalized(event, 'summary');
+                    const location = getLocalized(event, 'location');
+                    const coverPhoto =
+                      event.coverImage ||
+                      (event.photos && event.photos[0]) ||
+                      (event.highlightPhotos && event.highlightPhotos[0]) ||
+                      '';
 
-                  return (
-                    <article
-                      key={event.id}
-                      className="group bg-white rounded-2xl border border-slate-200 overflow-hidden hover:border-amber-400 hover:shadow-xl transition-all duration-300 flex flex-col sm:flex-row"
-                    >
-                      {/* Event Cover Image */}
-                      <div className="relative w-full sm:w-44 h-40 sm:h-auto shrink-0 overflow-hidden bg-slate-900">
-                        <SmartCoverImage
-                          src={coverPhoto}
-                          alt={title}
-                          title={title}
-                          description={summary}
-                          category={event.category}
-                          searchContext={`${event.title_ta} ${event.title_en} ${event.summary_ta} ${event.summary_en} ${event.article_ta || ''} ${event.article_en || ''}`}
-                          sizes="(max-width: 640px) 100vw, 180px"
-                          variant="compact"
-                          className="object-cover group-hover:scale-105 transition-transform duration-500"
-                        />
-                        <div className="absolute top-2 left-2 z-20 bg-gradient-to-b from-[#800020] to-[#5A0016] text-white px-2 py-1 rounded-md text-[11px] font-bold shadow-md">
-                          {event.eventDate}
+                    return (
+                      <article
+                        key={event.id}
+                        className="group bg-white rounded-2xl border border-slate-200 overflow-hidden hover:border-amber-400 hover:shadow-xl transition-all duration-300 flex flex-col sm:flex-row"
+                      >
+                        {/* Event Cover Image */}
+                        <div className="relative w-full sm:w-44 h-40 sm:h-auto shrink-0 overflow-hidden bg-slate-900">
+                          <SmartCoverImage
+                            src={coverPhoto}
+                            alt={title}
+                            title={title}
+                            description={summary}
+                            category={event.category}
+                            searchContext={`${event.title_ta} ${event.title_en} ${event.summary_ta} ${event.summary_en} ${event.article_ta || ''} ${event.article_en || ''}`}
+                            sizes="(max-width: 640px) 100vw, 180px"
+                            variant="compact"
+                            className="object-cover group-hover:scale-105 transition-transform duration-500"
+                          />
+                          <div className="absolute top-2 left-2 z-20 bg-gradient-to-b from-[#800020] to-[#5A0016] text-white px-2 py-1 rounded-md text-[11px] font-bold shadow-md">
+                            {event.eventDate}
+                          </div>
                         </div>
-                      </div>
 
-                      {/* Content */}
-                      <div className="p-4 flex flex-col justify-between flex-1">
-                        <div>
-                          <div className="flex items-center gap-2 mb-1.5">
-                            <span className="text-[10px] font-bold uppercase tracking-wider text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
-                              {event.category}
-                            </span>
-                            {location && (
-                              <span className="flex items-center gap-1 text-[11px] text-slate-500">
-                                <MapPin className="w-3 h-3 text-amber-600" />
-                                <span className="truncate max-w-[140px]">{location}</span>
+                        {/* Content */}
+                        <div className="p-4 flex flex-col justify-between flex-1">
+                          <div>
+                            <div className="flex items-center gap-2 mb-1.5">
+                              <span className="text-[10px] font-bold uppercase tracking-wider text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
+                                {event.category}
                               </span>
-                            )}
+                              {location && (
+                                <span className="flex items-center gap-1 text-[11px] text-slate-500">
+                                  <MapPin className="w-3 h-3 text-amber-600" />
+                                  <span className="truncate max-w-[140px]">{location}</span>
+                                </span>
+                              )}
+                            </div>
+
+                            <h3 className="font-bold text-slate-900 text-sm group-hover:text-[#800020] transition-colors line-clamp-2 leading-snug mb-1">
+                              {title}
+                            </h3>
+
+                            <FormattedText
+                              text={summary}
+                              className="text-xs text-slate-600 line-clamp-2 leading-relaxed"
+                            />
                           </div>
 
-                          <h3 className="font-bold text-slate-900 text-sm group-hover:text-[#800020] transition-colors line-clamp-2 leading-snug mb-1">
-                            {title}
-                          </h3>
-
-                          <FormattedText
-                            text={summary}
-                            className="text-xs text-slate-600 line-clamp-2 leading-relaxed"
-                          />
+                          <div className="pt-3 mt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                            <ViewMorePhotosButton url={event.morePhotosUrl} size="sm" />
+                            <Link
+                              href={`/events/${event.slug}`}
+                              className="inline-flex items-center gap-1 text-xs font-bold text-[#800020] hover:text-[#5A0016] ml-auto"
+                            >
+                              <span>{t('eventReadMore')}</span>
+                              <ArrowRight className="w-3.5 h-3.5" />
+                            </Link>
+                          </div>
                         </div>
-
-                        <div className="pt-3 mt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
-                          <ViewMorePhotosButton url={event.morePhotosUrl} size="sm" />
-                          <Link
-                            href={`/events/${event.slug}`}
-                            className="inline-flex items-center gap-1 text-xs font-bold text-[#800020] hover:text-[#5A0016] ml-auto"
-                          >
-                            <span>{t('eventReadMore')}</span>
-                            <ArrowRight className="w-3.5 h-3.5" />
-                          </Link>
-                        </div>
-                      </div>
-                    </article>
-                  );
-                })}
+                      </article>
+                    );
+                  })
+                )}
               </div>
             </div>
 

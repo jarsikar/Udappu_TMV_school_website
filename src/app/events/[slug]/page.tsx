@@ -28,7 +28,7 @@ function EventDetailContent({
 }) {
   const { slug } = React.use(params);
   const { language, t, getLocalized } = useLanguage();
-  const { events } = useLiveEvents();
+  const { events, loading } = useLiveEvents();
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
   const decodedSlug = decodeURIComponent(slug).toLowerCase().trim();
@@ -77,6 +77,16 @@ function EventDetailContent({
       }`;
     }
   }, [cleanResolvedTitle, language]);
+
+  if (loading && !event) {
+    return (
+      <div className="min-h-[60vh] flex items-center justify-center p-8 bg-[#FAF8F5]">
+        <div className="animate-pulse text-[#800020] font-bold text-sm tracking-wide">
+          {language === 'ta' ? 'விபரங்கள் ஏற்றப்படுகின்றன...' : 'Loading details...'}
+        </div>
+      </div>
+    );
+  }
 
   if (!event) {
     return (

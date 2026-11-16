@@ -29,7 +29,7 @@ function AchievementDetailContent({
 }) {
   const { slug } = React.use(params);
   const { language, t, getLocalized } = useLanguage();
-  const { achievements } = useLiveAchievements();
+  const { achievements, loading } = useLiveAchievements();
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
   const decoded = decodeURIComponent(slug).toLowerCase().trim();
@@ -87,6 +87,16 @@ function AchievementDetailContent({
       }`;
     }
   }, [cleanResolvedTitle, language]);
+
+  if (loading && !achievement) {
+    return (
+      <div className="min-h-[60vh] flex items-center justify-center p-8 bg-[#FAF8F5]">
+        <div className="animate-pulse text-[#800020] font-bold text-sm tracking-wide">
+          {language === 'ta' ? 'விபரங்கள் ஏற்றப்படுகின்றன...' : 'Loading details...'}
+        </div>
+      </div>
+    );
+  }
 
   if (!achievement) {
     return (

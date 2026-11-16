@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 import { useLanguage } from '@/context/LanguageContext';
 import { mockSiteSettings } from '@/data/mockData';
 import { useLiveNotices, useLiveSiteSettings } from '@/sanity/client';
+import { cleanTitle } from './FormattedText';
 import { SchoolCrest } from './SchoolCrest';
 import {
   Phone,
@@ -37,13 +38,14 @@ export function Header() {
 
   // Pick live urgent notice first, fallback to siteSettings ticker
   const latestUrgentNotice = notices.find((n) => n.category === 'Urgent');
-  const urgentText = latestUrgentNotice
+  const rawUrgentText = latestUrgentNotice
     ? language === 'ta'
       ? latestUrgentNotice.title_ta
       : latestUrgentNotice.title_en
     : language === 'ta'
     ? (settings.urgentTicker_ta?.trim() ? settings.urgentTicker_ta : mockSiteSettings.urgentTicker_ta)
     : (settings.urgentTicker_en?.trim() ? settings.urgentTicker_en : mockSiteSettings.urgentTicker_en);
+  const urgentText = cleanTitle(rawUrgentText);
 
   const phone = settings.phone?.trim() ? settings.phone : mockSiteSettings.phone;
   const email = settings.email?.trim() ? settings.email : mockSiteSettings.email;
