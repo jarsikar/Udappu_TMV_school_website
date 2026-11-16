@@ -22,7 +22,7 @@ import {
   Maximize2,
 } from 'lucide-react';
 
-export default function AchievementDetailPage({
+function AchievementDetailContent({
   params,
 }: {
   params: Promise<{ slug: string }>;
@@ -315,5 +315,25 @@ export default function AchievementDetailPage({
         </div>
       </div>
     </article>
+  );
+}
+
+export default function AchievementDetailPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  return (
+    <React.Suspense
+      fallback={
+        <div className="w-full bg-[#FAF8F5] min-h-screen py-20 flex items-center justify-center">
+          <div className="animate-pulse text-[#800020] font-bold text-sm tracking-wide">
+            ஏற்றப்படுகிறது... / Loading Achievement...
+          </div>
+        </div>
+      }
+    >
+      <AchievementDetailContent params={params} />
+    </React.Suspense>
   );
 }

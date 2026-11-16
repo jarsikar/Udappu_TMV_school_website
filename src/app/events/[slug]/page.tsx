@@ -21,7 +21,7 @@ import {
   Maximize2,
 } from 'lucide-react';
 
-export default function EventDetailPage({
+function EventDetailContent({
   params,
 }: {
   params: Promise<{ slug: string }>;
@@ -303,5 +303,25 @@ export default function EventDetailPage({
         </div>
       </div>
     </article>
+  );
+}
+
+export default function EventDetailPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  return (
+    <React.Suspense
+      fallback={
+        <div className="w-full bg-[#FAF8F5] min-h-screen py-20 flex items-center justify-center">
+          <div className="animate-pulse text-[#800020] font-bold text-sm tracking-wide">
+            ஏற்றப்படுகிறது... / Loading Event...
+          </div>
+        </div>
+      }
+    >
+      <EventDetailContent params={params} />
+    </React.Suspense>
   );
 }
