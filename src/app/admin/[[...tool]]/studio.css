@@ -1,0 +1,204 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   பு/உடப்பு தமிழ் மகா வித்தியாலயம்
+   SANITY STUDIO CUSTOM STYLES — School Maroon (#800020) + Gold (#D4AF37) theme
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── 1. WIDEN LEFT NAV PANE SLIGHTLY ───────────────────────────────────── */
+[data-ui="PaneLayout"] > [data-ui="PaneResizer"]:first-of-type,
+[data-ui="PaneLayout"] > [role="navigation"] {
+  min-width: 265px !important;
+}
+
+/* ── 2. SIDEBAR LIST ITEM CARDS (Pane menu items) ───────────────────────── */
+[data-ui="PaneItem"],
+[data-testid="pane-item"] {
+  border-radius: 10px !important;
+  margin: 3px 8px !important;
+  padding: 8px 12px !important;
+  border: 1px solid rgba(255, 255, 255, 0.07) !important;
+  transition: background 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease !important;
+}
+
+[data-ui="PaneItem"]:hover,
+[data-testid="pane-item"]:hover {
+  background: rgba(212, 175, 55, 0.08) !important;
+  border-color: rgba(212, 175, 55, 0.25) !important;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18) !important;
+}
+
+/* Active / selected sidebar item — maroon tint + gold left accent bar */
+[data-ui="PaneItem"][aria-pressed="true"],
+[data-ui="PaneItem"][data-selected="true"],
+[data-ui="PaneItem"][aria-current="true"] {
+  background: rgba(128, 0, 32, 0.22) !important;
+  border-left: 3px solid #eab308 !important;
+  border-color: rgba(212, 175, 55, 0.4) !important;
+  box-shadow: 0 3px 14px rgba(128, 0, 32, 0.22) !important;
+}
+
+/* ── 3. DOCUMENT LIST ITEMS (All Events, All Notices, etc.) ─────────────── */
+[data-ui="DocumentListItem"],
+[data-testid="document-list-item"],
+li[data-ui="PaneItem"] {
+  border-radius: 10px !important;
+  margin: 4px 8px !important;
+  padding: 10px 12px !important;
+  border: 1px solid rgba(255, 255, 255, 0.07) !important;
+  transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease !important;
+}
+
+[data-ui="DocumentListItem"]:hover,
+[data-testid="document-list-item"]:hover {
+  background: rgba(212, 175, 55, 0.07) !important;
+  border-color: rgba(212, 175, 55, 0.2) !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14) !important;
+}
+
+[data-ui="DocumentListItem"][aria-selected="true"],
+[data-testid="document-list-item"][aria-selected="true"] {
+  background: rgba(128, 0, 32, 0.2) !important;
+  border-left: 3px solid #eab308 !important;
+}
+
+/* ── 4. PANE HEADERS — gradient bar + gold text ─────────────────────────── */
+[data-ui="PaneHeader"],
+[data-testid="pane-header"] {
+  background: linear-gradient(135deg, rgba(60, 0, 20, 0.95) 0%, rgba(100, 0, 30, 0.85) 100%) !important;
+  border-bottom: 2px solid rgba(212, 175, 55, 0.4) !important;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.3) !important;
+  padding: 10px 14px !important;
+}
+
+[data-ui="PaneHeader"] [data-ui="Text"],
+[data-ui="PaneHeader"] h1,
+[data-ui="PaneHeader"] h2,
+[data-testid="pane-header"] [data-ui="Text"] {
+  color: #FDE68A !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.3px !important;
+}
+
+/* ── 5. SEARCH BOXES — Rounded glass-dark inputs ─────────────────────────── */
+input[data-ui="TextInput"],
+[data-testid="pane-search-input"],
+[data-ui="PaneItem"] input[type="search"],
+input[placeholder*="Search" i] {
+  border-radius: 10px !important;
+  background: rgba(255, 255, 255, 0.04) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  color: #F9FAFB !important;
+  padding: 8px 12px !important;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
+}
+
+input[data-ui="TextInput"]:focus,
+[data-testid="pane-search-input"]:focus {
+  outline: none !important;
+  border-color: rgba(234, 179, 8, 0.6) !important;
+  box-shadow: 0 0 0 3px rgba(234, 179, 8, 0.15) !important;
+}
+
+/* ── 6. FORM FIELD INPUTS & TEXTAREAS ───────────────────────────────────── */
+[data-ui="FormField"] input[type="text"],
+[data-ui="FormField"] input[type="email"],
+[data-ui="FormField"] input[type="number"],
+[data-ui="FormField"] input[type="url"],
+[data-ui="FormField"] textarea,
+[data-ui="TextArea"],
+div[data-ui="TextInput"] {
+  border-radius: 8px !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  background: rgba(255, 255, 255, 0.04) !important;
+  color: #F9FAFB !important;
+  padding: 10px 13px !important;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
+  font-size: 14px !important;
+  line-height: 1.6 !important;
+}
+
+[data-ui="FormField"] input:focus,
+[data-ui="FormField"] textarea:focus,
+[data-ui="TextInput"]:focus-within,
+[data-ui="TextArea"]:focus-within {
+  outline: none !important;
+  border-color: rgba(212, 175, 55, 0.65) !important;
+  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.14) !important;
+}
+
+/* ── 7. FIELD LABELS — warm gold tone ───────────────────────────────────── */
+[data-ui="FormField"] > label > [data-ui="Text"],
+[data-ui="FormLabel"] [data-ui="Text"],
+[data-ui="FormField"] [data-ui="Label"] {
+  color: #FDE68A !important;
+  font-weight: 600 !important;
+  font-size: 12.5px !important;
+  letter-spacing: 0.3px !important;
+}
+
+/* ── 8. DESCRIPTION / HELPER TEXT ───────────────────────────────────────── */
+[data-ui="FormField"] [data-ui="Text"][data-muted="true"],
+[data-ui="FormField"] [data-ui="Text"][size="1"] {
+  color: rgba(253, 230, 138, 0.6) !important;
+  font-size: 11.5px !important;
+}
+
+/* ── 9. PANE DIVIDER ────────────────────────────────────────────────────── */
+[data-ui="PaneDivider"],
+hr[data-ui="Divider"] {
+  border-color: rgba(212, 175, 55, 0.2) !important;
+  margin: 6px 10px !important;
+}
+
+/* ── 10. TAB BAR (form groups inside documents) ──────────────────────────── */
+[data-ui="Tab"],
+[role="tab"] {
+  border-radius: 7px 7px 0 0 !important;
+  font-weight: 600 !important;
+  font-size: 12.5px !important;
+  transition: background 0.15s ease, color 0.15s ease !important;
+}
+
+[data-ui="Tab"][aria-selected="true"],
+[role="tab"][aria-selected="true"] {
+  background: rgba(128, 0, 32, 0.3) !important;
+  color: #FDE68A !important;
+  border-bottom: 2px solid #D4AF37 !important;
+}
+
+/* ── 11. TAG CHIPS (array of strings with layout: tags) ──────────────────── */
+[data-ui="Tag"],
+[data-ui="TagInput"] [data-ui="Chip"] {
+  border-radius: 20px !important;
+  background: rgba(212, 175, 55, 0.14) !important;
+  border: 1px solid rgba(212, 175, 55, 0.3) !important;
+  color: #FDE68A !important;
+  font-size: 12px !important;
+  padding: 2px 10px !important;
+}
+
+/* ── 12. BUTTON POLISH ───────────────────────────────────────────────────── */
+[data-ui="Button"][data-tone="primary"] {
+  border-radius: 8px !important;
+  font-weight: 700 !important;
+  font-size: 13px !important;
+  transition: transform 0.1s ease, box-shadow 0.15s ease !important;
+}
+
+[data-ui="Button"][data-tone="primary"]:hover {
+  transform: translateY(-1px) !important;
+  box-shadow: 0 4px 14px rgba(212, 175, 55, 0.3) !important;
+}
+
+/* ── 13. IMAGE UPLOAD DROPTARGET ─────────────────────────────────────────── */
+[data-ui="ImagePreview"],
+[data-testid="asset-source-browse"],
+[data-ui="UploadPlaceholder"] {
+  border-radius: 10px !important;
+  border: 2px dashed rgba(212, 175, 55, 0.35) !important;
+  transition: border-color 0.2s ease, background 0.2s ease !important;
+}
+
+[data-ui="UploadPlaceholder"]:hover {
+  border-color: rgba(212, 175, 55, 0.65) !important;
+  background: rgba(212, 175, 55, 0.05) !important;
+}

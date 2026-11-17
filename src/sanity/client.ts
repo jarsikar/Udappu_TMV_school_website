@@ -652,20 +652,29 @@ export function useLiveGallery() {
 }
 
 /**
- * Fetch Academics Page document from live Sanity CMS, fallback to DEFAULT_ACADEMICS_DATA
+ * Fetch Academics Page data: hero singleton + 4 separate document types
+ * ordered by `order asc` so the /academics page renders all Sanity edits seamlessly.
  */
 export async function getAcademicsPage(): Promise<AcademicsPageData> {
   try {
-    const raw = await client.fetch<AcademicsPageData>(
-      `*[_type == "academicsPage"][0] {
-        _id,
-        "coverImage": coverImage.asset->url,
-        heroTitleTa,
-        heroTitleEn,
-        heroSubtitleTa,
-        heroSubtitleEn,
-        sections[] {
-          _key,
+    const [hero, sections, facilities, clubs, sports] = await Promise.all([
+      client.fetch<AcademicsPageData>(
+        `*[_type == "academicsPage" && _id == "academicsPage"][0] {
+          _id,
+          "coverImage": coverImage.asset->url,
+          heroTitleTa,
+          heroTitleEn,
+          heroSubtitleTa,
+          heroSubtitleEn
+        }`,
+        {},
+        { next: { revalidate: 30 } }
+      ),
+      client.fetch<AcademicSectionItem[]>(
+        `*[_type == "academicDivision"] | order(order asc) {
+          "id": _id,
+          "_key": _id,
+          order,
           titleTa,
           titleEn,
           gradeBadgeTa,
@@ -675,9 +684,15 @@ export async function getAcademicsPage(): Promise<AcademicsPageData> {
           subjectsTa,
           subjectsEn,
           "image": image.asset->url
-        },
-        facilities[] {
-          _key,
+        }`,
+        {},
+        { next: { revalidate: 30 } }
+      ),
+      client.fetch<FacilityItem[]>(
+        `*[_type == "schoolFacility"] | order(order asc) {
+          "id": _id,
+          "_key": _id,
+          order,
           nameTa,
           nameEn,
           tagTa,
@@ -687,9 +702,15 @@ export async function getAcademicsPage(): Promise<AcademicsPageData> {
           featuresTa,
           featuresEn,
           "image": image.asset->url
-        },
-        clubs[] {
-          _key,
+        }`,
+        {},
+        { next: { revalidate: 30 } }
+      ),
+      client.fetch<ClubItem[]>(
+        `*[_type == "schoolClub"] | order(order asc) {
+          "id": _id,
+          "_key": _id,
+          order,
           nameTa,
           nameEn,
           categoryTa,
@@ -700,9 +721,15 @@ export async function getAcademicsPage(): Promise<AcademicsPageData> {
           activitiesTa,
           activitiesEn,
           "image": image.asset->url
-        },
-        sports[] {
-          _key,
+        }`,
+        {},
+        { next: { revalidate: 30 } }
+      ),
+      client.fetch<SportItem[]>(
+        `*[_type == "schoolSport"] | order(order asc) {
+          "id": _id,
+          "_key": _id,
+          order,
           nameTa,
           nameEn,
           descriptionTa,
@@ -710,32 +737,24 @@ export async function getAcademicsPage(): Promise<AcademicsPageData> {
           achievementsTa,
           achievementsEn,
           "image": image.asset->url
-        }
-      }`
-    );
+        }`,
+        {},
+        { next: { revalidate: 30 } }
+      ),
+    ]);
 
-    if (raw) {
-      return {
-        _id: raw._id,
-        coverImage: raw.coverImage || undefined,
-        heroTitleTa: raw.heroTitleTa?.trim() || DEFAULT_ACADEMICS_DATA.heroTitleTa,
-        heroTitleEn: raw.heroTitleEn?.trim() || DEFAULT_ACADEMICS_DATA.heroTitleEn,
-        heroSubtitleTa: raw.heroSubtitleTa?.trim() || DEFAULT_ACADEMICS_DATA.heroSubtitleTa,
-        heroSubtitleEn: raw.heroSubtitleEn?.trim() || DEFAULT_ACADEMICS_DATA.heroSubtitleEn,
-        sections:
-          raw.sections && raw.sections.length > 0
-            ? raw.sections
-            : DEFAULT_ACADEMICS_DATA.sections,
-        facilities:
-          raw.facilities && raw.facilities.length > 0
-            ? raw.facilities
-            : DEFAULT_ACADEMICS_DATA.facilities,
-        clubs:
-          raw.clubs && raw.clubs.length > 0 ? raw.clubs : DEFAULT_ACADEMICS_DATA.clubs,
-        sports:
-          raw.sports && raw.sports.length > 0 ? raw.sports : DEFAULT_ACADEMICS_DATA.sports,
-      };
-    }
+    return {
+      _id: hero?._id,
+      coverImage: hero?.coverImage || undefined,
+      heroTitleTa: hero?.heroTitleTa?.trim() || DEFAULT_ACADEMICS_DATA.heroTitleTa,
+      heroTitleEn: hero?.heroTitleEn?.trim() || DEFAULT_ACADEMICS_DATA.heroTitleEn,
+      heroSubtitleTa: hero?.heroSubtitleTa?.trim() || DEFAULT_ACADEMICS_DATA.heroSubtitleTa,
+      heroSubtitleEn: hero?.heroSubtitleEn?.trim() || DEFAULT_ACADEMICS_DATA.heroSubtitleEn,
+      sections: sections && sections.length > 0 ? sections : DEFAULT_ACADEMICS_DATA.sections,
+      facilities: facilities && facilities.length > 0 ? facilities : DEFAULT_ACADEMICS_DATA.facilities,
+      clubs: clubs && clubs.length > 0 ? clubs : DEFAULT_ACADEMICS_DATA.clubs,
+      sports: sports && sports.length > 0 ? sports : DEFAULT_ACADEMICS_DATA.sports,
+    };
   } catch (err) {
     console.warn('Sanity academicsPage fetch error, falling back to defaults:', err);
   }

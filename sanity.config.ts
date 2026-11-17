@@ -5,7 +5,7 @@ import { AutoTranslateAction } from './src/sanity/actions/autoTranslateAction';
 import { TeacherActionBar } from './src/sanity/components/TeacherActionBar';
 import { SchoolStudioNavbar } from './src/sanity/components/SchoolStudioNavbar';
 import React, { useEffect, createElement, Fragment } from 'react';
-import { Bell, Calendar, Trophy, School, GraduationCap } from 'lucide-react';
+import { Bell, Calendar, Trophy, School, GraduationCap, BookOpen, Building2, Users, Dumbbell } from 'lucide-react';
 
 const projectId = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID || '2x82k58u';
 const dataset = process.env.NEXT_PUBLIC_SANITY_DATASET || 'production';
@@ -128,7 +128,7 @@ const structure: StructureResolver = (S) =>
     .items([
       // 1. Notice Board
       S.listItem()
-        .title('Notice Board (அறிவித்தல்கள்)')
+        .title('Notice Board • அறிவித்தல்கள்')
         .icon(() => createElement(Bell, { style: { width: '1.2em', height: '1.2em', strokeWidth: 2.2 } }))
         .child(
           S.documentTypeList('notice')
@@ -137,7 +137,7 @@ const structure: StructureResolver = (S) =>
 
       // 2. Events & News
       S.listItem()
-        .title('Events & News (நிகழ்வுகள் & செய்திகள்)')
+        .title('Events & News • நிகழ்வுகள்')
         .icon(() => createElement(Calendar, { style: { width: '1.2em', height: '1.2em', strokeWidth: 2.2 } }))
         .child(
           S.documentTypeList('event')
@@ -146,7 +146,7 @@ const structure: StructureResolver = (S) =>
 
       // 3. Achievements
       S.listItem()
-        .title('Achievements (சாதனைகள்)')
+        .title('Achievements • சாதனைகள்')
         .icon(() => createElement(Trophy, { style: { width: '1.2em', height: '1.2em', strokeWidth: 2.2 } }))
         .child(
           S.documentTypeList('achievement')
@@ -155,9 +155,63 @@ const structure: StructureResolver = (S) =>
 
       S.divider(),
 
-      // 4. School Settings & Stats (Singleton)
+      // 4. Academics & Campus Life — 5-item sub-menu
       S.listItem()
-        .title('School Settings & Stats (பாடசாலை விபரங்கள்)')
+        .title('Academics • கல்விப்பிரிவு')
+        .icon(() => createElement(GraduationCap, { style: { width: '1.2em', height: '1.2em', strokeWidth: 2.2 } }))
+        .child(
+          S.list()
+            .title('Academics & Campus Life (கல்விப்பிரிவு)')
+            .items([
+              S.listItem()
+                .title('🌟 Hero & Cover Photo (முகப்புப் படம்)')
+                .icon(() => createElement(GraduationCap, { style: { width: '1.1em', height: '1.1em' } }))
+                .child(
+                  S.document()
+                    .schemaType('academicsPage')
+                    .documentId('academicsPage')
+                    .title('Hero & Cover Photo (முகப்புப் படம்)')
+                ),
+              S.listItem()
+                .title('📚 Academic Divisions (கல்விப் பிரிவுகள்)')
+                .icon(() => createElement(BookOpen, { style: { width: '1.1em', height: '1.1em' } }))
+                .child(
+                  S.documentTypeList('academicDivision')
+                    .title('Academic Divisions (கல்விப் பிரிவுகள்)')
+                    .defaultOrdering([{ field: 'order', direction: 'asc' }])
+                ),
+              S.listItem()
+                .title('🏛️ Facilities & Labs (வளாக வசதிகள்)')
+                .icon(() => createElement(Building2, { style: { width: '1.1em', height: '1.1em' } }))
+                .child(
+                  S.documentTypeList('schoolFacility')
+                    .title('Facilities & Labs (வளாக வசதிகள்)')
+                    .defaultOrdering([{ field: 'order', direction: 'asc' }])
+                ),
+              S.listItem()
+                .title('👥 Clubs & Societies (மன்றங்கள்)')
+                .icon(() => createElement(Users, { style: { width: '1.1em', height: '1.1em' } }))
+                .child(
+                  S.documentTypeList('schoolClub')
+                    .title('Clubs & Societies (மன்றங்கள்)')
+                    .defaultOrdering([{ field: 'order', direction: 'asc' }])
+                ),
+              S.listItem()
+                .title('🏆 Sports & Athletics (விளையாட்டுக்கள்)')
+                .icon(() => createElement(Dumbbell, { style: { width: '1.1em', height: '1.1em' } }))
+                .child(
+                  S.documentTypeList('schoolSport')
+                    .title('Sports & Athletics (விளையாட்டுக்கள்)')
+                    .defaultOrdering([{ field: 'order', direction: 'asc' }])
+                ),
+            ])
+        ),
+
+      S.divider(),
+
+      // 5. School Settings & Stats (Singleton)
+      S.listItem()
+        .title('School Settings • அமைப்புகள்')
         .id('siteSettings')
         .icon(() => createElement(School, { style: { width: '1.2em', height: '1.2em', strokeWidth: 2.2 } }))
         .child(
@@ -165,18 +219,6 @@ const structure: StructureResolver = (S) =>
             .schemaType('siteSettings')
             .documentId('9c803275-8ed7-4491-a1e9-8784b65a6715')
             .title('School Settings & Stats (பாடசாலை விபரங்கள்)')
-        ),
-
-      // 5. Academics & Campus Life (Singleton)
-      S.listItem()
-        .title('Academics & Campus Life (கல்விப்பிரிவு)')
-        .id('academicsPage')
-        .icon(() => createElement(GraduationCap, { style: { width: '1.2em', height: '1.2em', strokeWidth: 2.2 } }))
-        .child(
-          S.document()
-            .schemaType('academicsPage')
-            .documentId('academicsPage')
-            .title('Academics & Campus Life (கல்வி மற்றும் இணைப்பாடவிதானம்)')
         ),
     ]);
 
@@ -195,7 +237,7 @@ export default defineConfig({
 
     // ── Document Actions: AutoTranslate visible next to Publish ────────────
     actions: (prev, context) => {
-      if (['notice', 'event', 'achievement', 'siteSettings', 'academicsPage'].includes(context.schemaType)) {
+      if (['notice', 'event', 'achievement', 'siteSettings', 'academicsPage', 'academicDivision', 'schoolFacility', 'schoolClub', 'schoolSport'].includes(context.schemaType)) {
         const publishIndex = prev.findIndex(
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
           (action: any) => action.action === 'publish' || action.name === 'PublishAction' || action === prev[0]

@@ -77,9 +77,29 @@ const SCHEMA_FIELD_PAIRS: Record<string, Array<[string, string]>> = {
     ['heroTitleTa', 'heroTitleEn'],
     ['heroSubtitleTa', 'heroSubtitleEn'],
   ],
+  academicDivision: [
+    ['titleTa', 'titleEn'],
+    ['gradeBadgeTa', 'gradeBadgeEn'],
+    ['descriptionTa', 'descriptionEn'],
+  ],
+  schoolFacility: [
+    ['nameTa', 'nameEn'],
+    ['tagTa', 'tagEn'],
+    ['descriptionTa', 'descriptionEn'],
+  ],
+  schoolClub: [
+    ['nameTa', 'nameEn'],
+    ['categoryTa', 'categoryEn'],
+    ['descriptionTa', 'descriptionEn'],
+  ],
+  schoolSport: [
+    ['nameTa', 'nameEn'],
+    ['descriptionTa', 'descriptionEn'],
+    ['achievementsTa', 'achievementsEn'],
+  ],
 };
 
-const SUPPORTED_TYPES = ['notice', 'event', 'achievement', 'siteSettings', 'academicsPage'];
+const SUPPORTED_TYPES = ['notice', 'event', 'achievement', 'siteSettings', 'academicsPage', 'academicDivision', 'schoolFacility', 'schoolClub', 'schoolSport'];
 
 const TYPE_LABELS: Record<string, { ta: string; en: string }> = {
   notice: { ta: 'அறிவித்தல்', en: 'Notice' },
@@ -87,6 +107,10 @@ const TYPE_LABELS: Record<string, { ta: string; en: string }> = {
   achievement: { ta: 'சாதனை', en: 'Achievement' },
   siteSettings: { ta: 'பாடசாலை விபரங்கள்', en: 'School Settings' },
   academicsPage: { ta: 'கல்வி மற்றும் வளாகம்', en: 'Academics & Campus' },
+  academicDivision: { ta: 'கல்விப் பிரிவு', en: 'Academic Division' },
+  schoolFacility: { ta: 'வளாக வசதி', en: 'School Facility' },
+  schoolClub: { ta: 'மன்றம்', en: 'Club & Society' },
+  schoolSport: { ta: 'விளையாட்டு', en: 'Sport & Athletics' },
 };
 
 function getDocumentPairs(schemaType: string, doc: Record<string, unknown>): Array<[string, string]> {
