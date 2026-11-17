@@ -4,16 +4,12 @@ import React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useLanguage } from '@/context/LanguageContext';
-import {
-  mockAcademicDivisions,
-  mockFacilities,
-  mockClubs,
-  mockSports,
-} from '@/data/mockData';
+import { useLiveAcademicsPage } from '@/sanity/client';
+import { SmartCoverImage } from '@/components/SmartCoverImage';
+import { FormattedText, cleanTitle } from '@/components/FormattedText';
 import {
   GraduationCap,
   BookOpen,
-  Cpu,
   Trophy,
   ChevronRight,
   CheckCircle2,
@@ -22,25 +18,51 @@ import {
   Sparkles,
   ArrowRight,
   Download,
+  UserCheck,
 } from 'lucide-react';
 
 export default function AcademicsPage() {
-  const { language, t, getLocalized } = useLanguage();
+  const { language, t } = useLanguage();
+  const { data: academics } = useLiveAcademicsPage();
+
+  const heroTitle = cleanTitle(
+    language === 'ta'
+      ? academics.heroTitleTa || t('academicsHeroTitle')
+      : academics.heroTitleEn || t('academicsHeroTitle')
+  );
+
+  const heroSubtitle =
+    language === 'ta'
+      ? academics.heroSubtitleTa || t('academicsHeroSubtitle')
+      : academics.heroSubtitleEn || t('academicsHeroSubtitle');
+
+  const sections = academics.sections || [];
+  const facilities = academics.facilities || [];
+  const clubs = academics.clubs || [];
+  const sports = academics.sports || [];
 
   return (
     <div className="w-full bg-white">
       {/* 1. Page Hero Banner */}
       <section className="relative py-20 bg-gradient-to-br from-[#3B000E] via-[#5A0016] to-[#800020] text-white overflow-hidden">
-        <div className="absolute inset-0 z-0">
-          <Image
-            src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1920&q=80"
-            alt="School Academics"
-            fill
-            sizes="100vw"
-            className="object-cover object-center opacity-20 mix-blend-overlay"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#3B000E] via-transparent to-transparent" />
-        </div>
+        {academics.coverImage ? (
+          <div className="absolute inset-0 z-0">
+            <Image
+              src={academics.coverImage}
+              alt="School Academics"
+              fill
+              priority
+              sizes="100vw"
+              className="object-cover object-center opacity-30 mix-blend-overlay"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#3B000E] via-black/40 to-black/60" />
+          </div>
+        ) : (
+          <div className="absolute inset-0 z-0 opacity-20 pointer-events-none">
+            <div className="absolute -top-24 -left-24 w-96 h-96 bg-amber-500/30 rounded-full blur-3xl" />
+            <div className="absolute -bottom-24 -right-24 w-96 h-96 bg-[#800020] rounded-full blur-3xl" />
+          </div>
+        )}
 
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <nav className="inline-flex items-center gap-2 text-xs text-amber-200/80 mb-4 bg-black/30 px-3.5 py-1.5 rounded-full border border-amber-500/20 backdrop-blur-xs">
@@ -52,266 +74,365 @@ export default function AcademicsPage() {
           </nav>
 
           <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight mb-4 drop-shadow-md">
-            {t('academicsHeroTitle')}
+            {heroTitle}
           </h1>
 
           <p className="max-w-3xl mx-auto text-sm sm:text-base text-amber-100/90 leading-relaxed font-normal">
-            {t('academicsHeroSubtitle')}
+            {heroSubtitle}
           </p>
         </div>
       </section>
 
       {/* 2. Grade Divisions & Curriculum */}
-      <section className="py-20 bg-[#FAF8F5]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-3xl mx-auto mb-16">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-maroon-100 text-[#800020] text-xs font-bold uppercase tracking-wider mb-2">
-              <GraduationCap className="w-3.5 h-3.5 text-amber-600" />
-              <span>Curriculum Hierarchy</span>
+      {sections.length > 0 && (
+        <section className="py-20 bg-[#FAF8F5]">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center max-w-3xl mx-auto mb-16">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-maroon-100 text-[#800020] text-xs font-bold uppercase tracking-wider mb-2">
+                <GraduationCap className="w-3.5 h-3.5 text-amber-600" />
+                <span>Curriculum Hierarchy</span>
+              </div>
+              <h2 className="text-3xl sm:text-4xl font-extrabold text-[#800020] tracking-tight">
+                {t('gradeDivisionsTitle')}
+              </h2>
             </div>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-[#800020] tracking-tight">
-              {t('gradeDivisionsTitle')}
-            </h2>
-          </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            {mockAcademicDivisions.map((div) => {
-              const title = getLocalized(div, 'title');
-              const grades = getLocalized(div, 'grades');
-              const description = getLocalized(div, 'description');
-              const subjects = language === 'ta' ? div.subjects_ta : div.subjects_en;
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+              {sections.map((div, idx) => {
+                const title = cleanTitle(language === 'ta' ? div.titleTa : div.titleEn);
+                const grades =
+                  language === 'ta'
+                    ? div.gradeBadgeTa || div.gradeBadgeEn || ''
+                    : div.gradeBadgeEn || div.gradeBadgeTa || '';
+                const description =
+                  language === 'ta'
+                    ? div.descriptionTa || div.descriptionEn || ''
+                    : div.descriptionEn || div.descriptionTa || '';
+                const subjects =
+                  language === 'ta'
+                    ? div.subjectsTa || div.subjectsEn || []
+                    : div.subjectsEn || div.subjectsTa || [];
 
-              return (
-                <div
-                  key={div.id}
-                  className="bg-white rounded-3xl p-8 shadow-md border border-slate-200 hover:border-amber-400 hover:shadow-xl transition-all duration-300 flex flex-col justify-between"
-                >
-                  <div>
-                    <div className="flex items-center justify-between mb-4">
-                      <span className="text-xs font-bold px-3 py-1 rounded-full bg-amber-50 text-amber-900 border border-amber-200">
-                        {grades}
-                      </span>
-                      <div className="w-10 h-10 rounded-xl bg-maroon-50 text-[#800020] flex items-center justify-center">
-                        <BookOpen className="w-5 h-5 text-[#800020]" />
+                return (
+                  <div
+                    key={div._key || idx}
+                    className="bg-white rounded-3xl p-8 shadow-md border border-slate-200 hover:border-amber-400 hover:shadow-xl transition-all duration-300 flex flex-col justify-between"
+                  >
+                    <div>
+                      {div.image && (
+                        <div className="relative h-48 w-full rounded-2xl overflow-hidden mb-5 bg-slate-100">
+                          <Image
+                            src={div.image}
+                            alt={title}
+                            fill
+                            sizes="(max-width: 768px) 100vw, 50vw"
+                            className="object-cover"
+                          />
+                        </div>
+                      )}
+
+                      <div className="flex items-center justify-between mb-4">
+                        {grades && (
+                          <span className="text-xs font-bold px-3 py-1 rounded-full bg-amber-50 text-amber-900 border border-amber-200">
+                            {grades}
+                          </span>
+                        )}
+                        <div className="w-10 h-10 rounded-xl bg-maroon-50 text-[#800020] flex items-center justify-center">
+                          <BookOpen className="w-5 h-5 text-[#800020]" />
+                        </div>
                       </div>
-                    </div>
 
-                    <h3 className="text-2xl font-extrabold text-slate-900 mb-3">
-                      {title}
-                    </h3>
-
-                    <p className="text-xs sm:text-sm text-slate-600 leading-relaxed mb-6">
-                      {description}
-                    </p>
-                  </div>
-
-                  <div>
-                    <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wider mb-3">
-                      {language === 'ta' ? 'பாடத்திட்டம் & முக்கிய பாடங்கள்:' : 'Key Subjects & Streams:'}
-                    </h4>
-                    <div className="flex flex-wrap gap-2">
-                      {subjects.map((subj, idx) => (
-                        <span
-                          key={idx}
-                          className="inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-lg bg-slate-50 text-slate-700 border border-slate-200 font-medium"
-                        >
-                          <CheckCircle2 className="w-3 h-3 text-amber-600" />
-                          <span>{subj}</span>
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* 3. Campus Facilities */}
-      <section className="py-20 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-3xl mx-auto mb-16">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-xs font-bold uppercase tracking-wider mb-2">
-              <Building className="w-3.5 h-3.5 text-amber-600" />
-              <span>Campus Infrastructure</span>
-            </div>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-[#800020] tracking-tight mb-2">
-              {t('facilitiesTitle')}
-            </h2>
-            <p className="text-slate-600 text-sm sm:text-base">
-              {t('facilitiesSubtitle')}
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            {mockFacilities.map((fac) => {
-              const title = getLocalized(fac, 'title');
-              const description = getLocalized(fac, 'description');
-              const features = language === 'ta' ? fac.features_ta : fac.features_en;
-
-              return (
-                <div
-                  key={fac.id}
-                  className="rounded-3xl border border-slate-200 overflow-hidden shadow-md hover:shadow-2xl transition-all duration-300 group flex flex-col bg-white"
-                >
-                  <div className="relative h-60 w-full overflow-hidden bg-slate-100">
-                    <Image
-                      src={fac.imageUrl}
-                      alt={title}
-                      fill
-                      sizes="(max-width: 768px) 100vw, 50vw"
-                      className="object-cover group-hover:scale-105 transition-transform duration-500"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-                    <div className="absolute bottom-4 left-4 right-4">
-                      <h3 className="text-white font-bold text-lg sm:text-xl drop-shadow-md">
+                      <h3 className="text-2xl font-extrabold text-slate-900 mb-3">
                         {title}
                       </h3>
+
+                      <FormattedText
+                        text={description}
+                        className="text-xs sm:text-sm text-slate-600 leading-relaxed mb-6"
+                      />
                     </div>
-                  </div>
 
-                  <div className="p-6 flex-1 flex flex-col justify-between">
-                    <p className="text-xs sm:text-sm text-slate-600 leading-relaxed mb-4">
-                      {description}
-                    </p>
-
-                    <div className="space-y-1.5 pt-3 border-t border-slate-100">
-                      {features.map((feat, idx) => (
-                        <div key={idx} className="flex items-center gap-2 text-xs text-slate-700">
-                          <Sparkles className="w-3.5 h-3.5 text-amber-600 shrink-0" />
-                          <span>{feat}</span>
+                    {subjects.length > 0 && (
+                      <div>
+                        <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wider mb-3">
+                          {language === 'ta' ? 'பாடத்திட்டம் & முக்கிய பாடங்கள்:' : 'Key Subjects & Streams:'}
+                        </h4>
+                        <div className="flex flex-wrap gap-2">
+                          {subjects.map((subj, sIdx) => (
+                            <span
+                              key={sIdx}
+                              className="inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-lg bg-slate-50 text-slate-700 border border-slate-200 font-medium"
+                            >
+                              <CheckCircle2 className="w-3 h-3 text-amber-600" />
+                              <span>{subj}</span>
+                            </span>
+                          ))}
                         </div>
-                      ))}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* 3. Campus Facilities */}
+      {facilities.length > 0 && (
+        <section className="py-20 bg-white">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center max-w-3xl mx-auto mb-16">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-xs font-bold uppercase tracking-wider mb-2">
+                <Building className="w-3.5 h-3.5 text-amber-600" />
+                <span>Campus Infrastructure</span>
+              </div>
+              <h2 className="text-3xl sm:text-4xl font-extrabold text-[#800020] tracking-tight mb-2">
+                {t('facilitiesTitle')}
+              </h2>
+              <p className="text-slate-600 text-sm sm:text-base">
+                {t('facilitiesSubtitle')}
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+              {facilities.map((fac, idx) => {
+                const name = cleanTitle(language === 'ta' ? fac.nameTa : fac.nameEn);
+                const description =
+                  language === 'ta'
+                    ? fac.descriptionTa || fac.descriptionEn || ''
+                    : fac.descriptionEn || fac.descriptionTa || '';
+                const tag =
+                  language === 'ta'
+                    ? fac.tagTa || fac.tagEn
+                    : fac.tagEn || fac.tagTa;
+                const features =
+                  language === 'ta'
+                    ? fac.featuresTa || fac.featuresEn || []
+                    : fac.featuresEn || fac.featuresTa || [];
+
+                return (
+                  <div
+                    key={fac._key || idx}
+                    className="rounded-3xl border border-slate-200 overflow-hidden shadow-md hover:shadow-2xl transition-all duration-300 group flex flex-col bg-white"
+                  >
+                    <div className="relative h-60 w-full overflow-hidden bg-slate-900">
+                      <SmartCoverImage
+                        src={fac.image}
+                        alt={name}
+                        title={name}
+                        description={description}
+                        category="Academics"
+                        searchContext={`${fac.nameTa} ${fac.nameEn} ${fac.descriptionTa} ${fac.descriptionEn}`}
+                        sizes="(max-width: 768px) 100vw, 50vw"
+                        className="object-cover group-hover:scale-105 transition-transform duration-500"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent pointer-events-none" />
+                      <div className="absolute bottom-4 left-4 right-4 z-20">
+                        {tag && (
+                          <span className="inline-block text-[10px] font-bold uppercase tracking-wider bg-amber-500 text-slate-950 px-2 py-0.5 rounded mb-1.5 shadow-sm">
+                            {tag}
+                          </span>
+                        )}
+                        <h3 className="text-white font-bold text-lg sm:text-xl drop-shadow-md">
+                          {name}
+                        </h3>
+                      </div>
+                    </div>
+
+                    <div className="p-6 flex-1 flex flex-col justify-between">
+                      <FormattedText
+                        text={description}
+                        className="text-xs sm:text-sm text-slate-600 leading-relaxed mb-4"
+                      />
+
+                      {features.length > 0 && (
+                        <div className="space-y-1.5 pt-3 border-t border-slate-100">
+                          {features.map((feat, fIdx) => (
+                            <div key={fIdx} className="flex items-center gap-2 text-xs text-slate-700">
+                              <Sparkles className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                              <span>{feat}</span>
+                            </div>
+                          ))}
+                        </div>
+                      )}
                     </div>
                   </div>
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* 4. Student Clubs & Societies */}
-      <section className="py-20 bg-[#FAF8F5]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-3xl mx-auto mb-16">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-maroon-100 text-[#800020] text-xs font-bold uppercase tracking-wider mb-2">
-              <Users className="w-3.5 h-3.5 text-amber-600" />
-              <span>Co-Curricular Organizations</span>
+      {clubs.length > 0 && (
+        <section className="py-20 bg-[#FAF8F5]">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center max-w-3xl mx-auto mb-16">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-maroon-100 text-[#800020] text-xs font-bold uppercase tracking-wider mb-2">
+                <Users className="w-3.5 h-3.5 text-amber-600" />
+                <span>Co-Curricular Organizations</span>
+              </div>
+              <h2 className="text-3xl sm:text-4xl font-extrabold text-[#800020] tracking-tight mb-2">
+                {t('clubsTitle')}
+              </h2>
+              <p className="text-slate-600 text-sm sm:text-base">
+                {t('clubsSubtitle')}
+              </p>
             </div>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-[#800020] tracking-tight mb-2">
-              {t('clubsTitle')}
-            </h2>
-            <p className="text-slate-600 text-sm sm:text-base">
-              {t('clubsSubtitle')}
-            </p>
-          </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {mockClubs.map((club) => {
-              const name = getLocalized(club, 'name');
-              const description = getLocalized(club, 'description');
-              const activities = language === 'ta' ? club.activities_ta : club.activities_en;
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              {clubs.map((club, idx) => {
+                const name = cleanTitle(language === 'ta' ? club.nameTa : club.nameEn);
+                const category =
+                  language === 'ta'
+                    ? club.categoryTa || club.categoryEn || 'மன்றம்'
+                    : club.categoryEn || club.categoryTa || 'Club';
+                const description =
+                  language === 'ta'
+                    ? club.descriptionTa || club.descriptionEn || ''
+                    : club.descriptionEn || club.descriptionTa || '';
+                const activities =
+                  language === 'ta'
+                    ? club.activitiesTa || club.activitiesEn || []
+                    : club.activitiesEn || club.activitiesTa || [];
 
-              return (
-                <div
-                  key={club.id}
-                  className="bg-white rounded-3xl p-6 shadow-md border border-slate-200 hover:border-amber-400 hover:shadow-xl transition-all flex flex-col justify-between"
-                >
-                  <div>
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-amber-800 bg-amber-50 px-2 py-0.5 rounded border border-amber-200 block w-max mb-3">
-                      {club.category}
-                    </span>
+                return (
+                  <div
+                    key={club._key || idx}
+                    className="bg-white rounded-3xl p-6 shadow-md border border-slate-200 hover:border-amber-400 hover:shadow-xl transition-all flex flex-col justify-between"
+                  >
+                    <div>
+                      {club.image && (
+                        <div className="relative h-40 w-full rounded-2xl overflow-hidden mb-4 bg-slate-100">
+                          <Image
+                            src={club.image}
+                            alt={name}
+                            fill
+                            sizes="(max-width: 640px) 100vw, 33vw"
+                            className="object-cover"
+                          />
+                        </div>
+                      )}
 
-                    <h3 className="text-lg font-bold text-slate-900 mb-2">
-                      {name}
-                    </h3>
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-amber-800 bg-amber-50 px-2 py-0.5 rounded border border-amber-200 block w-max mb-3">
+                        {category}
+                      </span>
 
-                    <p className="text-xs text-slate-600 leading-relaxed mb-4">
-                      {description}
-                    </p>
-                  </div>
-
-                  <div className="pt-3 border-t border-slate-100 space-y-1">
-                    <span className="text-[11px] font-semibold text-slate-500 block mb-1">
-                      {language === 'ta' ? 'முக்கிய நடவடிக்கைகள்:' : 'Activities:'}
-                    </span>
-                    {activities.map((act, idx) => (
-                      <div key={idx} className="flex items-center gap-1.5 text-xs text-slate-700">
-                        <span className="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0" />
-                        <span className="truncate">{act}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* 5. Sports & Athletics Heritage */}
-      <section className="py-20 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-3xl mx-auto mb-16">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-xs font-bold uppercase tracking-wider mb-2">
-              <Trophy className="w-3.5 h-3.5 text-amber-600" />
-              <span>Athletics & Games</span>
-            </div>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-[#800020] tracking-tight mb-2">
-              {t('sportsTitle')}
-            </h2>
-            <p className="text-slate-600 text-sm sm:text-base">
-              {t('sportsSubtitle')}
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {mockSports.map((sport) => {
-              const name = getLocalized(sport, 'name');
-              const description = getLocalized(sport, 'description');
-              const achievements = getLocalized(sport, 'achievements');
-
-              return (
-                <div
-                  key={sport.id}
-                  className="rounded-3xl border border-slate-200 overflow-hidden shadow-md hover:shadow-xl transition-all duration-300 bg-white flex flex-col group"
-                >
-                  <div className="relative h-48 w-full overflow-hidden bg-slate-100">
-                    <Image
-                      src={sport.imageUrl}
-                      alt={name}
-                      fill
-                      sizes="(max-width: 640px) 100vw, 25vw"
-                      className="object-cover group-hover:scale-105 transition-transform duration-500"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
-                    <div className="absolute bottom-3 left-3 right-3">
-                      <h3 className="text-white font-bold text-base drop-shadow-md">
+                      <h3 className="text-lg font-bold text-slate-900 mb-2">
                         {name}
                       </h3>
+
+                      <FormattedText
+                        text={description}
+                        className="text-xs text-slate-600 leading-relaxed mb-4"
+                      />
+
+                      {club.teacherInCharge && (
+                        <div className="flex items-center gap-1.5 text-[11px] text-[#800020] font-semibold mb-3 bg-maroon-50 px-2.5 py-1 rounded-lg border border-maroon-100 w-max">
+                          <UserCheck className="w-3.5 h-3.5" />
+                          <span>{club.teacherInCharge}</span>
+                        </div>
+                      )}
                     </div>
+
+                    {activities.length > 0 && (
+                      <div className="pt-3 border-t border-slate-100 space-y-1">
+                        <span className="text-[11px] font-semibold text-slate-500 block mb-1">
+                          {language === 'ta' ? 'முக்கிய நடவடிக்கைகள்:' : 'Activities:'}
+                        </span>
+                        {activities.map((act, aIdx) => (
+                          <div key={aIdx} className="flex items-center gap-1.5 text-xs text-slate-700">
+                            <span className="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0" />
+                            <span className="truncate">{act}</span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      )}
 
-                  <div className="p-5 flex-1 flex flex-col justify-between">
-                    <p className="text-xs text-slate-600 leading-relaxed mb-3">
-                      {description}
-                    </p>
+      {/* 5. Sports & Athletics Heritage */}
+      {sports.length > 0 && (
+        <section className="py-20 bg-white">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center max-w-3xl mx-auto mb-16">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-xs font-bold uppercase tracking-wider mb-2">
+                <Trophy className="w-3.5 h-3.5 text-amber-600" />
+                <span>Athletics & Games</span>
+              </div>
+              <h2 className="text-3xl sm:text-4xl font-extrabold text-[#800020] tracking-tight mb-2">
+                {t('sportsTitle')}
+              </h2>
+              <p className="text-slate-600 text-sm sm:text-base">
+                {t('sportsSubtitle')}
+              </p>
+            </div>
 
-                    <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold">
-                      <div className="flex items-center gap-1.5">
-                        <Trophy className="w-3.5 h-3.5 text-amber-600 shrink-0" />
-                        <span className="truncate">{achievements}</span>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              {sports.map((sport, idx) => {
+                const name = cleanTitle(language === 'ta' ? sport.nameTa : sport.nameEn);
+                const description =
+                  language === 'ta'
+                    ? sport.descriptionTa || sport.descriptionEn || ''
+                    : sport.descriptionEn || sport.descriptionTa || '';
+                const achievements =
+                  language === 'ta'
+                    ? sport.achievementsTa || sport.achievementsEn || ''
+                    : sport.achievementsEn || sport.achievementsTa || '';
+
+                return (
+                  <div
+                    key={sport._key || idx}
+                    className="rounded-3xl border border-slate-200 overflow-hidden shadow-md hover:shadow-xl transition-all duration-300 bg-white flex flex-col group"
+                  >
+                    <div className="relative h-48 w-full overflow-hidden bg-slate-900">
+                      <SmartCoverImage
+                        src={sport.image}
+                        alt={name}
+                        title={name}
+                        description={description}
+                        category="Sports"
+                        searchContext={`${sport.nameTa} ${sport.nameEn} ${sport.descriptionTa} ${sport.descriptionEn}`}
+                        sizes="(max-width: 640px) 100vw, 25vw"
+                        className="object-cover group-hover:scale-105 transition-transform duration-500"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent pointer-events-none" />
+                      <div className="absolute bottom-3 left-3 right-3 z-20">
+                        <h3 className="text-white font-bold text-base drop-shadow-md">
+                          {name}
+                        </h3>
                       </div>
                     </div>
+
+                    <div className="p-5 flex-1 flex flex-col justify-between">
+                      <FormattedText
+                        text={description}
+                        className="text-xs text-slate-600 leading-relaxed mb-3"
+                      />
+
+                      {achievements && (
+                        <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold">
+                          <div className="flex items-center gap-1.5">
+                            <Trophy className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                            <span className="truncate">{achievements}</span>
+                          </div>
+                        </div>
+                      )}
+                    </div>
                   </div>
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* 6. Admissions Inquiries Banner */}
       <section className="bg-gradient-to-r from-[#5A0016] via-[#800020] to-[#5A0016] text-white py-14">

@@ -18,6 +18,7 @@ import {
   type DocumentLayoutProps,
 } from 'sanity';
 import { useRouter } from 'sanity/router';
+import { DEFAULT_ACADEMICS_DATA } from '../defaultAcademicsData';
 
 type BarState = 'idle' | 'translating' | 'success' | 'error' | 'deleting' | 'confirm-delete';
 
@@ -72,15 +73,20 @@ const SCHEMA_FIELD_PAIRS: Record<string, Array<[string, string]>> = {
     ['principalName_ta', 'principalName_en'],
     ['principalMessage_ta', 'principalMessage_en'],
   ],
+  academicsPage: [
+    ['heroTitleTa', 'heroTitleEn'],
+    ['heroSubtitleTa', 'heroSubtitleEn'],
+  ],
 };
 
-const SUPPORTED_TYPES = ['notice', 'event', 'achievement', 'siteSettings'];
+const SUPPORTED_TYPES = ['notice', 'event', 'achievement', 'siteSettings', 'academicsPage'];
 
 const TYPE_LABELS: Record<string, { ta: string; en: string }> = {
   notice: { ta: 'அறிவித்தல்', en: 'Notice' },
   event: { ta: 'நிகழ்வு', en: 'Event' },
   achievement: { ta: 'சாதனை', en: 'Achievement' },
   siteSettings: { ta: 'பாடசாலை விபரங்கள்', en: 'School Settings' },
+  academicsPage: { ta: 'கல்வி மற்றும் வளாகம்', en: 'Academics & Campus' },
 };
 
 function getDocumentPairs(schemaType: string, doc: Record<string, unknown>): Array<[string, string]> {
@@ -388,6 +394,45 @@ export function TeacherActionBar(props: DocumentLayoutProps) {
     }
   }, [documentId, documentType, editState.draft, editState.published, patch]);
 
+  // ─── Automatic Seed for academicsPage if newly opened/empty ────────────────
+  useEffect(() => {
+    if (documentType !== 'academicsPage') return;
+    const doc = (editState.draft || editState.published) as Record<string, unknown> | null;
+    if (!doc) return;
+    if (migratedDocIdRef.current === documentId) return;
+
+    const hasSections = Array.isArray(doc.sections) && doc.sections.length > 0;
+    const hasFacilities = Array.isArray(doc.facilities) && doc.facilities.length > 0;
+    if (!hasSections && !hasFacilities && !patch.disabled) {
+      migratedDocIdRef.current = documentId;
+      try {
+        patch.execute([{ set: DEFAULT_ACADEMICS_DATA }]);
+      } catch (err) {
+        console.warn('Auto-seeding academicsPage failed:', err);
+      }
+    } else {
+      migratedDocIdRef.current = documentId;
+    }
+  }, [documentId, documentType, editState.draft, editState.published, patch]);
+
+  const handleSeedAcademics = useCallback(() => {
+    if (patch.disabled) return;
+    const doc = (editState.draft || editState.published || {}) as Record<string, unknown>;
+    const hasSections = Array.isArray(doc.sections) && doc.sections.length > 0;
+    if (
+      hasSections &&
+      typeof window !== 'undefined' &&
+      !window.confirm(
+        'Current sections already exist. Do you want to reload/reset the default Academics sections, facilities, clubs, and sports?'
+      )
+    ) {
+      return;
+    }
+    patch.execute([{ set: DEFAULT_ACADEMICS_DATA }]);
+    setState('success');
+    setTimeout(() => setState('idle'), 4000);
+  }, [editState.draft, editState.published, patch]);
+
   const handleTranslate = useCallback(async () => {
     const doc = ((editState.draft || editState.published || {}) as Record<string, unknown>);
     const pairs = getDocumentPairs(documentType, doc);
@@ -413,6 +458,81 @@ export function TeacherActionBar(props: DocumentLayoutProps) {
       } else {
         if (taVal && !enVal) taToEnFields[enKey] = taVal;
         else if (enVal && !taVal) enToTaFields[taKey] = enVal;
+      }
+    }
+
+    // For academicsPage, also traverse sections, facilities, clubs, sports
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const updatedSections: any[] = Array.isArray(doc.sections) ? JSON.parse(JSON.stringify(doc.sections)) : [];
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const updatedFacilities: any[] = Array.isArray(doc.facilities) ? JSON.parse(JSON.stringify(doc.facilities)) : [];
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const updatedClubs: any[] = Array.isArray(doc.clubs) ? JSON.parse(JSON.stringify(doc.clubs)) : [];
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const updatedSports: any[] = Array.isArray(doc.sports) ? JSON.parse(JSON.stringify(doc.sports)) : [];
+
+    if (documentType === 'academicsPage') {
+      const arrayConfigs = [
+        {
+          name: 'sections',
+          arr: updatedSections,
+          pairs: [
+            ['titleTa', 'titleEn'],
+            ['gradeBadgeTa', 'gradeBadgeEn'],
+            ['descriptionTa', 'descriptionEn'],
+          ],
+        },
+        {
+          name: 'facilities',
+          arr: updatedFacilities,
+          pairs: [
+            ['nameTa', 'nameEn'],
+            ['tagTa', 'tagEn'],
+            ['descriptionTa', 'descriptionEn'],
+          ],
+        },
+        {
+          name: 'clubs',
+          arr: updatedClubs,
+          pairs: [
+            ['nameTa', 'nameEn'],
+            ['categoryTa', 'categoryEn'],
+            ['descriptionTa', 'descriptionEn'],
+          ],
+        },
+        {
+          name: 'sports',
+          arr: updatedSports,
+          pairs: [
+            ['nameTa', 'nameEn'],
+            ['descriptionTa', 'descriptionEn'],
+            ['achievementsTa', 'achievementsEn'],
+          ],
+        },
+      ];
+
+      for (const config of arrayConfigs) {
+        config.arr.forEach((item: Record<string, unknown>, idx: number) => {
+          for (const [taKey, enKey] of config.pairs) {
+            const taVal = typeof item[taKey] === 'string' ? (item[taKey] as string).trim() : '';
+            const enVal = typeof item[enKey] === 'string' ? (item[enKey] as string).trim() : '';
+            const keyPrefix = `${config.name}__${idx}__`;
+
+            if (taVal) taSourceContext[`${keyPrefix}${taKey}`] = taVal;
+            if (enVal) enSourceContext[`${keyPrefix}${enKey}`] = enVal;
+
+            if (overwriteExisting) {
+              if (overwriteDirection === 'ta-to-en' && taVal) {
+                taToEnFields[`${keyPrefix}${enKey}`] = taVal;
+              } else if (overwriteDirection === 'en-to-ta' && enVal) {
+                enToTaFields[`${keyPrefix}${taKey}`] = enVal;
+              }
+            } else {
+              if (taVal && !enVal) taToEnFields[`${keyPrefix}${enKey}`] = taVal;
+              else if (enVal && !taVal) enToTaFields[`${keyPrefix}${taKey}`] = enVal;
+            }
+          }
+        });
       }
     }
 
@@ -505,7 +625,38 @@ export function TeacherActionBar(props: DocumentLayoutProps) {
       await Promise.all(requests);
 
       // Immediately patch live Sanity draft inside form UI
-      patch.execute([{ set: mergedUpdates }]);
+      const finalUpdates: Record<string, unknown> = {};
+      let hasArrayUpdates = false;
+
+      for (const [key, val] of Object.entries(mergedUpdates)) {
+        if (key.includes('__')) {
+          const [arrName, idxStr, fieldName] = key.split('__');
+          const idx = parseInt(idxStr, 10);
+          if (!isNaN(idx)) {
+            hasArrayUpdates = true;
+            if (arrName === 'sections' && updatedSections[idx]) {
+              updatedSections[idx][fieldName] = val;
+            } else if (arrName === 'facilities' && updatedFacilities[idx]) {
+              updatedFacilities[idx][fieldName] = val;
+            } else if (arrName === 'clubs' && updatedClubs[idx]) {
+              updatedClubs[idx][fieldName] = val;
+            } else if (arrName === 'sports' && updatedSports[idx]) {
+              updatedSports[idx][fieldName] = val;
+            }
+          }
+        } else {
+          finalUpdates[key] = val;
+        }
+      }
+
+      if (hasArrayUpdates) {
+        if (updatedSections.length > 0) finalUpdates.sections = updatedSections;
+        if (updatedFacilities.length > 0) finalUpdates.facilities = updatedFacilities;
+        if (updatedClubs.length > 0) finalUpdates.clubs = updatedClubs;
+        if (updatedSports.length > 0) finalUpdates.sports = updatedSports;
+      }
+
+      patch.execute([{ set: finalUpdates }]);
 
       setProgress(100);
       setState('success');
@@ -589,8 +740,28 @@ export function TeacherActionBar(props: DocumentLayoutProps) {
               : '🌐 Auto-Translate (தானியங்கி மொழிபெயர்ப்பு)'
           ),
 
-          // b) Danger Button — Delete Post (excluded for siteSettings singleton)
-          documentType !== 'siteSettings' &&
+          // a.2) Load Default Academics Data (for academicsPage)
+          documentType === 'academicsPage' &&
+            React.createElement(
+              'button',
+              {
+                type: 'button',
+                className: 'tmv-action-btn',
+                style: {
+                  ...baseBtn,
+                  background: 'linear-gradient(135deg, #10B981, #059669)',
+                  color: '#FFFFFF',
+                  boxShadow: '0 2px 10px rgba(16, 185, 129, 0.4)',
+                },
+                disabled: state === 'translating',
+                onClick: handleSeedAcademics,
+                title: 'Load default school academic divisions, facilities, clubs, and sports',
+              },
+              '📥 Load Default Academics Data (இயல்புநிலை தரவுகள்)'
+            ),
+
+          // b) Danger Button — Delete Post (excluded for singletons)
+          !['siteSettings', 'academicsPage'].includes(documentType) &&
             React.createElement(
               'button',
               {
@@ -604,8 +775,8 @@ export function TeacherActionBar(props: DocumentLayoutProps) {
               '🗑️ Delete Post (பதிவை நீக்கு)'
             ),
 
-          // c) Create Button — Add New Item (excluded for siteSettings singleton)
-          documentType !== 'siteSettings' &&
+          // c) Create Button — Add New Item (excluded for singletons)
+          !['siteSettings', 'academicsPage'].includes(documentType) &&
             React.createElement(
               'button',
               {

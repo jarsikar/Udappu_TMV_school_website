@@ -32,6 +32,10 @@ const SCHEMA_FIELD_PAIRS: Record<string, Array<[string, string]>> = {
     ['principalName_ta', 'principalName_en'],
     ['principalMessage_ta', 'principalMessage_en'],
   ],
+  academicsPage: [
+    ['heroTitleTa', 'heroTitleEn'],
+    ['heroSubtitleTa', 'heroSubtitleEn'],
+  ],
 };
 
 /**
@@ -93,7 +97,7 @@ export const AutoTranslateAction: DocumentActionComponent = (
   const [dialog, setDialog] = useState<DocumentActionDescription['dialog']>(null);
 
   // Only active for our supported school content documents
-  const isSupportedType = ['notice', 'event', 'achievement', 'siteSettings'].includes(type);
+  const isSupportedType = ['notice', 'event', 'achievement', 'siteSettings', 'academicsPage'].includes(type);
   if (!isSupportedType) {
     return null;
   }

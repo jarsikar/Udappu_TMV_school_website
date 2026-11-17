@@ -1,6 +1,10 @@
+'use client';
+
 import { createClient } from 'next-sanity';
 import { createImageUrlBuilder } from '@sanity/image-url';
 import { useState, useEffect } from 'react';
+import { projectId, dataset, apiVersion } from './env';
+export { projectId, dataset, apiVersion };
 import {
   mockSiteSettings,
   Notice,
@@ -9,10 +13,14 @@ import {
   SiteSettings,
   GalleryItem,
 } from '@/data/mockData';
-
-export const projectId = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID || '2x82k58u';
-export const dataset = process.env.NEXT_PUBLIC_SANITY_DATASET || 'production';
-export const apiVersion = process.env.NEXT_PUBLIC_SANITY_API_VERSION || '2025-01-01';
+import {
+  DEFAULT_ACADEMICS_DATA,
+  type AcademicsPageData,
+  type AcademicSectionItem,
+  type FacilityItem,
+  type ClubItem,
+  type SportItem,
+} from './defaultAcademicsData';
 
 // Set useCdn: false so newly published documents in /admin appear instantly without caching delays
 export const client = createClient({
@@ -642,3 +650,120 @@ export function useLiveGallery() {
 
   return { gallery, loading };
 }
+
+/**
+ * Fetch Academics Page document from live Sanity CMS, fallback to DEFAULT_ACADEMICS_DATA
+ */
+export async function getAcademicsPage(): Promise<AcademicsPageData> {
+  try {
+    const raw = await client.fetch<AcademicsPageData>(
+      `*[_type == "academicsPage"][0] {
+        _id,
+        "coverImage": coverImage.asset->url,
+        heroTitleTa,
+        heroTitleEn,
+        heroSubtitleTa,
+        heroSubtitleEn,
+        sections[] {
+          _key,
+          titleTa,
+          titleEn,
+          gradeBadgeTa,
+          gradeBadgeEn,
+          descriptionTa,
+          descriptionEn,
+          subjectsTa,
+          subjectsEn,
+          "image": image.asset->url
+        },
+        facilities[] {
+          _key,
+          nameTa,
+          nameEn,
+          tagTa,
+          tagEn,
+          descriptionTa,
+          descriptionEn,
+          featuresTa,
+          featuresEn,
+          "image": image.asset->url
+        },
+        clubs[] {
+          _key,
+          nameTa,
+          nameEn,
+          categoryTa,
+          categoryEn,
+          descriptionTa,
+          descriptionEn,
+          teacherInCharge,
+          activitiesTa,
+          activitiesEn,
+          "image": image.asset->url
+        },
+        sports[] {
+          _key,
+          nameTa,
+          nameEn,
+          descriptionTa,
+          descriptionEn,
+          achievementsTa,
+          achievementsEn,
+          "image": image.asset->url
+        }
+      }`
+    );
+
+    if (raw) {
+      return {
+        _id: raw._id,
+        coverImage: raw.coverImage || undefined,
+        heroTitleTa: raw.heroTitleTa?.trim() || DEFAULT_ACADEMICS_DATA.heroTitleTa,
+        heroTitleEn: raw.heroTitleEn?.trim() || DEFAULT_ACADEMICS_DATA.heroTitleEn,
+        heroSubtitleTa: raw.heroSubtitleTa?.trim() || DEFAULT_ACADEMICS_DATA.heroSubtitleTa,
+        heroSubtitleEn: raw.heroSubtitleEn?.trim() || DEFAULT_ACADEMICS_DATA.heroSubtitleEn,
+        sections:
+          raw.sections && raw.sections.length > 0
+            ? raw.sections
+            : DEFAULT_ACADEMICS_DATA.sections,
+        facilities:
+          raw.facilities && raw.facilities.length > 0
+            ? raw.facilities
+            : DEFAULT_ACADEMICS_DATA.facilities,
+        clubs:
+          raw.clubs && raw.clubs.length > 0 ? raw.clubs : DEFAULT_ACADEMICS_DATA.clubs,
+        sports:
+          raw.sports && raw.sports.length > 0 ? raw.sports : DEFAULT_ACADEMICS_DATA.sports,
+      };
+    }
+  } catch (err) {
+    console.warn('Sanity academicsPage fetch error, falling back to defaults:', err);
+  }
+
+  return DEFAULT_ACADEMICS_DATA;
+}
+
+export function useLiveAcademicsPage() {
+  const [data, setData] = useState<AcademicsPageData>(DEFAULT_ACADEMICS_DATA);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let mounted = true;
+    getAcademicsPage()
+      .then((res) => {
+        if (mounted) {
+          setData(res);
+          setLoading(false);
+        }
+      })
+      .catch(() => {
+        if (mounted) setLoading(false);
+      });
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  return { data, loading };
+}
+

@@ -5,7 +5,7 @@ import { AutoTranslateAction } from './src/sanity/actions/autoTranslateAction';
 import { TeacherActionBar } from './src/sanity/components/TeacherActionBar';
 import { SchoolStudioNavbar } from './src/sanity/components/SchoolStudioNavbar';
 import React, { useEffect, createElement, Fragment } from 'react';
-import { Bell, Calendar, Trophy, School } from 'lucide-react';
+import { Bell, Calendar, Trophy, School, GraduationCap } from 'lucide-react';
 
 const projectId = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID || '2x82k58u';
 const dataset = process.env.NEXT_PUBLIC_SANITY_DATASET || 'production';
@@ -166,6 +166,18 @@ const structure: StructureResolver = (S) =>
             .documentId('9c803275-8ed7-4491-a1e9-8784b65a6715')
             .title('School Settings & Stats (பாடசாலை விபரங்கள்)')
         ),
+
+      // 5. Academics & Campus Life (Singleton)
+      S.listItem()
+        .title('Academics & Campus Life (கல்விப்பிரிவு)')
+        .id('academicsPage')
+        .icon(() => createElement(GraduationCap, { style: { width: '1.2em', height: '1.2em', strokeWidth: 2.2 } }))
+        .child(
+          S.document()
+            .schemaType('academicsPage')
+            .documentId('academicsPage')
+            .title('Academics & Campus Life (கல்வி மற்றும் இணைப்பாடவிதானம்)')
+        ),
     ]);
 
 export default defineConfig({
@@ -183,7 +195,7 @@ export default defineConfig({
 
     // ── Document Actions: AutoTranslate visible next to Publish ────────────
     actions: (prev, context) => {
-      if (['notice', 'event', 'achievement', 'siteSettings'].includes(context.schemaType)) {
+      if (['notice', 'event', 'achievement', 'siteSettings', 'academicsPage'].includes(context.schemaType)) {
         const publishIndex = prev.findIndex(
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
           (action: any) => action.action === 'publish' || action.name === 'PublishAction' || action === prev[0]
