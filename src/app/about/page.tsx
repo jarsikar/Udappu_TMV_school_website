@@ -115,7 +115,7 @@ export default function AboutPage() {
               </h3>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {mockVisionMission.values.map((val, idx) => (
                 <div
                   key={idx}
@@ -418,10 +418,10 @@ export default function AboutPage() {
             <div className="md:col-span-5 space-y-4 text-xs sm:text-sm text-slate-200 leading-relaxed">
               <div className="p-4 rounded-xl bg-white/10 border border-white/15">
                 <h4 className="text-amber-400 font-bold mb-2 uppercase tracking-wider text-xs">
-                  {language === 'ta' ? 'கீதத்தின் தாத்பரியம் (Poetic Essence)' : 'Poetic Meaning & Translation'}
+                  {language === 'ta' ? 'கீதத்தின் தாற்பரியம்' : 'Poetic Meaning & Translation'}
                 </h4>
                 <p className="italic text-amber-100/90 leading-relaxed">
-                  &ldquo;{mockAnthem.summary_en}&rdquo;
+                  &ldquo;{language === 'ta' ? (mockAnthem.summary_ta || mockAnthem.summary_en) : mockAnthem.summary_en}&rdquo;
                 </p>
               </div>
 

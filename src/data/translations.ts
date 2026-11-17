@@ -97,7 +97,7 @@ export const translations = {
 
     // Footer
     footerAboutTitle: "பு/உடப்பு தமிழ் மகா வித்தியாலயம்",
-    footerAboutDesc: "1903 ஆம் ஆண்டில் திரு. மு. இளையதம்பி மற்றும் ஊர்மக்களால் நிறுவப்பட்டு 2003 இல் நூற்றாண்டு விழா கொண்டாடிய பு/உடப்பு தமிழ் மகா வித்தியாலயம் (1C பாடசாலை, 7.8 ஏக்கர் வளாகம்), 123+ ஆண்டுகளாக தலைசிறந்த மாணவர் சமூகத்தை உருவாக்கி வருகின்றது.",
+    footerAboutDesc: "1903 ஆம் ஆண்டில் திரு. மு. இளையதம்பி மற்றும் ஊர்மக்களால் நிறுவப்பட்டு 2003 இல் நூற்றாண்டு விழா கொண்டாடிய பு/உடப்பு தமிழ் மகா வித்தியாலயம், 123+ ஆண்டுகளாக தலைசிறந்த மாணவர் சமூகத்தை உருவாக்கி வருகின்றது.",
     footerLinksTitle: "முக்கிய இணைப்புகள்",
     footerContactTitle: "முகவரி & தொடர்புகள்",
     footerSchoolHours: "பாடசாலை நேரம்: திங்கள் - வெள்ளி (காலை 7.30 - பிற்பகல் 1.30)",
@@ -284,7 +284,7 @@ export const translations = {
 
     // Footer
     footerAboutTitle: "P/Udappu Tamil Maha Vidyalayam",
-    footerAboutDesc: "Founded in 1903 by Mr. M. Ilayathambi and the people of Udappu village and celebrating its Centenary in 2003, P/Udappu Tamil Maha Vidyalayam (Type 1C, 7.8 Acres) has championed academic excellence for over 123 years.",
+    footerAboutDesc: "Founded in 1903 by Mr. M. Ilayathambi and the people of Udappu village and celebrating its Centenary in 2003, P/Udappu Tamil Maha Vidyalayam has championed academic excellence for over 123 years.",
     footerLinksTitle: "Quick Links",
     footerContactTitle: "School Contacts",
     footerSchoolHours: "School Hours: Monday - Friday (7:30 AM - 1:30 PM)",

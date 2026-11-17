@@ -313,12 +313,6 @@ export const mockVisionMission = {
       desc_ta: "கற்ற நற்பண்புகளை வாழ்க்கையில் நடைமுறைப்படுத்துதல்.",
       desc_en: "Practicing learned wisdom and virtue in daily life.",
     },
-    {
-      title_ta: "சமூக முன்னேற்றம் (Progress)",
-      title_en: "Progressive Society",
-      desc_ta: "எதிர்கால சவால்களை வெல்லும் அர்ப்பணிப்புள்ள சமூகம்.",
-      desc_en: "Dedicated to building an enlightened, progressive community.",
-    },
   ],
 };
 
@@ -383,6 +377,7 @@ export const mockAnthem = {
     "Aayakalai yellaam naam padiththuyarvom",
     "Annai Vidyalayam vaazhiyave!"
   ],
+  summary_ta: "எம் உயிரும் உடலும் பொருளுமாய் விளங்கும் எம் தாயாம் உடப்புத் தமிழ் மகா வித்தியாலயமே! உன்னை நாம் உண்மையான அன்போடும் உளநிறை பண்போடும் வணங்கி வாழ்த்துகின்றோம். வளம் கொழிக்கும் உடப்பு நகரிலே அறியாமை எனும் காரிருளை அகற்றி, கல்வி எனும் ஒளிச்சுடரை வீசித் திகழும் எம் வித்தியாலயமே! தாய்மொழியாம் தமிழ், ஆங்கிலம், சிங்களம் ஆகிய மும்மொழிகளோடு விஞ்ஞானம், கலை, வர்த்தகம் ஆகிய துறைகளிலும் சிறந்து விளங்க, மதிப்பிற்குரிய அதிபர், ஆசிரியர்கள் மற்றும் பெற்றோர்களின் வழிகாட்டலில் நாம் என்றும் வெற்றி நடைபோடுவோம். வாழ்க எமது அன்னை வித்தியாலயம்!",
   summary_en: "Hail our Alma Mater Udappu! You who dwell as life, body, and soul, we bow to you with true love and virtues in our hearts. In the flourishing town of Udappu, you arose to banish darkness and radiate the golden light of learning as Tamil Maha Vidyalayam. Embracing mother tongue Tamil, English, and Sinhala, mastering sciences, arts, and commerce, guided by our respected principal, teachers, and parents, we achieve excellence in all disciplines and sing your praise: Long live Mother Vidyalayam!",
 };
 
@@ -391,8 +386,8 @@ export const mockAcademicDivisions: AcademicDivision[] = [
     id: "primary",
     title_ta: "ஆரம்பப் பிரிவு",
     title_en: "Primary Section",
-    grades_ta: "தரம் 1 முதல் தரம் 5 வரை (7 இணை வகுப்புக்கள்)",
-    grades_en: "Grades 1 to 5 (7 Parallel Classes)",
+    grades_ta: "தரம் 1 முதல் தரம் 5 வரை",
+    grades_en: "Grades 1 to 5",
     description_ta: "செயற்பாடு வழி கற்றல், விளையாட்டு முறை, மொழித்திறன் மற்றும் கணித அடிப்படைகளை மகிழ்ச்சியான சூழலில் கற்றுக்கொடுக்கின்றோம். 158 மாணவர்கள் கல்வி பயில்கின்றனர். தரம் 5 புலமைப்பரிசில் பரீட்சையில் 79% மாணவர்கள் 70 க்கும் அதிகமான புள்ளிகளைப் பெற்று சிறந்து விளங்குகின்றனர்.",
     description_en: "Activity-based, joyful foundational learning nurturing numeracy, literacy, and environmental skills for 158 young students across 7 parallel classes. Impressive 79% of students score above 70 marks in the Grade 5 Scholarship Examination.",
     subjects_ta: ["தமிழ் மொழி", "ஆங்கிலம்", "கணிதம்", "சுற்றாடல் சார் செயற்பாடுகள்", "சமயக் கல்வி (சைவநெறி / இஸ்லாம்)", "சித்திரம் & அழகியல்"],
@@ -403,8 +398,8 @@ export const mockAcademicDivisions: AcademicDivision[] = [
     id: "junior-secondary",
     title_ta: "இடைநிலைப் பிரிவு",
     title_en: "Junior Secondary",
-    grades_ta: "தரம் 6 முதல் தரம் 9 வரை (8 இணை வகுப்புக்கள்)",
-    grades_en: "Grades 6 to 9 (8 Parallel Classes)",
+    grades_ta: "தரம் 6 முதல் தரம் 9 வரை",
+    grades_en: "Grades 6 to 9",
     description_ta: "181 மாணவர்கள் கல்வி பயிலும் இடைநிலைப் பிரிவில் விஞ்ஞான ஆய்வுகூட பரிசோதனைகள், தகவல் தொடர்பாடல் தொழினுட்பம், நடைமுறை கணிதம் மற்றும் இரண்டாம் மொழிக் கல்வி என்பன பலப்படுத்தப்படுகின்றன.",
     description_en: "Dedicated academic development for 181 students across 8 parallel classes, strengthening analytical inquiry, foundational science experiments, bilingual literacy, and ICT skills.",
     subjects_ta: ["முதலாம் மொழி (தமிழ்)", "ஆங்கிலம்", "விஞ்ஞானம்", "கணிதம்", "வரலாறு", "புவியியல்", "குடிமைக்கல்வி", "நடைமுறை தொழினுட்பத் திறன்", "தகவல் தொடர்பாடல் (ICT)", "சுகாதாரமும் உடற்கல்வியும்"],
@@ -415,8 +410,8 @@ export const mockAcademicDivisions: AcademicDivision[] = [
     id: "senior-secondary",
     title_ta: "சாதாரண தரப் பிரிவு (O/L)",
     title_en: "Senior Secondary (G.C.E. O/L)",
-    grades_ta: "தரம் 10 மற்றும் தரம் 11 (4 இணை வகுப்புக்கள்)",
-    grades_en: "Grades 10 & 11 (4 Parallel Classes)",
+    grades_ta: "தரம் 10 மற்றும் தரம் 11",
+    grades_en: "Grades 10 & 11",
     description_ta: "78 மாணவர்கள் க.பொ.த. சாதாரண தரப் பரீட்சைக்குத் தயாராகும் வகையில் தீவிர மாதிரி வினாத்தாள் பயிற்சிகள், சிறப்புக் கருத்தரங்குகள் மற்றும் வழிகாட்டல் வகுப்புகள் முன்னெடுக்கப்படுகின்றன.",
     description_en: "Rigorous academic coaching for 78 students across 4 parallel classes preparing for the national G.C.E. O/L exams with comprehensive syllabus coverage and seminar series.",
     subjects_ta: ["தமிழ்", "கணிதம்", "விஞ்ஞானம்", "வரலாறு", "ஆங்கிலம்", "சைவநெறி / இஸ்லாம்", "வணிகக் கல்வியும் கணக்கீடும்", "புவியியல்", "இரண்டாம் மொழி (சிங்களம்)", "சித்திரம்", "தமிழ் இலக்கியம்", "நடனம்", "சுகாதாரமும் உடற்கல்வியும்"],
