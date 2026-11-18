@@ -14,7 +14,6 @@ import {
   CheckCircle,
   ChevronRight,
   Building,
-  UserCheck,
   Compass,
   FileText,
   Download,
@@ -171,19 +170,6 @@ export default function ContactPage() {
                   <span>{language === 'ta' ? 'விடுமுறை' : 'Closed'}</span>
                 </div>
               </div>
-            </div>
-
-            {/* Key Personnel Card */}
-            <div className="bg-amber-50/70 rounded-3xl p-6 border border-amber-200 space-y-3">
-              <div className="flex items-center gap-2 text-xs font-bold text-amber-900 uppercase tracking-wider">
-                <UserCheck className="w-4 h-4 text-amber-700" />
-                <span>{t('directContactsTitle')}</span>
-              </div>
-              <ul className="text-xs text-slate-700 space-y-1.5">
-                <li>• <strong>{t('principalOffice')}:</strong> Room 101, Main Admin Block</li>
-                <li>• <strong>{t('vicePrincipalOffice')}:</strong> Room 104, Collegiate Wing</li>
-                <li>• <strong>{t('administrativeOffice')}:</strong> Student Records & Certificates</li>
-              </ul>
             </div>
 
             {/* Grade 1 Application Download Card */}
