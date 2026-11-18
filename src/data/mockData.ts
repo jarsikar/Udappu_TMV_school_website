@@ -19,6 +19,7 @@ export interface SchoolEvent {
   title_en: string;
   eventDate: string;
   coverImage: string;
+  image?: string;
   summary_ta: string;
   summary_en: string;
   category: 'Academics' | 'Sports' | 'Co-Curricular';
@@ -27,6 +28,7 @@ export interface SchoolEvent {
   article_ta?: string;
   article_en?: string;
   photos?: string[];
+  images?: string[];
   highlightPhotos?: string[];
   galleryPhotos?: string[];
   morePhotosUrl?: string;
@@ -41,6 +43,7 @@ export interface Achievement {
   description_en: string;
   date: string;
   photos: string[];
+  images?: string[];
   morePhotosUrl?: string;
 
   // Optional legacy fields for backwards compatibility
@@ -53,6 +56,7 @@ export interface Achievement {
   category?: 'academic' | 'sports' | 'cultural' | 'cocurricular' | 'Academics' | 'Sports' | 'Co-Curricular' | string;
   year?: number;
   photo?: string;
+  image?: string;
   highlightPhotos?: string[];
 }
 

@@ -8,6 +8,7 @@ import { useLiveAchievements } from '@/sanity/client';
 import { ViewMorePhotosButton } from '@/components/ViewMorePhotosButton';
 import { FormattedText, cleanTitle } from '@/components/FormattedText';
 import { SmartCoverImage } from '@/components/SmartCoverImage';
+import { CardImageCarousel } from '@/components/CardImageCarousel';
 import { Trophy, Calendar, ArrowRight, Camera } from 'lucide-react';
 
 export function AchievementsSection() {
@@ -82,11 +83,16 @@ export function AchievementsSection() {
                 item.photo ||
                 '';
 
+              const achievementImages =
+                item.images && item.images.length > 0
+                  ? item.images
+                  : item.photos && item.photos.length > 0
+                  ? item.photos
+                  : coverPhoto
+                  ? [coverPhoto]
+                  : [];
+
               const displayDate = item.date || (item.year ? String(item.year) : '');
-              const photosCount =
-                (item.photos && item.photos.length) ||
-                (item.highlightPhotos && item.highlightPhotos.length) ||
-                (item.photo ? 1 : 0);
               const detailUrl = `/achievements/${item.slug || item.id}`;
 
               return (
@@ -96,43 +102,41 @@ export function AchievementsSection() {
                 >
                   <div>
                     {/* Photo & Badges */}
-                    <div className="relative h-56 w-full overflow-hidden bg-slate-900">
-                      <SmartCoverImage
-                        src={coverPhoto}
-                        alt={title}
-                        title={title}
-                        description={description}
-                        category={item.category}
-                        searchContext={`${item.title_ta} ${item.title_en} ${item.description_ta} ${item.description_en}`}
-                        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                        className="object-cover group-hover:scale-105 transition-transform duration-500"
-                      />
-                      {coverPhoto && (
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent pointer-events-none" />
-                      )}
+                    <CardImageCarousel
+                      images={achievementImages}
+                      alt={title}
+                      className="relative h-56 w-full overflow-hidden bg-slate-900"
+                      imageClassName="object-cover group-hover:scale-105 transition-transform duration-500"
+                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                      fallback={
+                        <SmartCoverImage
+                          src={coverPhoto}
+                          alt={title}
+                          title={title}
+                          description={description}
+                          category={item.category}
+                          searchContext={`${item.title_ta} ${item.title_en} ${item.description_ta} ${item.description_en}`}
+                          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                          className="object-cover group-hover:scale-105 transition-transform duration-500"
+                        />
+                      }
+                    >
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent pointer-events-none z-10" />
 
                       {/* Date Pill (Top Left) */}
                       {displayDate && (
-                        <div className="absolute top-3 left-3 z-20 bg-[#800020] text-amber-300 text-[11px] font-bold px-2.5 py-1 rounded-md shadow-md border border-amber-400/30 flex items-center gap-1.5">
+                        <div className="absolute top-3 left-3 z-20 bg-[#800020] text-amber-300 text-[11px] font-bold px-2.5 py-1 rounded-md shadow-md border border-amber-400/30 flex items-center gap-1.5 pointer-events-none">
                           <Calendar className="w-3 h-3 text-amber-300" />
                           <span>{displayDate}</span>
                         </div>
                       )}
 
-                      {/* Photos Count Badge (Top Right) */}
-                      {photosCount > 1 && (
-                        <div className="absolute top-3 right-3 z-20 bg-black/60 backdrop-blur-xs text-amber-300 text-[11px] font-bold px-2.5 py-1 rounded-md border border-white/20 flex items-center gap-1">
-                          <Camera className="w-3 h-3 text-amber-300" />
-                          <span>{photosCount}</span>
-                        </div>
-                      )}
-
                       {/* Category Pill (Bottom Left) */}
-                      <div className="absolute bottom-3 left-3 z-20 flex items-center gap-1.5 text-xs text-amber-300 font-medium drop-shadow-sm">
+                      <div className="absolute bottom-3 left-3 z-20 flex items-center gap-1.5 text-xs text-amber-300 font-medium drop-shadow-sm pointer-events-none">
                         <Trophy className="w-3 h-3 text-amber-400" />
                         <span>{getAchievementCategoryLabel(item.category, language)}</span>
                       </div>
-                    </div>
+                    </CardImageCarousel>
 
                     {/* Card Details: Title & Small Summary */}
                     <div className="p-6 space-y-3">

@@ -203,6 +203,7 @@ export async function getEvents(): Promise<SchoolEvent[]> {
       article_ta?: string;
       article_en?: string;
       photos?: string[];
+      image?: string;
       coverImage?: string;
       highlightPhotos?: string[];
       galleryPhotos?: string[];
@@ -222,6 +223,7 @@ export async function getEvents(): Promise<SchoolEvent[]> {
         article_ta,
         article_en,
         "photos": photos[].asset->url,
+        "image": image.asset->url,
         "coverImage": coverImage.asset->url,
         "highlightPhotos": highlightPhotos[].asset->url,
         "galleryPhotos": galleryPhotos[].asset->url,
@@ -231,15 +233,20 @@ export async function getEvents(): Promise<SchoolEvent[]> {
 
     if (rawEvents && rawEvents.length > 0) {
       const liveEvents: SchoolEvent[] = rawEvents.map((e) => {
-        // Collect all photos from unified photos array or legacy fields
-        const allPhotos: string[] = [
-          ...(e.photos || []),
-          ...(e.coverImage ? [e.coverImage] : []),
-          ...(e.highlightPhotos || []),
-          ...(e.galleryPhotos || []),
-        ].filter(Boolean);
+        // Collect all photos deduplicated into a clean images array
+        const allPhotos: string[] = Array.from(
+          new Set(
+            [
+              ...(e.coverImage ? [e.coverImage] : []),
+              ...(e.image ? [e.image] : []),
+              ...(e.photos || []),
+              ...(e.highlightPhotos || []),
+              ...(e.galleryPhotos || []),
+            ].filter((u): u is string => Boolean(u && typeof u === 'string' && u.trim() !== ''))
+          )
+        );
 
-        const coverImage = allPhotos[0] || e.coverImage || '';
+        const coverImage = allPhotos[0] || e.coverImage || e.image || '';
 
         const eventSlug = generateEventSlug(e.title_en, e._id, e.slug);
 
@@ -250,6 +257,7 @@ export async function getEvents(): Promise<SchoolEvent[]> {
           title_en: e.title_en || e.title_ta || '',
           eventDate: e.eventDate || new Date().toISOString().split('T')[0],
           coverImage,
+          image: coverImage,
           summary_ta: e.summary_ta || e.article_ta || '',
           summary_en: e.summary_en || e.article_en || '',
           category: (e.category as SchoolEvent['category']) || 'Academics',
@@ -258,6 +266,7 @@ export async function getEvents(): Promise<SchoolEvent[]> {
           article_ta: e.article_ta || e.summary_ta || '',
           article_en: e.article_en || e.summary_en || '',
           photos: allPhotos,
+          images: allPhotos,
           highlightPhotos: allPhotos,
           galleryPhotos: allPhotos,
           morePhotosUrl: e.morePhotosUrl?.trim() || undefined,
@@ -288,6 +297,7 @@ export async function getAchievements(): Promise<Achievement[]> {
       year?: number;
       photos?: string[];
       photo?: string;
+      image?: string;
       coverImage?: string;
       mainImage?: string;
       highlightPhotos?: string[];
@@ -318,6 +328,7 @@ export async function getAchievements(): Promise<Achievement[]> {
         category,
         "photos": photos[].asset->url,
         "photo": photo.asset->url,
+        "image": image.asset->url,
         "coverImage": coverImage.asset->url,
         "mainImage": mainImage.asset->url,
         "highlightPhotos": highlightPhotos[].asset->url,
@@ -327,16 +338,17 @@ export async function getAchievements(): Promise<Achievement[]> {
 
     if (rawAchievements && rawAchievements.length > 0) {
       const liveAchievements: Achievement[] = rawAchievements.map((a) => {
-        // Collect all photos from unified photos array or legacy fields
+        // Collect all photos deduplicated into a clean images array
         const allPhotos: string[] = Array.from(
           new Set(
             [
-              ...(a.photos || []),
+              ...(a.photo ? [a.photo] : []),
+              ...(a.image ? [a.image] : []),
               ...(a.coverImage ? [a.coverImage] : []),
               ...(a.mainImage ? [a.mainImage] : []),
-              ...(a.photo ? [a.photo] : []),
+              ...(a.photos || []),
               ...(a.highlightPhotos || []),
-            ].filter(Boolean)
+            ].filter((u): u is string => Boolean(u && typeof u === 'string' && u.trim() !== ''))
           )
         );
 
@@ -381,6 +393,7 @@ export async function getAchievements(): Promise<Achievement[]> {
           description_en,
           date,
           photos: allPhotos,
+          images: allPhotos,
           morePhotosUrl: a.morePhotosUrl?.trim() || undefined,
 
           // Legacy fields for backwards compatibility
@@ -393,6 +406,7 @@ export async function getAchievements(): Promise<Achievement[]> {
           category: (a.category as Achievement['category']) || 'academic',
           year: a.year || (a.date ? new Date(a.date).getFullYear() : 2026),
           photo: primaryPhoto,
+          image: primaryPhoto,
           highlightPhotos: allPhotos,
         };
       });

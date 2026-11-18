@@ -8,6 +8,7 @@ import { useLiveNotices, useLiveEvents } from '@/sanity/client';
 import { ViewMorePhotosButton } from '@/components/ViewMorePhotosButton';
 import { FormattedText, cleanTitle } from '@/components/FormattedText';
 import { SmartCoverImage } from '@/components/SmartCoverImage';
+import { CardImageCarousel } from '@/components/CardImageCarousel';
 import { ImageLightboxModal } from '@/components/ImageLightboxModal';
 import {
   Bell,
@@ -291,28 +292,45 @@ export function NoticeAndEventsFeed() {
                       (event.highlightPhotos && event.highlightPhotos[0]) ||
                       '';
 
+                    const eventImages =
+                      event.images && event.images.length > 0
+                        ? event.images
+                        : event.photos && event.photos.length > 0
+                        ? event.photos
+                        : coverPhoto
+                        ? [coverPhoto]
+                        : [];
+
                     return (
                       <article
                         key={event.id}
                         className="group bg-white rounded-2xl border border-slate-200 overflow-hidden hover:border-amber-400 hover:shadow-xl transition-all duration-300 flex flex-col sm:flex-row"
                       >
                         {/* Event Cover Image */}
-                        <div className="relative w-full sm:w-44 h-40 sm:h-auto shrink-0 overflow-hidden bg-slate-900">
-                          <SmartCoverImage
-                            src={coverPhoto}
-                            alt={title}
-                            title={title}
-                            description={summary}
-                            category={event.category}
-                            searchContext={`${event.title_ta} ${event.title_en} ${event.summary_ta} ${event.summary_en} ${event.article_ta || ''} ${event.article_en || ''}`}
-                            sizes="(max-width: 640px) 100vw, 180px"
-                            variant="compact"
-                            className="object-cover group-hover:scale-105 transition-transform duration-500"
-                          />
-                          <div className="absolute top-2 left-2 z-20 bg-gradient-to-b from-[#800020] to-[#5A0016] text-white px-2 py-1 rounded-md text-[11px] font-bold shadow-md">
+                        <CardImageCarousel
+                          images={eventImages}
+                          alt={title}
+                          className="relative w-full sm:w-44 h-40 sm:h-auto min-h-[160px] shrink-0 overflow-hidden bg-slate-900"
+                          imageClassName="object-cover group-hover:scale-105 transition-transform duration-500"
+                          sizes="(max-width: 640px) 100vw, 180px"
+                          fallback={
+                            <SmartCoverImage
+                              src={coverPhoto}
+                              alt={title}
+                              title={title}
+                              description={summary}
+                              category={event.category}
+                              searchContext={`${event.title_ta} ${event.title_en} ${event.summary_ta} ${event.summary_en} ${event.article_ta || ''} ${event.article_en || ''}`}
+                              sizes="(max-width: 640px) 100vw, 180px"
+                              variant="compact"
+                              className="object-cover group-hover:scale-105 transition-transform duration-500"
+                            />
+                          }
+                        >
+                          <div className="absolute top-2 left-2 z-20 bg-gradient-to-b from-[#800020] to-[#5A0016] text-white px-2 py-1 rounded-md text-[11px] font-bold shadow-md pointer-events-none">
                             {event.eventDate}
                           </div>
-                        </div>
+                        </CardImageCarousel>
 
                         {/* Content */}
                         <div className="p-4 flex flex-col justify-between flex-1">

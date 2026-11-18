@@ -10,6 +10,7 @@ import { ImageLightboxModal } from '@/components/ImageLightboxModal';
 import { ViewMorePhotosButton } from '@/components/ViewMorePhotosButton';
 import { FormattedText, cleanTitle } from '@/components/FormattedText';
 import { SmartCoverImage } from '@/components/SmartCoverImage';
+import { CardImageCarousel } from '@/components/CardImageCarousel';
 import {
   Calendar,
   MapPin,
@@ -154,47 +155,62 @@ export default function EventsPage() {
               (event.highlightPhotos && event.highlightPhotos[0]) ||
               '';
 
+            const eventImages =
+              event.images && event.images.length > 0
+                ? event.images
+                : event.photos && event.photos.length > 0
+                ? event.photos
+                : coverPhoto
+                ? [coverPhoto]
+                : [];
+
             return (
               <article
                 key={event.id}
                 className="bg-white rounded-3xl overflow-hidden border border-slate-200 shadow-md hover:shadow-2xl transition-all duration-300 group flex flex-col justify-between"
               >
                 <div>
-                  {/* Cover Image */}
-                  <div className="relative h-64 w-full overflow-hidden bg-slate-900">
-                    <SmartCoverImage
-                      src={coverPhoto}
-                      alt={title}
-                      title={title}
-                      description={summary}
-                      category={event.category}
-                      searchContext={`${event.title_ta} ${event.title_en} ${event.summary_ta} ${event.summary_en} ${event.article_ta || ''} ${event.article_en || ''}`}
-                      sizes="(max-width: 768px) 100vw, 50vw"
-                      className="object-cover group-hover:scale-105 transition-transform duration-500"
-                    />
-                    {coverPhoto && (
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent pointer-events-none" />
-                    )}
+                  {/* Cover Image Carousel */}
+                  <CardImageCarousel
+                    images={eventImages}
+                    alt={title}
+                    className="relative h-64 w-full overflow-hidden bg-slate-900"
+                    imageClassName="object-cover group-hover:scale-105 transition-transform duration-500"
+                    sizes="(max-width: 768px) 100vw, 50vw"
+                    fallback={
+                      <SmartCoverImage
+                        src={coverPhoto}
+                        alt={title}
+                        title={title}
+                        description={summary}
+                        category={event.category}
+                        searchContext={`${event.title_ta} ${event.title_en} ${event.summary_ta} ${event.summary_en} ${event.article_ta || ''} ${event.article_en || ''}`}
+                        sizes="(max-width: 768px) 100vw, 50vw"
+                        className="object-cover group-hover:scale-105 transition-transform duration-500"
+                      />
+                    }
+                  >
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent pointer-events-none z-10" />
 
-                    {/* Date Badge */}
-                    <div className="absolute top-4 left-4 z-20 bg-gradient-to-r from-[#800020] to-[#5A0016] text-amber-300 text-xs font-bold px-3 py-1.5 rounded-xl shadow-lg border border-amber-400/30 flex items-center gap-1.5">
-                      <Calendar className="w-3.5 h-3.5 text-amber-400" />
-                      <span>{event.eventDate}</span>
-                    </div>
-
-                    {/* Category Badge */}
-                    <div className="absolute top-4 right-4 z-20 bg-black/60 backdrop-blur-xs text-white text-[11px] font-bold px-3 py-1 rounded-full border border-white/20">
-                      {event.category}
+                    {/* Date & Category Badges (Top Left) */}
+                    <div className="absolute top-4 left-4 z-20 flex flex-wrap items-center gap-2 pointer-events-none">
+                      <div className="bg-gradient-to-r from-[#800020] to-[#5A0016] text-amber-300 text-xs font-bold px-3 py-1.5 rounded-xl shadow-lg border border-amber-400/30 flex items-center gap-1.5">
+                        <Calendar className="w-3.5 h-3.5 text-amber-400" />
+                        <span>{event.eventDate}</span>
+                      </div>
+                      <div className="bg-black/60 backdrop-blur-xs text-white text-[11px] font-bold px-3 py-1.5 rounded-xl border border-white/20">
+                        {event.category}
+                      </div>
                     </div>
 
                     {/* Location on bottom of photo */}
                     {location && (
-                      <div className="absolute bottom-3 left-4 z-20 flex items-center gap-1.5 text-xs text-amber-200/90 font-medium drop-shadow-sm">
+                      <div className="absolute bottom-3 left-4 z-20 flex items-center gap-1.5 text-xs text-amber-200/90 font-medium drop-shadow-sm pointer-events-none">
                         <MapPin className="w-3.5 h-3.5 text-amber-400 shrink-0" />
                         <span>{location}</span>
                       </div>
                     )}
-                  </div>
+                  </CardImageCarousel>
 
                   {/* Body Content */}
                   <div className="p-6 sm:p-8 space-y-4">
