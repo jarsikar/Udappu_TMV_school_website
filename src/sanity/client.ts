@@ -661,14 +661,15 @@ export async function getAcademicsPage(): Promise<AcademicsPageData> {
       client.fetch<AcademicsPageData>(
         `*[_type == "academicsPage" && _id == "academicsPage"][0] {
           _id,
-          "coverImage": coverImage.asset->url,
+          "coverImage": coalesce(coverImage.asset->url, photos[0].asset->url),
+          "photos": photos[].asset->url,
           heroTitleTa,
           heroTitleEn,
           heroSubtitleTa,
           heroSubtitleEn
         }`,
         {},
-        { next: { revalidate: 30 } }
+        { next: { revalidate: 10 } }
       ),
       client.fetch<AcademicSectionItem[]>(
         `*[_type == "academicDivision"] | order(order asc) {
@@ -683,10 +684,11 @@ export async function getAcademicsPage(): Promise<AcademicsPageData> {
           descriptionEn,
           subjectsTa,
           subjectsEn,
-          "image": image.asset->url
+          "image": coalesce(image.asset->url, photos[0].asset->url),
+          "photos": photos[].asset->url
         }`,
         {},
-        { next: { revalidate: 30 } }
+        { next: { revalidate: 10 } }
       ),
       client.fetch<FacilityItem[]>(
         `*[_type == "schoolFacility"] | order(order asc) {
@@ -701,10 +703,11 @@ export async function getAcademicsPage(): Promise<AcademicsPageData> {
           descriptionEn,
           featuresTa,
           featuresEn,
-          "image": image.asset->url
+          "image": coalesce(image.asset->url, photos[0].asset->url),
+          "photos": photos[].asset->url
         }`,
         {},
-        { next: { revalidate: 30 } }
+        { next: { revalidate: 10 } }
       ),
       client.fetch<ClubItem[]>(
         `*[_type == "schoolClub"] | order(order asc) {
@@ -720,10 +723,11 @@ export async function getAcademicsPage(): Promise<AcademicsPageData> {
           teacherInCharge,
           activitiesTa,
           activitiesEn,
-          "image": image.asset->url
+          "image": coalesce(image.asset->url, photos[0].asset->url),
+          "photos": photos[].asset->url
         }`,
         {},
-        { next: { revalidate: 30 } }
+        { next: { revalidate: 10 } }
       ),
       client.fetch<SportItem[]>(
         `*[_type == "schoolSport"] | order(order asc) {
@@ -736,10 +740,11 @@ export async function getAcademicsPage(): Promise<AcademicsPageData> {
           descriptionEn,
           achievementsTa,
           achievementsEn,
-          "image": image.asset->url
+          "image": coalesce(image.asset->url, photos[0].asset->url),
+          "photos": photos[].asset->url
         }`,
         {},
-        { next: { revalidate: 30 } }
+        { next: { revalidate: 10 } }
       ),
     ]);
 

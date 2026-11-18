@@ -99,6 +99,12 @@ const SCHEMA_FIELD_PAIRS: Record<string, Array<[string, string]>> = {
   ],
 };
 
+const SCHEMA_ARRAY_PAIRS: Record<string, Array<[string, string]>> = {
+  academicDivision: [['subjectsTa', 'subjectsEn']],
+  schoolFacility: [['featuresTa', 'featuresEn']],
+  schoolClub: [['activitiesTa', 'activitiesEn']],
+};
+
 const SUPPORTED_TYPES = ['notice', 'event', 'achievement', 'siteSettings', 'academicsPage', 'academicDivision', 'schoolFacility', 'schoolClub', 'schoolSport'];
 
 const TYPE_LABELS: Record<string, { ta: string; en: string }> = {
@@ -418,44 +424,269 @@ export function TeacherActionBar(props: DocumentLayoutProps) {
     }
   }, [documentId, documentType, editState.draft, editState.published, patch]);
 
-  // ─── Automatic Seed for academicsPage if newly opened/empty ────────────────
+  // ─── Automatic Seed for Academics if collections are empty ────────────────
   useEffect(() => {
-    if (documentType !== 'academicsPage') return;
-    const doc = (editState.draft || editState.published) as Record<string, unknown> | null;
-    if (!doc) return;
-    if (migratedDocIdRef.current === documentId) return;
+    const isAcademics = [
+      'academicsPage',
+      'academicDivision',
+      'schoolFacility',
+      'schoolClub',
+      'schoolSport',
+    ].includes(documentType);
+    if (!isAcademics) return;
+    if (migratedDocIdRef.current === `auto-seeded-${documentType}`) return;
 
-    const hasSections = Array.isArray(doc.sections) && doc.sections.length > 0;
-    const hasFacilities = Array.isArray(doc.facilities) && doc.facilities.length > 0;
-    if (!hasSections && !hasFacilities && !patch.disabled) {
-      migratedDocIdRef.current = documentId;
-      try {
-        patch.execute([{ set: DEFAULT_ACADEMICS_DATA }]);
-      } catch (err) {
-        console.warn('Auto-seeding academicsPage failed:', err);
-      }
-    } else {
-      migratedDocIdRef.current = documentId;
-    }
-  }, [documentId, documentType, editState.draft, editState.published, patch]);
+    client
+      .fetch<number>('count(*[_type == "academicDivision"])')
+      .then(async (count) => {
+        if (count === 0) {
+          migratedDocIdRef.current = `auto-seeded-${documentType}`;
+          try {
+            const heroPayload = {
+              _id: 'academicsPage',
+              _type: 'academicsPage',
+              heroTitleTa: DEFAULT_ACADEMICS_DATA.heroTitleTa,
+              heroTitleEn: DEFAULT_ACADEMICS_DATA.heroTitleEn,
+              heroSubtitleTa: DEFAULT_ACADEMICS_DATA.heroSubtitleTa,
+              heroSubtitleEn: DEFAULT_ACADEMICS_DATA.heroSubtitleEn,
+            };
 
-  const handleSeedAcademics = useCallback(() => {
-    if (patch.disabled) return;
-    const doc = (editState.draft || editState.published || {}) as Record<string, unknown>;
-    const hasSections = Array.isArray(doc.sections) && doc.sections.length > 0;
+            const divisionIds = ['division-primary', 'division-junior', 'division-ol', 'division-al'];
+            const divisionDocs = (DEFAULT_ACADEMICS_DATA.sections || []).map((sec, idx) => ({
+              _id: divisionIds[idx] || `division-${idx + 1}`,
+              _type: 'academicDivision',
+              order: idx + 1,
+              titleTa: sec.titleTa,
+              titleEn: sec.titleEn,
+              gradeBadgeTa: sec.gradeBadgeTa,
+              gradeBadgeEn: sec.gradeBadgeEn,
+              descriptionTa: sec.descriptionTa,
+              descriptionEn: sec.descriptionEn,
+              subjectsTa: sec.subjectsTa,
+              subjectsEn: sec.subjectsEn,
+            }));
+
+            const facilityIdMap: Record<string, string> = {
+              'fac-science-labs': 'facility-science-lab',
+              'fac-ict-center': 'facility-ict',
+              'fac-library': 'facility-library',
+              'fac-english-unit': 'facility-english-unit',
+              'fac-aesthetics': 'facility-aesthetics',
+              'fac-main-hall': 'facility-main-hall',
+              'fac-two-story': 'facility-two-story',
+              'fac-sports': 'facility-sports',
+              'fac-children-park': 'facility-children-park',
+              'fac-kovil-mandapam': 'facility-kovil',
+            };
+            const facilityDocs = (DEFAULT_ACADEMICS_DATA.facilities || []).map((fac, idx) => ({
+              _id: facilityIdMap[fac._key] || `facility-${idx + 1}`,
+              _type: 'schoolFacility',
+              order: idx + 1,
+              nameTa: fac.nameTa,
+              nameEn: fac.nameEn,
+              tagTa: fac.tagTa,
+              tagEn: fac.tagEn,
+              descriptionTa: fac.descriptionTa,
+              descriptionEn: fac.descriptionEn,
+              featuresTa: fac.featuresTa,
+              featuresEn: fac.featuresEn,
+            }));
+
+            const clubIdMap: Record<string, string> = {
+              'club-kala': 'club-kala',
+              'club-social-science': 'club-social-science',
+              'club-commerce': 'club-commerce',
+              'club-english': 'club-english',
+              'club-science': 'club-science',
+              'club-maths': 'club-maths',
+            };
+            const clubDocs = (DEFAULT_ACADEMICS_DATA.clubs || []).map((club, idx) => ({
+              _id: clubIdMap[club._key] || `club-${idx + 1}`,
+              _type: 'schoolClub',
+              order: idx + 1,
+              nameTa: club.nameTa,
+              nameEn: club.nameEn,
+              categoryTa: club.categoryTa,
+              categoryEn: club.categoryEn,
+              descriptionTa: club.descriptionTa,
+              descriptionEn: club.descriptionEn,
+              teacherInCharge: club.teacherInCharge,
+              activitiesTa: club.activitiesTa,
+              activitiesEn: club.activitiesEn,
+            }));
+
+            const sportIdMap: Record<string, string> = {
+              'sport-football': 'sport-football',
+              'sport-athletics': 'sport-athletics',
+              'sport-cricket': 'sport-cricket',
+              'sport-badminton': 'sport-badminton',
+            };
+            const sportDocs = (DEFAULT_ACADEMICS_DATA.sports || []).map((sport, idx) => ({
+              _id: sportIdMap[sport._key] || `sport-${idx + 1}`,
+              _type: 'schoolSport',
+              order: idx + 1,
+              nameTa: sport.nameTa,
+              nameEn: sport.nameEn,
+              descriptionTa: sport.descriptionTa,
+              descriptionEn: sport.descriptionEn,
+              achievementsTa: sport.achievementsTa,
+              achievementsEn: sport.achievementsEn,
+            }));
+
+            const allDocs = [heroPayload, ...divisionDocs, ...facilityDocs, ...clubDocs, ...sportDocs];
+            const tx = client.transaction();
+            for (const d of allDocs) {
+              // eslint-disable-next-line @typescript-eslint/no-explicit-any
+              tx.createIfNotExists(d as any);
+            }
+            await tx.commit();
+            console.log('✅ Auto-seeded Academics documents into Sanity');
+          } catch (autoErr) {
+            console.warn('Auto-seed check failed:', autoErr);
+          }
+        }
+      })
+      .catch((err) => {
+        console.warn('Could not check academicDivision count:', err);
+      });
+  }, [client, documentType]);
+
+  const handleSeedAcademics = useCallback(async () => {
+    const isAcademics = [
+      'academicsPage',
+      'academicDivision',
+      'schoolFacility',
+      'schoolClub',
+      'schoolSport',
+    ].includes(documentType);
+    if (!isAcademics) return;
+
     if (
-      hasSections &&
       typeof window !== 'undefined' &&
       !window.confirm(
-        'Current sections already exist. Do you want to reload/reset the default Academics sections, facilities, clubs, and sports?'
+        'தற்போதைய அனைத்து கல்வி விபரங்களையும் (4 கல்விப் பிரிவுகள், 10 வளாக வசதிகள், 6 மன்றங்கள், 4 விளையாட்டுக்கள், மற்றும் முகப்புத் தகவல்கள்) Sanity தளத்தில் சேர்க்க/புதுப்பிக்க விரும்புகிறீர்களா?\n\nLoad and populate all default Academics data into Sanity (4 divisions, 10 facilities, 6 clubs, 4 sports, and hero details)?'
       )
     ) {
       return;
     }
-    patch.execute([{ set: DEFAULT_ACADEMICS_DATA }]);
-    setState('success');
-    setTimeout(() => setState('idle'), 4000);
-  }, [editState.draft, editState.published, patch]);
+
+    setState('translating');
+    setErrorMsg('');
+
+    try {
+      const heroPayload = {
+        _id: 'academicsPage',
+        _type: 'academicsPage',
+        heroTitleTa: DEFAULT_ACADEMICS_DATA.heroTitleTa,
+        heroTitleEn: DEFAULT_ACADEMICS_DATA.heroTitleEn,
+        heroSubtitleTa: DEFAULT_ACADEMICS_DATA.heroSubtitleTa,
+        heroSubtitleEn: DEFAULT_ACADEMICS_DATA.heroSubtitleEn,
+      };
+
+      const divisionIds = ['division-primary', 'division-junior', 'division-ol', 'division-al'];
+      const divisionDocs = (DEFAULT_ACADEMICS_DATA.sections || []).map((sec, idx) => ({
+        _id: divisionIds[idx] || `division-${idx + 1}`,
+        _type: 'academicDivision',
+        order: idx + 1,
+        titleTa: sec.titleTa,
+        titleEn: sec.titleEn,
+        gradeBadgeTa: sec.gradeBadgeTa,
+        gradeBadgeEn: sec.gradeBadgeEn,
+        descriptionTa: sec.descriptionTa,
+        descriptionEn: sec.descriptionEn,
+        subjectsTa: sec.subjectsTa,
+        subjectsEn: sec.subjectsEn,
+      }));
+
+      const facilityIdMap: Record<string, string> = {
+        'fac-science-labs': 'facility-science-lab',
+        'fac-ict-center': 'facility-ict',
+        'fac-library': 'facility-library',
+        'fac-english-unit': 'facility-english-unit',
+        'fac-aesthetics': 'facility-aesthetics',
+        'fac-main-hall': 'facility-main-hall',
+        'fac-two-story': 'facility-two-story',
+        'fac-sports': 'facility-sports',
+        'fac-children-park': 'facility-children-park',
+        'fac-kovil-mandapam': 'facility-kovil',
+      };
+      const facilityDocs = (DEFAULT_ACADEMICS_DATA.facilities || []).map((fac, idx) => ({
+        _id: facilityIdMap[fac._key] || `facility-${idx + 1}`,
+        _type: 'schoolFacility',
+        order: idx + 1,
+        nameTa: fac.nameTa,
+        nameEn: fac.nameEn,
+        tagTa: fac.tagTa,
+        tagEn: fac.tagEn,
+        descriptionTa: fac.descriptionTa,
+        descriptionEn: fac.descriptionEn,
+        featuresTa: fac.featuresTa,
+        featuresEn: fac.featuresEn,
+      }));
+
+      const clubIdMap: Record<string, string> = {
+        'club-kala': 'club-kala',
+        'club-social-science': 'club-social-science',
+        'club-commerce': 'club-commerce',
+        'club-english': 'club-english',
+        'club-science': 'club-science',
+        'club-maths': 'club-maths',
+      };
+      const clubDocs = (DEFAULT_ACADEMICS_DATA.clubs || []).map((club, idx) => ({
+        _id: clubIdMap[club._key] || `club-${idx + 1}`,
+        _type: 'schoolClub',
+        order: idx + 1,
+        nameTa: club.nameTa,
+        nameEn: club.nameEn,
+        categoryTa: club.categoryTa,
+        categoryEn: club.categoryEn,
+        descriptionTa: club.descriptionTa,
+        descriptionEn: club.descriptionEn,
+        teacherInCharge: club.teacherInCharge,
+        activitiesTa: club.activitiesTa,
+        activitiesEn: club.activitiesEn,
+      }));
+
+      const sportIdMap: Record<string, string> = {
+        'sport-football': 'sport-football',
+        'sport-athletics': 'sport-athletics',
+        'sport-cricket': 'sport-cricket',
+        'sport-badminton': 'sport-badminton',
+      };
+      const sportDocs = (DEFAULT_ACADEMICS_DATA.sports || []).map((sport, idx) => ({
+        _id: sportIdMap[sport._key] || `sport-${idx + 1}`,
+        _type: 'schoolSport',
+        order: idx + 1,
+        nameTa: sport.nameTa,
+        nameEn: sport.nameEn,
+        descriptionTa: sport.descriptionTa,
+        descriptionEn: sport.descriptionEn,
+        achievementsTa: sport.achievementsTa,
+        achievementsEn: sport.achievementsEn,
+      }));
+
+      const allDocs = [heroPayload, ...divisionDocs, ...facilityDocs, ...clubDocs, ...sportDocs];
+
+      const tx = client.transaction();
+      for (const d of allDocs) {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        tx.createOrReplace(d as any);
+      }
+      await tx.commit();
+
+      if (documentType === 'academicsPage' && !patch.disabled) {
+        patch.execute([{ set: heroPayload }]);
+      }
+
+      setState('success');
+      setTimeout(() => setState('idle'), 5000);
+    } catch (err: unknown) {
+      console.error('Error seeding Academics data:', err);
+      setErrorMsg(err instanceof Error ? err.message : String(err));
+      setState('error');
+      setTimeout(() => setState('idle'), 7000);
+    }
+  }, [client, documentType, patch]);
 
   const handleTranslate = useCallback(async () => {
     const doc = ((editState.draft || editState.published || {}) as Record<string, unknown>);
@@ -482,6 +713,31 @@ export function TeacherActionBar(props: DocumentLayoutProps) {
       } else {
         if (taVal && !enVal) taToEnFields[enKey] = taVal;
         else if (enVal && !taVal) enToTaFields[taKey] = enVal;
+      }
+    }
+
+    const arrayPairs = SCHEMA_ARRAY_PAIRS[documentType] || [];
+    for (const [taKey, enKey] of arrayPairs) {
+      const taArr = Array.isArray(doc[taKey]) ? (doc[taKey] as string[]) : [];
+      const enArr = Array.isArray(doc[enKey]) ? (doc[enKey] as string[]) : [];
+      const taText = taArr.join('\n').trim();
+      const enText = enArr.join('\n').trim();
+
+      if (taText) taSourceContext[taKey] = taText;
+      if (enText) enSourceContext[enKey] = enText;
+
+      if (overwriteExisting) {
+        if (overwriteDirection === 'ta-to-en' && taText) {
+          taToEnFields[`__array__${enKey}`] = taText;
+        } else if (overwriteDirection === 'en-to-ta' && enText) {
+          enToTaFields[`__array__${taKey}`] = enText;
+        }
+      } else {
+        if (taText && !enText) {
+          taToEnFields[`__array__${enKey}`] = taText;
+        } else if (enText && !taText) {
+          enToTaFields[`__array__${taKey}`] = enText;
+        }
       }
     }
 
@@ -653,7 +909,13 @@ export function TeacherActionBar(props: DocumentLayoutProps) {
       let hasArrayUpdates = false;
 
       for (const [key, val] of Object.entries(mergedUpdates)) {
-        if (key.includes('__')) {
+        if (key.startsWith('__array__')) {
+          const fieldName = key.replace('__array__', '');
+          finalUpdates[fieldName] = val
+            .split('\n')
+            .map((s) => s.trim().replace(/^[-*•\d.]+\s*/, ''))
+            .filter((s) => s.length > 0);
+        } else if (key.includes('__')) {
           const [arrName, idxStr, fieldName] = key.split('__');
           const idx = parseInt(idxStr, 10);
           if (!isNaN(idx)) {
@@ -764,8 +1026,14 @@ export function TeacherActionBar(props: DocumentLayoutProps) {
               : '🌐 Auto-Translate (தானியங்கி மொழிபெயர்ப்பு)'
           ),
 
-          // a.2) Load Default Academics Data (for academicsPage)
-          documentType === 'academicsPage' &&
+          // a.2) Load Current Academics Data (for any Academics document)
+          [
+            'academicsPage',
+            'academicDivision',
+            'schoolFacility',
+            'schoolClub',
+            'schoolSport',
+          ].includes(documentType) &&
             React.createElement(
               'button',
               {
@@ -779,9 +1047,9 @@ export function TeacherActionBar(props: DocumentLayoutProps) {
                 },
                 disabled: state === 'translating',
                 onClick: handleSeedAcademics,
-                title: 'Load default school academic divisions, facilities, clubs, and sports',
+                title: 'Populate or restore all default school academic divisions, facilities, clubs, and sports',
               },
-              '📥 Load Default Academics Data (இயல்புநிலை தரவுகள்)'
+              '📥 Load Current Academics Data (தற்போதைய தகவல்களை ஏற்று)'
             ),
 
           // b) Danger Button — Delete Post (excluded for singletons)

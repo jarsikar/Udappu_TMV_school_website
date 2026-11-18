@@ -36,6 +36,32 @@ const SCHEMA_FIELD_PAIRS: Record<string, Array<[string, string]>> = {
     ['heroTitleTa', 'heroTitleEn'],
     ['heroSubtitleTa', 'heroSubtitleEn'],
   ],
+  academicDivision: [
+    ['titleTa', 'titleEn'],
+    ['gradeBadgeTa', 'gradeBadgeEn'],
+    ['descriptionTa', 'descriptionEn'],
+  ],
+  schoolFacility: [
+    ['nameTa', 'nameEn'],
+    ['tagTa', 'tagEn'],
+    ['descriptionTa', 'descriptionEn'],
+  ],
+  schoolClub: [
+    ['nameTa', 'nameEn'],
+    ['categoryTa', 'categoryEn'],
+    ['descriptionTa', 'descriptionEn'],
+  ],
+  schoolSport: [
+    ['nameTa', 'nameEn'],
+    ['descriptionTa', 'descriptionEn'],
+    ['achievementsTa', 'achievementsEn'],
+  ],
+};
+
+const SCHEMA_ARRAY_PAIRS: Record<string, Array<[string, string]>> = {
+  academicDivision: [['subjectsTa', 'subjectsEn']],
+  schoolFacility: [['featuresTa', 'featuresEn']],
+  schoolClub: [['activitiesTa', 'activitiesEn']],
 };
 
 /**
@@ -97,7 +123,17 @@ export const AutoTranslateAction: DocumentActionComponent = (
   const [dialog, setDialog] = useState<DocumentActionDescription['dialog']>(null);
 
   // Only active for our supported school content documents
-  const isSupportedType = ['notice', 'event', 'achievement', 'siteSettings', 'academicsPage'].includes(type);
+  const isSupportedType = [
+    'notice',
+    'event',
+    'achievement',
+    'siteSettings',
+    'academicsPage',
+    'academicDivision',
+    'schoolFacility',
+    'schoolClub',
+    'schoolSport',
+  ].includes(type);
   if (!isSupportedType) {
     return null;
   }
@@ -197,7 +233,19 @@ export const AutoTranslateAction: DocumentActionComponent = (
       await Promise.all(requests);
 
       // Patch translated fields directly into Sanity draft document
-      patch.execute([{ set: mergedUpdates }]);
+      const finalUpdates: Record<string, unknown> = {};
+      for (const [key, val] of Object.entries(mergedUpdates)) {
+        if (key.startsWith('__array__')) {
+          const fieldName = key.replace('__array__', '');
+          finalUpdates[fieldName] = val
+            .split('\n')
+            .map((s) => s.trim().replace(/^[-*•\d.]+\s*/, ''))
+            .filter((s) => s.length > 0);
+        } else {
+          finalUpdates[key] = val;
+        }
+      }
+      patch.execute([{ set: finalUpdates }]);
 
       const count = Object.keys(mergedUpdates).length;
       setDialog({
@@ -257,6 +305,23 @@ export const AutoTranslateAction: DocumentActionComponent = (
       // If English is filled and Tamil is blank -> translate English to Tamil
       else if (enVal && !taVal) {
         enToTaFields[taKey] = enVal;
+      }
+    }
+
+    const arrayPairs = SCHEMA_ARRAY_PAIRS[type] || [];
+    for (const [taKey, enKey] of arrayPairs) {
+      const taArr = Array.isArray(doc[taKey]) ? (doc[taKey] as string[]) : [];
+      const enArr = Array.isArray(doc[enKey]) ? (doc[enKey] as string[]) : [];
+      const taText = taArr.join('\n').trim();
+      const enText = enArr.join('\n').trim();
+
+      if (taText) taSourceContext[taKey] = taText;
+      if (enText) enSourceContext[enKey] = enText;
+
+      if (taText && !enText) {
+        taToEnFields[`__array__${enKey}`] = taText;
+      } else if (enText && !taText) {
+        enToTaFields[`__array__${taKey}`] = enText;
       }
     }
 
