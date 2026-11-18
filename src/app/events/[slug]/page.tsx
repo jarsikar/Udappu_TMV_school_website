@@ -120,6 +120,7 @@ function EventDetailContent({
   const paragraphs = (article || summary).split('\n\n');
   const coverPhoto =
     event.coverImage ||
+    (event.images && event.images[0]) ||
     (event.photos && event.photos[0]) ||
     (event.highlightPhotos && event.highlightPhotos[0]) ||
     '';
@@ -208,7 +209,9 @@ function EventDetailContent({
             {/* Event Photo Highlights Gallery */}
             {(() => {
               const photos =
-                event.photos && event.photos.length > 0
+                event.images && event.images.length > 0
+                  ? event.images
+                  : event.photos && event.photos.length > 0
                   ? event.photos
                   : event.highlightPhotos && event.highlightPhotos.length > 0
                   ? event.highlightPhotos

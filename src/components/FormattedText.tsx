@@ -78,6 +78,19 @@ export function cleanTitle(text?: string | null): string {
     .trim();
 }
 
+/**
+ * Strips formatting asterisks and collapses newlines/whitespace into a single clean string
+ * so CSS line-clamp-3 works reliably across browsers without premature line breaks.
+ */
+export function cleanExcerpt(text?: string | null): string {
+  if (!text) return '';
+  return text
+    .replace(/\*+/g, '')
+    .replace(/(\r\n|\n|\r)+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 export function FormattedText({
   text,
   className = '',

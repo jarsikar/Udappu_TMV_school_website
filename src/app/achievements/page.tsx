@@ -12,7 +12,7 @@ import {
 import { useLiveAchievements } from '@/sanity/client';
 import { ImageLightboxModal } from '@/components/ImageLightboxModal';
 import { ViewMorePhotosButton } from '@/components/ViewMorePhotosButton';
-import { FormattedText, cleanTitle } from '@/components/FormattedText';
+import { FormattedText, cleanTitle, cleanExcerpt } from '@/components/FormattedText';
 import { SmartCoverImage } from '@/components/SmartCoverImage';
 import { CardImageCarousel } from '@/components/CardImageCarousel';
 import { SmartCardGrid } from '@/components/SmartCardGrid';
@@ -290,8 +290,7 @@ export default function AchievementsPage() {
                   key={item.id}
                   className="bg-white rounded-3xl overflow-hidden border border-slate-200 shadow-md hover:shadow-2xl transition-all duration-300 group flex flex-col justify-between"
                 >
-                  <div>
-                    {/* Cover Photo Carousel */}
+                  {/* Cover Photo Carousel */}
                     <CardImageCarousel
                       images={allPhotos}
                       alt={title}
@@ -329,23 +328,22 @@ export default function AchievementsPage() {
                     </CardImageCarousel>
 
                     {/* Body Content */}
-                    <div className="p-6 sm:p-8 space-y-4">
+                    <div className="flex flex-col flex-1 p-5">
                       <div>
-                        <Link href={detailUrl} className="block group-hover:text-[#800020]">
-                          <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 group-hover:text-[#800020] transition-colors leading-snug mb-3">
+                        <Link href={detailUrl} className="block group-hover:text-[#800020] mb-2">
+                          <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 group-hover:text-[#800020] transition-colors leading-snug">
                             {title}
                           </h2>
                         </Link>
 
-                        <FormattedText
-                          text={description}
-                          className="text-xs sm:text-sm text-slate-600 line-clamp-3"
-                        />
+                        <p className="text-sm text-gray-600 leading-relaxed line-clamp-3 mb-4">
+                          {cleanExcerpt(description)}
+                        </p>
                       </div>
 
                       {/* Highlight Photos Thumbnail Strip */}
                       {allPhotos.length > 1 && (
-                        <div className="pt-3 border-t border-slate-100">
+                        <div className="pt-3 border-t border-slate-100 mb-4">
                           <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-500 mb-2">
                             <Camera className="w-3.5 h-3.5 text-amber-600" />
                             <span>
@@ -361,7 +359,7 @@ export default function AchievementsPage() {
                                 key={idx}
                                 type="button"
                                 onClick={() =>
-                                  setActiveLightbox({ photos: allPhotos, index: idx })
+                                   setActiveLightbox({ photos: allPhotos, index: idx })
                                 }
                                 className="relative w-14 h-14 sm:w-16 sm:h-16 rounded-xl overflow-hidden shrink-0 border border-slate-200 hover:border-amber-400 hover:scale-105 transition-all shadow-2xs group/thumb cursor-pointer"
                               >
@@ -383,21 +381,21 @@ export default function AchievementsPage() {
                           </div>
                         </div>
                       )}
+
+                      {/* Footer Action: View More Button */}
+                      <div className="mt-auto pt-3 border-t border-gray-100 flex items-center justify-between gap-2">
+                        {item.morePhotosUrl && <ViewMorePhotosButton url={item.morePhotosUrl} size="sm" />}
+                        <Link
+                          href={detailUrl}
+                          className={`inline-flex items-center justify-between text-sm font-semibold text-[#5c0a1a] hover:text-amber-700 transition group/link ${
+                            item.morePhotosUrl ? 'flex-1' : 'w-full'
+                          }`}
+                        >
+                          <span>{language === 'ta' ? 'மேலும் காண்க' : 'View More'}</span>
+                          <ArrowRight className="w-4 h-4 text-amber-600 group-hover/link:translate-x-1 transition-transform" />
+                        </Link>
+                      </div>
                     </div>
-                  </div>
-
-                  {/* Footer Action: View More External Album & Read More Button */}
-                  <div className="px-6 sm:px-8 pb-6 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
-                    <ViewMorePhotosButton url={item.morePhotosUrl} size="sm" />
-
-                    <Link
-                      href={detailUrl}
-                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-[#800020] font-bold text-xs border border-amber-300 transition-colors ml-auto"
-                    >
-                      <span>{t('eventReadMore')}</span>
-                      <ArrowRight className="w-4 h-4" />
-                    </Link>
-                  </div>
                 </article>
               );
             })}

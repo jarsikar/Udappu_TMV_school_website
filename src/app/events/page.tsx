@@ -8,7 +8,7 @@ import { SchoolEvent } from '@/data/mockData';
 import { useLiveEvents } from '@/sanity/client';
 import { ImageLightboxModal } from '@/components/ImageLightboxModal';
 import { ViewMorePhotosButton } from '@/components/ViewMorePhotosButton';
-import { FormattedText, cleanTitle } from '@/components/FormattedText';
+import { FormattedText, cleanTitle, cleanExcerpt } from '@/components/FormattedText';
 import { SmartCoverImage } from '@/components/SmartCoverImage';
 import { CardImageCarousel } from '@/components/CardImageCarousel';
 import { SmartCardGrid } from '@/components/SmartCardGrid';
@@ -170,8 +170,7 @@ export default function EventsPage() {
                 key={event.id}
                 className="bg-white rounded-3xl overflow-hidden border border-slate-200 shadow-md hover:shadow-2xl transition-all duration-300 group flex flex-col justify-between"
               >
-                <div>
-                  {/* Cover Image Carousel */}
+                {/* Cover Image Carousel */}
                   <CardImageCarousel
                     images={eventImages}
                     alt={title}
@@ -214,16 +213,17 @@ export default function EventsPage() {
                   </CardImageCarousel>
 
                   {/* Body Content */}
-                  <div className="p-6 sm:p-8 space-y-4">
+                  <div className="flex flex-col flex-1 p-5">
                     <div>
-                      <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 group-hover:text-[#800020] transition-colors leading-snug mb-3">
-                        {title}
-                      </h2>
+                      <Link href={`/events/${event.slug}`} className="block group-hover:text-[#800020] mb-2">
+                        <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 group-hover:text-[#800020] transition-colors leading-snug">
+                          {title}
+                        </h2>
+                      </Link>
 
-                      <FormattedText
-                        text={summary}
-                        className="text-xs sm:text-sm text-slate-600 line-clamp-3"
-                      />
+                      <p className="text-sm text-gray-600 leading-relaxed line-clamp-3 mb-4">
+                        {cleanExcerpt(summary)}
+                      </p>
                     </div>
 
                     {/* Highlight Photos Thumbnail Strip */}
@@ -238,7 +238,7 @@ export default function EventsPage() {
                       if (photos.length === 0) return null;
 
                       return (
-                        <div className="pt-3 border-t border-slate-100">
+                        <div className="pt-3 border-t border-slate-100 mb-4">
                           <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-500 mb-2">
                             <Camera className="w-3.5 h-3.5 text-amber-600" />
                             <span>
@@ -272,22 +272,22 @@ export default function EventsPage() {
                         </div>
                       );
                     })()}
+
+                    {/* Footer Action: View More Button */}
+                    <div className="mt-auto pt-3 border-t border-gray-100 flex items-center justify-between gap-2">
+                      {event.morePhotosUrl && <ViewMorePhotosButton url={event.morePhotosUrl} size="sm" />}
+                      <Link
+                        href={`/events/${event.slug}`}
+                        className={`inline-flex items-center justify-between text-sm font-semibold text-[#5c0a1a] hover:text-amber-700 transition group/link ${
+                          event.morePhotosUrl ? 'flex-1' : 'w-full'
+                        }`}
+                      >
+                        <span>{language === 'ta' ? 'மேலும் காண்க' : 'View More'}</span>
+                        <ArrowRight className="w-4 h-4 text-amber-600 group-hover/link:translate-x-1 transition-transform" />
+                      </Link>
+                    </div>
                   </div>
-                </div>
-
-                {/* Footer Action */}
-                <div className="px-6 sm:px-8 pb-6 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
-                  <ViewMorePhotosButton url={event.morePhotosUrl} size="sm" />
-
-                  <Link
-                    href={`/events/${event.slug}`}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-[#800020] font-bold text-xs border border-amber-300 transition-colors ml-auto"
-                  >
-                    <span>{t('eventReadMore')}</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </Link>
-                </div>
-              </article>
+                </article>
             );
           })}
         </SmartCardGrid>

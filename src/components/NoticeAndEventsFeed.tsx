@@ -6,7 +6,7 @@ import { useLanguage } from '@/context/LanguageContext';
 import { Notice } from '@/data/mockData';
 import { useLiveNotices, useLiveEvents } from '@/sanity/client';
 import { ViewMorePhotosButton } from '@/components/ViewMorePhotosButton';
-import { FormattedText, cleanTitle } from '@/components/FormattedText';
+import { FormattedText, cleanTitle, cleanExcerpt } from '@/components/FormattedText';
 import { SmartCoverImage } from '@/components/SmartCoverImage';
 import { CardImageCarousel } from '@/components/CardImageCarousel';
 import { ImageLightboxModal } from '@/components/ImageLightboxModal';
@@ -347,24 +347,27 @@ export function NoticeAndEventsFeed() {
                               )}
                             </div>
 
-                            <h3 className="font-bold text-slate-900 text-sm group-hover:text-[#800020] transition-colors line-clamp-2 leading-snug mb-1">
-                              {title}
-                            </h3>
+                            <Link href={`/events/${event.slug}`} className="block group-hover:text-[#800020]">
+                              <h3 className="font-bold text-slate-900 text-sm group-hover:text-[#800020] transition-colors line-clamp-2 leading-snug mb-2">
+                                {title}
+                              </h3>
+                            </Link>
 
-                            <FormattedText
-                              text={summary}
-                              className="text-xs text-slate-600 line-clamp-2 leading-relaxed"
-                            />
+                            <p className="text-sm text-gray-600 leading-relaxed line-clamp-3 mb-3">
+                              {cleanExcerpt(summary)}
+                            </p>
                           </div>
 
-                          <div className="pt-3 mt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
-                            <ViewMorePhotosButton url={event.morePhotosUrl} size="sm" />
+                          <div className="pt-3 mt-auto border-t border-gray-100 flex items-center justify-between gap-2">
+                            {event.morePhotosUrl && <ViewMorePhotosButton url={event.morePhotosUrl} size="sm" />}
                             <Link
                               href={`/events/${event.slug}`}
-                              className="inline-flex items-center gap-1 text-xs font-bold text-[#800020] hover:text-[#5A0016] ml-auto"
+                              className={`inline-flex items-center justify-between text-sm font-semibold text-[#5c0a1a] hover:text-amber-700 transition group/link ${
+                                event.morePhotosUrl ? 'flex-1' : 'w-full'
+                              }`}
                             >
-                              <span>{t('eventReadMore')}</span>
-                              <ArrowRight className="w-3.5 h-3.5" />
+                              <span>{language === 'ta' ? 'மேலும் காண்க' : 'View More'}</span>
+                              <ArrowRight className="w-4 h-4 text-amber-600 group-hover/link:translate-x-1 transition-transform" />
                             </Link>
                           </div>
                         </div>

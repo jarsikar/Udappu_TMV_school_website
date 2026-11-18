@@ -6,7 +6,7 @@ import { useLanguage } from '@/context/LanguageContext';
 import { getAchievementCategoryLabel } from '@/data/mockData';
 import { useLiveAchievements } from '@/sanity/client';
 import { ViewMorePhotosButton } from '@/components/ViewMorePhotosButton';
-import { FormattedText, cleanTitle } from '@/components/FormattedText';
+import { FormattedText, cleanTitle, cleanExcerpt } from '@/components/FormattedText';
 import { SmartCoverImage } from '@/components/SmartCoverImage';
 import { CardImageCarousel } from '@/components/CardImageCarousel';
 import { SmartCardGrid } from '@/components/SmartCardGrid';
@@ -99,72 +99,70 @@ export function AchievementsSection() {
               return (
                 <div
                   key={item.id}
-                  className="bg-white rounded-3xl border border-slate-200 shadow-md hover:shadow-2xl hover:border-amber-400 transition-all duration-300 overflow-hidden flex flex-col justify-between group transform hover:-translate-y-1.5"
+                  className="bg-white rounded-3xl border border-slate-200 shadow-md hover:shadow-2xl hover:border-amber-400 transition-all duration-300 overflow-hidden flex flex-col group transform hover:-translate-y-1.5"
                 >
-                  <div>
-                    {/* Photo & Badges */}
-                    <CardImageCarousel
-                      images={achievementImages}
-                      alt={title}
-                      className="relative h-56 w-full overflow-hidden bg-slate-900"
-                      imageClassName="object-cover group-hover:scale-105 transition-transform duration-500"
-                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                      fallback={
-                        <SmartCoverImage
-                          src={coverPhoto}
-                          alt={title}
-                          title={title}
-                          description={description}
-                          category={item.category}
-                          searchContext={`${item.title_ta} ${item.title_en} ${item.description_ta} ${item.description_en}`}
-                          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                          className="object-cover group-hover:scale-105 transition-transform duration-500"
-                        />
-                      }
-                    >
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent pointer-events-none z-30" />
-
-                      {/* Date Pill (Top Left) */}
-                      {displayDate && (
-                        <div className="absolute top-3 left-3 z-30 bg-[#800020] text-amber-300 text-[11px] font-bold px-2.5 py-1 rounded-md shadow-md border border-amber-400/30 flex items-center gap-1.5 pointer-events-none">
-                          <Calendar className="w-3 h-3 text-amber-300" />
-                          <span>{displayDate}</span>
-                        </div>
-                      )}
-
-                      {/* Category Pill (Bottom Left) */}
-                      <div className="absolute bottom-3 left-3 z-30 flex items-center gap-1.5 text-xs text-amber-300 font-medium drop-shadow-sm pointer-events-none">
-                        <Trophy className="w-3 h-3 text-amber-400" />
-                        <span>{getAchievementCategoryLabel(item.category, language)}</span>
-                      </div>
-                    </CardImageCarousel>
-
-                    {/* Card Details: Title & Small Summary */}
-                    <div className="p-6 space-y-3">
-                      <Link href={detailUrl} className="block group-hover:text-[#800020]">
-                        <h3 className="font-extrabold text-slate-900 group-hover:text-[#800020] text-lg leading-snug line-clamp-2 transition-colors">
-                          {title}
-                        </h3>
-                      </Link>
-
-                      <FormattedText
-                        text={description}
-                        className="text-xs sm:text-sm text-slate-600 line-clamp-3"
+                  {/* Photo & Badges */}
+                  <CardImageCarousel
+                    images={achievementImages}
+                    alt={title}
+                    className="relative h-56 w-full overflow-hidden bg-slate-900 shrink-0"
+                    imageClassName="object-cover group-hover:scale-105 transition-transform duration-500"
+                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                    fallback={
+                      <SmartCoverImage
+                        src={coverPhoto}
+                        alt={title}
+                        title={title}
+                        description={description}
+                        category={item.category}
+                        searchContext={`${item.title_ta} ${item.title_en} ${item.description_ta} ${item.description_en}`}
+                        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                        className="object-cover group-hover:scale-105 transition-transform duration-500"
                       />
+                    }
+                  >
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent pointer-events-none z-30" />
+
+                    {/* Date Pill (Top Left) */}
+                    {displayDate && (
+                      <div className="absolute top-3 left-3 z-30 bg-[#800020] text-amber-300 text-[11px] font-bold px-2.5 py-1 rounded-md shadow-md border border-amber-400/30 flex items-center gap-1.5 pointer-events-none">
+                        <Calendar className="w-3 h-3 text-amber-300" />
+                        <span>{displayDate}</span>
+                      </div>
+                    )}
+
+                    {/* Category Pill (Bottom Left) */}
+                    <div className="absolute bottom-3 left-3 z-30 flex items-center gap-1.5 text-xs text-amber-300 font-medium drop-shadow-sm pointer-events-none">
+                      <Trophy className="w-3 h-3 text-amber-400" />
+                      <span>{getAchievementCategoryLabel(item.category, language)}</span>
                     </div>
-                  </div>
+                  </CardImageCarousel>
 
-                  {/* Footer Action: View More Photos & Read More */}
-                  <div className="px-6 pb-6 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <ViewMorePhotosButton url={item.morePhotosUrl} size="sm" />
-
-                    <Link
-                      href={detailUrl}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-[#800020] font-bold text-xs border border-amber-300 transition-colors ml-auto"
-                    >
-                      <span>{t('eventReadMore')}</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
+                  {/* Card Content (Flex Column) */}
+                  <div className="flex flex-col flex-1 p-5">
+                    <Link href={detailUrl} className="block group-hover:text-[#800020] mb-2">
+                      <h3 className="font-extrabold text-slate-900 group-hover:text-[#800020] text-lg leading-snug line-clamp-2 transition-colors">
+                        {title}
+                      </h3>
                     </Link>
+
+                    <p className="text-sm text-gray-600 leading-relaxed line-clamp-3 mb-4">
+                      {cleanExcerpt(description)}
+                    </p>
+
+                    {/* View More Button Link */}
+                    <div className="mt-auto pt-3 border-t border-gray-100 flex items-center justify-between gap-2">
+                      {item.morePhotosUrl && <ViewMorePhotosButton url={item.morePhotosUrl} size="sm" />}
+                      <Link
+                        href={detailUrl}
+                        className={`inline-flex items-center justify-between text-sm font-semibold text-[#5c0a1a] hover:text-amber-700 transition group/link ${
+                          item.morePhotosUrl ? 'flex-1' : 'w-full'
+                        }`}
+                      >
+                        <span>{language === 'ta' ? 'மேலும் காண்க' : 'View More'}</span>
+                        <ArrowRight className="w-4 h-4 text-amber-600 group-hover/link:translate-x-1 transition-transform" />
+                      </Link>
+                    </div>
                   </div>
                 </div>
               );

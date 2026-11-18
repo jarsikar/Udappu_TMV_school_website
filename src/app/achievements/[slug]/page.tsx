@@ -131,7 +131,9 @@ function AchievementDetailContent({
     achievement.description_en ||
     '';
 
-  const allPhotos = (achievement.photos && achievement.photos.length > 0)
+  const allPhotos = (achievement.images && achievement.images.length > 0)
+    ? achievement.images.filter(Boolean)
+    : (achievement.photos && achievement.photos.length > 0)
     ? achievement.photos.filter(Boolean)
     : (achievement.highlightPhotos && achievement.highlightPhotos.length > 0)
     ? achievement.highlightPhotos.filter(Boolean)
