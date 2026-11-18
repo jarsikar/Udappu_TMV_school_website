@@ -392,7 +392,7 @@ export default function AcademicsPage() {
                     key={sport._key || idx}
                     className="rounded-3xl border border-slate-200 overflow-hidden shadow-md hover:shadow-xl transition-all duration-300 bg-white flex flex-col group"
                   >
-                    <div className="relative h-48 w-full overflow-hidden bg-slate-900">
+                    <div className="relative h-52 w-full overflow-hidden bg-slate-900">
                       <SmartCoverImage
                         src={sport.image}
                         alt={name}
@@ -403,9 +403,11 @@ export default function AcademicsPage() {
                         sizes="(max-width: 640px) 100vw, 25vw"
                         className="object-cover group-hover:scale-105 transition-transform duration-500"
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent pointer-events-none" />
-                      <div className="absolute bottom-3 left-3 right-3 z-20">
-                        <h3 className="text-white font-bold text-base drop-shadow-md">
+                      <div className="absolute inset-x-0 bottom-0 p-4 z-20 flex flex-col justify-end gap-1.5 bg-gradient-to-t from-black/85 via-black/45 to-transparent">
+                        <span className="inline-block self-start text-[10px] font-bold uppercase tracking-wider bg-amber-500 text-slate-950 px-2 py-0.5 rounded shadow-sm">
+                          {language === 'ta' ? 'விளையாட்டுச் சாதனை' : 'Sports Achievement'}
+                        </span>
+                        <h3 className="text-white font-bold text-base sm:text-lg leading-snug drop-shadow-md">
                           {name}
                         </h3>
                       </div>
@@ -414,15 +416,13 @@ export default function AcademicsPage() {
                     <div className="p-5 flex-1 flex flex-col justify-between">
                       <FormattedText
                         text={description}
-                        className="text-xs text-slate-600 leading-relaxed mb-3"
+                        className="text-xs sm:text-sm text-slate-600 leading-relaxed mb-4"
                       />
 
                       {achievements && (
-                        <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold">
-                          <div className="flex items-center gap-1.5">
-                            <Trophy className="w-3.5 h-3.5 text-amber-600 shrink-0" />
-                            <span className="truncate">{achievements}</span>
-                          </div>
+                        <div className="bg-amber-50 border border-amber-300 text-amber-950 font-semibold text-xs sm:text-sm px-3 py-2.5 rounded-xl flex items-start gap-2 mt-auto">
+                          <Trophy className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                          <span className="whitespace-normal break-words leading-snug">{achievements}</span>
                         </div>
                       )}
                     </div>
