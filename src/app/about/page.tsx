@@ -451,14 +451,14 @@ export default function AboutPage() {
               
               {/* Photo & Identity Side */}
               <div className="lg:col-span-5 p-8 sm:p-10 bg-gradient-to-b from-maroon-50 to-white flex flex-col items-center justify-center text-center border-b lg:border-b-0 lg:border-r border-slate-200">
-                <div className="relative w-64 h-76 rounded-2xl overflow-hidden shadow-xl border-4 border-amber-400 mb-6 bg-gradient-to-br from-[#3B000E] via-[#5A0016] to-[#800020]">
+                <div className="relative w-64 h-76 rounded-2xl overflow-hidden shadow-xl border-4 border-amber-400 mb-4 bg-gradient-to-br from-[#3B000E] via-[#5A0016] to-[#800020]">
                   {principalPhoto ? (
                     <Image
                       src={principalPhoto}
                       alt={mockSiteSettings.principalName_en}
                       fill
                       sizes="300px"
-                      className="object-cover object-top"
+                      className="object-cover object-[center_35%]"
                     />
                   ) : (
                     <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center">
@@ -478,17 +478,22 @@ export default function AboutPage() {
                   )}
                 </div>
 
+                <div className="mb-4 flex flex-wrap items-center justify-center gap-2">
+                  <span className="bg-[#5c0a1a] text-amber-200 text-xs font-semibold px-3 py-1 rounded-full border border-amber-400/30 shadow-xs">
+                    {language === 'ta' ? 'அதிபர்' : 'Principal'}
+                  </span>
+                  <div className="flex items-center gap-1.5 text-xs font-semibold text-[#800020] bg-maroon-100/60 px-3 py-1 rounded-full border border-maroon-200 shadow-xs">
+                    <CheckCircle className="w-3.5 h-3.5 text-amber-600" />
+                    <span>{language === 'ta' ? 'இலங்கை அதிபர் சேவை (SLPS III)' : 'Sri Lanka Principals\' Service (SLPS III)'}</span>
+                  </div>
+                </div>
+
                 <h3 className="text-xl font-extrabold text-[#800020]">
-                  {language === 'ta' ? mockSiteSettings.principalName_ta : mockSiteSettings.principalName_en}
+                  {language === 'ta' ? (settings.principalName_ta || mockSiteSettings.principalName_ta) : (settings.principalName_en || mockSiteSettings.principalName_en)}
                 </h3>
                 <p className="text-xs font-bold text-amber-700 mt-1">
-                  {language === 'ta' ? mockSiteSettings.principalDesignation_ta : mockSiteSettings.principalDesignation_en}
+                  {language === 'ta' ? (settings.principalDesignation_ta || mockSiteSettings.principalDesignation_ta) : (settings.principalDesignation_en || mockSiteSettings.principalDesignation_en)}
                 </p>
-
-                <div className="mt-4 flex items-center gap-1.5 text-xs text-slate-600 bg-amber-50 px-3 py-1.5 rounded-full border border-amber-200">
-                  <CheckCircle className="w-3.5 h-3.5 text-amber-600" />
-                  <span>Sri Lanka Education Administrative Service</span>
-                </div>
               </div>
 
               {/* Message Details */}

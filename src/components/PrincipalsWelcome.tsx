@@ -35,7 +35,7 @@ export function PrincipalsWelcome() {
                     alt={principalName_en}
                     fill
                     sizes="(max-width: 768px) 280px, 320px"
-                    className="object-cover object-top group-hover:scale-105 transition-transform duration-500"
+                    className="object-cover object-[center_35%] group-hover:scale-105 transition-transform duration-500"
                   />
                 ) : (
                   <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center">
@@ -53,18 +53,17 @@ export function PrincipalsWelcome() {
                     </p>
                   </div>
                 )}
-                <div className="absolute inset-0 bg-gradient-to-t from-[#5A0016]/80 via-transparent to-transparent pointer-events-none" />
-                <div className="absolute bottom-3 left-3 right-3 text-center bg-black/40 backdrop-blur-xs py-1.5 px-3 rounded-lg border border-white/20">
-                  <span className="text-xs font-semibold text-amber-300">
-                    {language === 'ta' ? 'அதிபர்' : 'Principal'}
-                  </span>
-                </div>
               </div>
 
-              {/* Verified Badge */}
-              <div className="mt-4 flex items-center gap-1.5 text-xs font-semibold text-[#800020] bg-maroon-100/60 px-3 py-1 rounded-full border border-maroon-200">
-                <CheckCircle className="w-3.5 h-3.5 text-amber-600" />
-                <span>{language === 'ta' ? 'இலங்கை அதிபர் சேவை (SLPS III)' : 'Sri Lanka Principals\' Service (SLPS III)'}</span>
+              {/* Badges Container below photo frame */}
+              <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+                <span className="bg-[#5c0a1a] text-amber-200 text-xs font-semibold px-3 py-1 rounded-full border border-amber-400/30 shadow-xs">
+                  {language === 'ta' ? 'அதிபர்' : 'Principal'}
+                </span>
+                <div className="flex items-center gap-1.5 text-xs font-semibold text-[#800020] bg-maroon-100/60 px-3 py-1 rounded-full border border-maroon-200 shadow-xs">
+                  <CheckCircle className="w-3.5 h-3.5 text-amber-600" />
+                  <span>{language === 'ta' ? 'இலங்கை அதிபர் சேவை (SLPS III)' : 'Sri Lanka Principals\' Service (SLPS III)'}</span>
+                </div>
               </div>
             </div>
 
