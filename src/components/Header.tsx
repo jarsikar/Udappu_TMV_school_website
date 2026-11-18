@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useRef, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useLanguage } from '@/context/LanguageContext';
@@ -12,29 +12,43 @@ import {
   Phone,
   Mail,
   Lock,
-  Menu,
-  X,
   Bell,
   Globe,
-  ChevronRight,
+  Home,
+  Landmark,
+  GraduationCap,
+  Calendar,
+  Trophy,
 } from 'lucide-react';
 
 export function Header() {
   const { language, toggleLanguage, t } = useLanguage();
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const pathname = usePathname();
   const { notices } = useLiveNotices();
   const { settings } = useLiveSiteSettings();
 
+  const navScrollContainerRef = useRef<HTMLDivElement | null>(null);
+  const activeNavRef = useRef<HTMLAnchorElement | null>(null);
+
   const navLinks = [
-    { href: '/', label: t('navHome') },
-    { href: '/about', label: t('navAbout') },
-    { href: '/academics', label: t('navAcademics') },
-    { href: '/notices', label: t('navNotices') },
-    { href: '/events', label: t('navEvents') },
-    { href: '/achievements', label: t('navAchievements') },
-    { href: '/contact', label: t('navContact') },
+    { href: '/', label: t('navHome'), icon: Home },
+    { href: '/about', label: t('navAbout'), icon: Landmark },
+    { href: '/academics', label: t('navAcademics'), icon: GraduationCap },
+    { href: '/notices', label: t('navNotices'), icon: Bell },
+    { href: '/events', label: t('navEvents'), icon: Calendar },
+    { href: '/achievements', label: t('navAchievements'), icon: Trophy },
+    { href: '/contact', label: t('navContact'), icon: Phone },
   ];
+
+  // Auto-scroll active route pill into center view on mobile navigation
+  useEffect(() => {
+    if (activeNavRef.current && navScrollContainerRef.current) {
+      const container = navScrollContainerRef.current;
+      const el = activeNavRef.current;
+      const left = el.offsetLeft - (container.clientWidth - el.clientWidth) / 2;
+      container.scrollTo({ left, behavior: 'smooth' });
+    }
+  }, [pathname]);
 
   // Pick live urgent notice first, fallback to siteSettings ticker
   const latestUrgentNotice = notices.find((n) => n.category === 'Urgent');
@@ -97,7 +111,7 @@ export function Header() {
               </a>
             </div>
 
-            {/* Language Switcher — hidden on mobile (mobile gets it in hamburger drawer) */}
+            {/* Language Switcher — visible on desktop (mobile has dedicated toggle in Row 1) */}
             <button
               onClick={toggleLanguage}
               className="hidden md:flex items-center gap-1.5 bg-[#800020]/90 hover:bg-[#800020] text-white px-2.5 py-1 rounded-md border border-amber-400/40 text-xs font-semibold shadow-xs transition-all hover:border-amber-300 cursor-pointer"
@@ -123,34 +137,38 @@ export function Header() {
 
       {/* Main Header / Navigation */}
       <div className="bg-white border-b border-slate-200">
+        
+        {/* =========================================
+            DESKTOP SINGLE-ROW NAVBAR (hidden md:flex)
+           ========================================= */}
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between min-h-[64px] py-2">
+          <div className="hidden md:flex items-center justify-between min-h-[64px] py-2">
             
             {/* School Crest & Bilingual Identity */}
-            <Link href="/" className="flex items-center gap-2.5 sm:gap-3.5 group flex-1 min-w-0 pr-2">
+            <Link href="/" className="flex items-center gap-2.5 sm:gap-3.5 group flex-1 min-w-0 pr-4">
               <SchoolCrest className="w-10 h-10 sm:w-12 sm:h-12 shrink-0 group-hover:scale-105 transition-transform" />
               <div className="flex flex-col min-w-0">
-                <span className="text-[#800020] font-bold text-sm sm:text-lg leading-tight tracking-tight group-hover:text-[#5A0016] transition-colors truncate">
+                <span className="text-[#800020] font-bold text-sm sm:text-base lg:text-lg leading-tight tracking-tight group-hover:text-[#5A0016] transition-colors truncate">
                   {language === 'ta' ? schoolName_ta : schoolName_en}
                 </span>
                 <span className="text-slate-600 text-[11px] sm:text-xs font-medium tracking-wide truncate">
                   {language === 'ta' ? schoolName_en : schoolName_ta}
                 </span>
-                <span className="hidden sm:block text-amber-700 font-semibold text-[11px] italic mt-0.5">
+                <span className="hidden lg:block text-amber-700 font-semibold text-[11px] italic mt-0.5">
                   {language === 'ta' ? motto_ta : motto_en}
                 </span>
               </div>
             </Link>
 
             {/* Desktop Navigation Links */}
-            <nav className="hidden xl:flex items-center space-x-1">
+            <nav className="flex items-center space-x-1 lg:space-x-1.5 shrink-0">
               {navLinks.map((link) => {
-                const isActive = pathname === link.href;
+                const isActive = link.href === '/' ? pathname === '/' : pathname.startsWith(link.href);
                 return (
                   <Link
                     key={link.href}
                     href={link.href}
-                    className={`px-3 py-2 rounded-md text-sm font-semibold transition-all ${
+                    className={`px-2.5 lg:px-3 py-2 rounded-md text-xs lg:text-sm font-semibold transition-all ${
                       isActive
                         ? 'text-[#800020] bg-maroon-50 border-b-2 border-[#800020]'
                         : 'text-slate-700 hover:text-[#800020] hover:bg-slate-50'
@@ -161,84 +179,63 @@ export function Header() {
                 );
               })}
             </nav>
-
-            {/* Mobile & Tablet Hamburger Toggle */}
-            <div className="flex items-center gap-2 xl:hidden">
-              <button
-                onClick={toggleLanguage}
-                className="flex items-center gap-1 bg-amber-50 text-[#800020] px-2 py-1 rounded border border-amber-300 text-xs font-bold"
-              >
-                {language === 'ta' ? 'EN' : 'தமிழ்'}
-              </button>
-              <button
-                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="p-2 rounded-lg text-slate-700 hover:text-[#800020] hover:bg-slate-100 focus:outline-hidden"
-                aria-label="Toggle navigation menu"
-              >
-                {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-              </button>
-            </div>
           </div>
         </div>
 
-        {/* Mobile Slide-Down Menu */}
-        {mobileMenuOpen && (
-          <div className="xl:hidden bg-white border-t border-slate-200 shadow-xl animate-in fade-in slide-in-from-top-4 duration-200">
-            <div className="flex flex-col">
-              {navLinks.map((link) => {
-                const isActive = pathname === link.href;
-                return (
-                  <Link
-                    key={link.href}
-                    href={link.href}
-                    onClick={() => setMobileMenuOpen(false)}
-                    className={`flex items-center justify-between py-3.5 px-4 text-base font-medium border-b border-gray-100 ${
-                      isActive
-                        ? 'bg-maroon-50 text-[#800020] border-l-4 border-[#800020]'
-                        : 'text-slate-700 hover:bg-slate-50'
-                    }`}
-                  >
-                    <span>{link.label}</span>
-                    <ChevronRight className="w-4 h-4 text-slate-400" />
-                  </Link>
-                );
-              })}
-              
-              {/* Quick Actions */}
-              <div className="p-4 space-y-2 bg-slate-50">
-                {/* Phone Call */}
-                <a
-                  href={`tel:${phone}`}
-                  className="flex items-center gap-3 px-4 py-3 rounded-xl bg-white border border-slate-200 text-slate-700 hover:text-[#800020] hover:border-amber-300 transition-colors shadow-xs"
-                >
-                  <Phone className="w-4 h-4 text-amber-600 shrink-0" />
-                  <span className="text-sm font-medium">{phone}</span>
-                </a>
-
-                {/* Language Toggle */}
-                <button
-                  onClick={() => { toggleLanguage(); setMobileMenuOpen(false); }}
-                  className="w-full flex items-center gap-3 px-4 py-3 rounded-xl bg-white border border-slate-200 text-slate-700 hover:text-[#800020] hover:border-amber-300 transition-colors shadow-xs cursor-pointer"
-                >
-                  <Globe className="w-4 h-4 text-amber-600 shrink-0" />
-                  <span className="text-sm font-medium">
-                    {language === 'ta' ? 'Switch to English' : 'தமிழில் மாற்றவும்'}
-                  </span>
-                </button>
-
-                {/* Staff Login */}
-                <Link
-                  href="/admin"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="flex items-center gap-3 px-4 py-3 rounded-xl bg-[#800020] text-amber-200 hover:bg-[#5A0016] transition-colors shadow-xs"
-                >
-                  <Lock className="w-4 h-4 text-amber-400 shrink-0" />
-                  <span className="text-sm font-semibold">{t('staffLogin')} ({t('adminPortal')})</span>
-                </Link>
-              </div>
+        {/* =========================================
+            MOBILE TWO-ROW HEADER (md:hidden)
+           ========================================= */}
+        {/* Row 1: School Identity & Language Switcher */}
+        <div className="flex items-center justify-between px-3 py-2 md:hidden">
+          <Link href="/" className="flex items-center gap-2.5 min-w-0 flex-1 pr-2">
+            <SchoolCrest className="w-10 h-10 shrink-0" />
+            <div className="flex flex-col min-w-0">
+              <span className="text-[#800020] font-bold text-xs sm:text-sm leading-tight truncate">
+                {language === 'ta' ? schoolName_ta : schoolName_en}
+              </span>
+              <span className="text-slate-500 text-[10px] sm:text-xs font-medium leading-tight truncate">
+                {language === 'ta' ? schoolName_en : schoolName_ta}
+              </span>
             </div>
-          </div>
-        )}
+          </Link>
+
+          {/* Single Language Switcher */}
+          <button
+            onClick={toggleLanguage}
+            className="shrink-0 flex items-center gap-1.5 bg-amber-50 text-[#800020] px-2.5 py-1 rounded-full border border-amber-300 text-xs font-bold hover:bg-amber-100 transition-colors shadow-xs cursor-pointer"
+            aria-label="Switch Language"
+          >
+            <Globe className="w-3.5 h-3.5 text-amber-600" />
+            <span>{language === 'ta' ? 'EN' : 'தமிழ்'}</span>
+          </button>
+        </div>
+
+        {/* Row 2: Direct Top Navigation Strip with Icons & Page Titles */}
+        <div
+          ref={navScrollContainerRef}
+          className="md:hidden flex items-center gap-1.5 overflow-x-auto no-scrollbar px-3 py-2 bg-[#fdfbf9] border-t border-amber-900/10"
+        >
+          {navLinks.map((link) => {
+            const Icon = link.icon;
+            const isActive = link.href === '/' ? pathname === '/' : pathname.startsWith(link.href);
+            return (
+              <Link
+                key={link.href}
+                href={link.href}
+                ref={isActive ? activeNavRef : undefined}
+                className={`shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition ${
+                  isActive
+                    ? 'bg-[#5c0a1a] text-white shadow-sm'
+                    : 'bg-white text-gray-700 border border-gray-200 hover:border-[#5c0a1a]/40 hover:text-[#5c0a1a]'
+                }`}
+              >
+                <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-amber-300' : 'text-slate-500'}`} />
+                <span>{link.label}</span>
+              </Link>
+            );
+          })}
+        </div>
+
       </div>
     </header>
   );
