@@ -46,6 +46,7 @@ export async function getNotices(): Promise<Notice[]> {
       category?: string;
       title_ta?: string;
       title_en?: string;
+      slug?: string | null;
       date?: string;
       summary_ta?: string;
       summary_en?: string;
@@ -59,6 +60,7 @@ export async function getNotices(): Promise<Notice[]> {
     }>>(
       `*[_type == "notice"] | order(date desc, _createdAt desc) {
         _id,
+        "slug": slug.current,
         category,
         title_ta,
         title_en,
@@ -97,8 +99,11 @@ export async function getNotices(): Promise<Notice[]> {
           ...(n.attachments || []),
         ].filter(Boolean);
 
+        const resolvedSlug = generateNoticeSlug(n.title_en || n.title_ta, n._id, n.slug || undefined);
+
         return {
           id: n._id,
+          slug: resolvedSlug,
           category: (n.category as Notice['category']) || 'General',
           title_ta: n.title_ta || n.title_en || '',
           title_en: n.title_en || n.title_ta || '',
@@ -109,6 +114,7 @@ export async function getNotices(): Promise<Notice[]> {
           pdfFilename: n.pdfFilename || undefined,
           isUrgentTicker: n.category === 'Urgent',
           photos: allPhotos,
+          images: allPhotos,
         };
       });
 
@@ -119,6 +125,61 @@ export async function getNotices(): Promise<Notice[]> {
     console.warn('Sanity notices fetch error:', err);
     return [];
   }
+}
+
+/**
+ * Automatically generate a URL slug for a Notice from the English Title
+ * (title_en) slugified into lowercase words with hyphens + a short suffix from _id,
+ * falling back to _id if title is missing.
+ */
+export function generateNoticeSlug(
+  titleEn?: string,
+  id?: string,
+  legacySlug?: string
+): string {
+  if (legacySlug && legacySlug.trim()) {
+    return legacySlug.trim().toLowerCase();
+  }
+
+  const cleanId = (id || '').replace(/^drafts\./, '').replace(/[^a-zA-Z0-9]/g, '');
+  const idSuffix = cleanId ? cleanId.slice(-6).toLowerCase() : '';
+
+  if (titleEn && titleEn.trim()) {
+    const slugified = titleEn
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9\s-]/g, '')
+      .replace(/\s+/g, '-')
+      .replace(/-+/g, '-')
+      .replace(/^-+|-+$/g, '');
+
+    if (slugified) {
+      return idSuffix ? `${slugified}-${idSuffix}` : slugified;
+    }
+  }
+
+  return cleanId ? `notice-${cleanId}` : 'notice';
+}
+
+export async function getNoticeBySlug(slug: string): Promise<Notice | null> {
+  const notices = await getNotices();
+  if (!notices || notices.length === 0) return null;
+
+  const decoded = decodeURIComponent(slug).toLowerCase().trim();
+
+  return (
+    notices.find((n) => {
+      if (n.slug && (n.slug === slug || n.slug.toLowerCase() === decoded)) return true;
+      if (n.id === slug || n.id.toLowerCase() === decoded) return true;
+      const cleanId = (n.id || '').replace(/^drafts\./, '').toLowerCase();
+      if (cleanId === decoded) return true;
+      const dynamicSlug = generateNoticeSlug(n.title_en, n.id);
+      if (dynamicSlug === decoded) return true;
+      const idSuffix = cleanId.replace(/[^a-z0-9]/g, '').slice(-6);
+      if (idSuffix && decoded.endsWith(idSuffix)) return true;
+      return false;
+    }) || null
+  );
 }
 
 /**
@@ -567,6 +628,26 @@ export function useLiveNotices() {
   }, []);
 
   return { notices, loading };
+}
+
+export function useLiveNotice(slug: string) {
+  const { notices, loading } = useLiveNotices();
+  const decoded = decodeURIComponent(slug).toLowerCase().trim();
+
+  const notice =
+    notices.find((n) => {
+      if (n.slug && (n.slug === slug || n.slug.toLowerCase() === decoded)) return true;
+      if (n.id === slug || n.id.toLowerCase() === decoded) return true;
+      const cleanId = (n.id || '').replace(/^drafts\./, '').toLowerCase();
+      if (cleanId === decoded) return true;
+      const dynamicSlug = generateNoticeSlug(n.title_en, n.id);
+      if (dynamicSlug === decoded) return true;
+      const idSuffix = cleanId.replace(/[^a-z0-9]/g, '').slice(-6);
+      if (idSuffix && decoded.endsWith(idSuffix)) return true;
+      return false;
+    }) || null;
+
+  return { notice, loading };
 }
 
 export function useLiveEvents() {

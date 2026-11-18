@@ -48,14 +48,28 @@ export function HeroBanner() {
         </div>
 
         {/* Primary School Title */}
-        <h1 className="text-2xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white mb-3 drop-shadow-md leading-tight">
+        <h1
+          className={`text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.15] text-white drop-shadow-[0_4px_16px_rgba(0,0,0,0.65)] ${
+            language === 'ta' ? 'font-[var(--font-display-ta)]' : 'font-[var(--font-display-en)]'
+          }`}
+        >
           {language === 'ta' ? schoolName_ta : schoolName_en}
         </h1>
 
-        {/* Secondary Title in alternate language */}
-        <h2 className="text-base sm:text-2xl font-medium text-amber-200/90 mb-5 tracking-wide drop-shadow-sm font-serif">
-          {language === 'ta' ? schoolName_en : schoolName_ta}
-        </h2>
+        {/* Secondary Bilingual School Name */}
+        <div className="flex items-center justify-center gap-3 mt-2.5 mb-5 w-full">
+          <span className="h-[1px] w-8 sm:w-14 bg-amber-400/50 shrink-0" />
+          <h2
+            className={
+              language === 'ta'
+                ? 'text-xs sm:text-base lg:text-lg font-semibold tracking-[0.14em] uppercase text-white/90 text-center'
+                : 'text-sm sm:text-lg font-semibold tracking-wide text-white/90 text-center font-[var(--font-display-ta)]'
+            }
+          >
+            {language === 'ta' ? schoolName_en : schoolName_ta}
+          </h2>
+          <span className="h-[1px] w-8 sm:w-14 bg-amber-400/50 shrink-0" />
+        </div>
 
         {/* Motto Ribbon */}
         <div className="inline-block bg-gradient-to-r from-amber-500/20 via-amber-500/30 to-amber-500/20 border-y border-amber-400/50 py-2 px-3.5 sm:px-6 rounded-md mb-5 backdrop-blur-xs max-w-md mx-auto">
@@ -66,7 +80,7 @@ export function HeroBanner() {
         </div>
 
         {/* Vision / Subtitle */}
-        <p className="max-w-xl text-sm sm:text-base text-slate-200 leading-relaxed mb-7 drop-shadow-xs px-1">
+        <p className="text-xs sm:text-base font-normal text-white/75 leading-relaxed max-w-xl mx-auto mb-7 drop-shadow-xs px-1">
           {t('heroSubtitle')}
         </p>
 

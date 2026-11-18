@@ -83,6 +83,17 @@ export const noticeType = defineType({
           .custom(requirePairedField('title_ta', 'தமிழ்')),
     }),
     defineField({
+      name: 'slug',
+      title: 'URL Slug (இணைப்பு முகவரி)',
+      type: 'slug',
+      group: 'english',
+      description: 'ஆங்கில தலைப்பிலிருந்து தானாக உருவாக்கப்படும் இணைய முகவரி',
+      options: {
+        source: 'title_en',
+        maxLength: 96,
+      },
+    }),
+    defineField({
       name: 'summary_en',
       title: 'Short Description (English)',
       type: 'text',

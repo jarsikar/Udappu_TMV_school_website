@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Plus_Jakarta_Sans, Noto_Sans_Tamil } from "next/font/google";
+import { Plus_Jakarta_Sans, Noto_Sans_Tamil, Playfair_Display, Noto_Serif_Tamil } from "next/font/google";
 import "./globals.css";
 import { LanguageProvider } from "@/context/LanguageContext";
 
@@ -13,6 +13,20 @@ const notoSansTamil = Noto_Sans_Tamil({
   variable: "--font-noto-tamil",
   subsets: ["tamil"],
   weight: ["400", "500", "600", "700"],
+  display: "swap",
+});
+
+const playfairDisplay = Playfair_Display({
+  variable: "--font-display-en",
+  subsets: ["latin"],
+  weight: ["700", "800"],
+  display: "swap",
+});
+
+const notoSerifTamil = Noto_Serif_Tamil({
+  variable: "--font-display-ta",
+  subsets: ["tamil"],
+  weight: ["700", "800"],
   display: "swap",
 });
 
@@ -47,7 +61,7 @@ export default function RootLayout({
     <html
       lang="ta"
       data-scroll-behavior="smooth"
-      className={`${plusJakartaSans.variable} ${notoSansTamil.variable} h-full antialiased`}
+      className={`${plusJakartaSans.variable} ${notoSansTamil.variable} ${playfairDisplay.variable} ${notoSerifTamil.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col font-sans bg-white text-slate-800">
         <LanguageProvider>

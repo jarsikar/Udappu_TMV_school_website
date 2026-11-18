@@ -29,6 +29,8 @@
 
   --font-sans: var(--font-jakarta), var(--font-noto-tamil), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-tamil: var(--font-noto-tamil), var(--font-jakarta), system-ui, sans-serif;
+  --font-display-en: var(--font-display-en), serif;
+  --font-display-ta: var(--font-display-ta), serif;
 }
 
 :root {

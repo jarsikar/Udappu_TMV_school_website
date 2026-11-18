@@ -1,5 +1,6 @@
 export interface Notice {
   id: string;
+  slug?: string;
   category: 'Urgent' | 'Exam' | 'Holiday' | 'General';
   title_ta: string;
   title_en: string;
@@ -10,6 +11,7 @@ export interface Notice {
   pdfFilename?: string;
   isUrgentTicker?: boolean;
   photos?: string[];
+  images?: string[];
 }
 
 export interface SchoolEvent {

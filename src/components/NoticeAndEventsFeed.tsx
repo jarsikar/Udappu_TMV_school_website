@@ -9,7 +9,6 @@ import { ViewMorePhotosButton } from '@/components/ViewMorePhotosButton';
 import { FormattedText, cleanTitle, cleanExcerpt } from '@/components/FormattedText';
 import { SmartCoverImage } from '@/components/SmartCoverImage';
 import { CardImageCarousel } from '@/components/CardImageCarousel';
-import { ImageLightboxModal } from '@/components/ImageLightboxModal';
 import {
   Bell,
   Calendar,
@@ -18,7 +17,6 @@ import {
   MapPin,
   Download,
   AlertCircle,
-  Image as ImageIcon,
 } from 'lucide-react';
 
 export function NoticeAndEventsFeed() {
@@ -54,10 +52,6 @@ export function NoticeAndEventsFeed() {
 
   const { notices, loading: noticesLoading } = useLiveNotices();
   const { events, loading: eventsLoading } = useLiveEvents();
-  const [activeNoticeLightbox, setActiveNoticeLightbox] = useState<{
-    photos: string[];
-    index: number;
-  } | null>(null);
 
   // Show latest 4 notices (live Sanity items appear first)
   const latestNotices = notices.slice(0, 4);
@@ -125,97 +119,91 @@ export function NoticeAndEventsFeed() {
                     const title = cleanTitle(getLocalized(notice, 'title'));
                     const summary = getLocalized(notice, 'summary');
                     const isUrgent = notice.category === 'Urgent';
+                    const detailUrl = `/notices/${notice.slug || notice.id}`;
+
+                    const allPhotos = (notice.images && notice.images.length > 0)
+                      ? notice.images.filter(Boolean)
+                      : (notice.photos && notice.photos.length > 0)
+                      ? notice.photos.filter(Boolean)
+                      : [];
 
                     return (
                       <article
                         key={notice.id}
-                        className={`p-5 rounded-2xl border transition-all duration-200 bg-white hover:shadow-lg ${
+                        className={`rounded-2xl border transition-all duration-200 bg-white hover:shadow-lg flex flex-col justify-between overflow-hidden group ${
                           isUrgent
                             ? 'border-red-300 bg-red-50/20'
                             : 'border-slate-200 hover:border-amber-400/60'
                         }`}
                       >
-                        <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-                          <div className="flex items-center gap-2">
-                            <span
-                              className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold border uppercase tracking-wider ${getCategoryBadge(
-                                notice.category
-                              )}`}
-                            >
-                              {getCategoryLabel(notice.category)}
-                            </span>
-                            {isUrgent && (
-                              <span className="flex items-center gap-1 text-[11px] text-red-600 font-semibold">
-                                <AlertCircle className="w-3 h-3" />
-                                <span>{language === 'ta' ? 'முக்கியமானது' : 'High Priority'}</span>
-                              </span>
-                            )}
-                          </div>
-
-                          <div className="flex items-center gap-1.5 text-xs text-slate-500 font-medium">
-                            <Calendar className="w-3.5 h-3.5 text-amber-600" />
-                            <span>{notice.date}</span>
-                          </div>
-                        </div>
-
-                        <h3 className="text-base font-bold text-slate-900 mb-1.5 hover:text-[#800020] transition-colors leading-snug">
-                          {title}
-                        </h3>
-
-                        <FormattedText
-                          text={summary}
-                          className="text-xs sm:text-sm text-slate-600 line-clamp-2 leading-relaxed mb-3"
-                        />
-
-                        {/* Attached Timetable Photos */}
-                        {notice.photos && notice.photos.length > 0 && (
-                          <div className="mb-3">
-                            <button
-                              type="button"
-                              onClick={() =>
-                                setActiveNoticeLightbox({
-                                  photos: notice.photos!,
-                                  index: 0,
-                                })
-                              }
-                              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-bold transition-colors cursor-pointer"
-                            >
-                              <ImageIcon className="w-3.5 h-3.5 text-amber-600" />
-                              <span>
-                                {language === 'ta'
-                                  ? `📸 ${notice.photos.length} நேரச்சூசி / படங்கள் (பார்க்க)`
-                                  : `📸 ${notice.photos.length} Timetable / Sheets (View)`}
-                              </span>
-                            </button>
-                          </div>
+                        {allPhotos.length > 0 && (
+                          <CardImageCarousel
+                            images={allPhotos}
+                            alt={title}
+                            className="relative h-48 w-full overflow-hidden bg-slate-900 shrink-0"
+                            imageClassName="object-cover group-hover:scale-105 transition-transform duration-500"
+                            sizes="(max-width: 768px) 100vw, 50vw"
+                          />
                         )}
 
-                        <div className="flex items-center justify-between pt-2 border-t border-slate-100">
-                          <div className="flex items-center gap-2.5">
-                            <Link
-                              href={`/notices#${notice.id}`}
-                              className="text-xs font-semibold text-[#800020] hover:underline flex items-center gap-1"
-                            >
-                              <span>{language === 'ta' ? 'முழு விபரம்' : 'View Details'}</span>
-                              <ArrowRight className="w-3 h-3" />
-                            </Link>
-                            <span className="text-[10px] text-slate-400 font-medium">
-                              #{notice.id.slice(0, 8).toUpperCase()}
-                            </span>
+                        <div className="flex flex-col flex-1 p-5">
+                          <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                            <div className="flex items-center gap-2">
+                              <span
+                                className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold border uppercase tracking-wider ${getCategoryBadge(
+                                  notice.category
+                                )}`}
+                              >
+                                {getCategoryLabel(notice.category)}
+                              </span>
+                              {isUrgent && (
+                                <span className="flex items-center gap-1 text-[11px] text-red-600 font-semibold">
+                                  <AlertCircle className="w-3 h-3" />
+                                  <span>{language === 'ta' ? 'முக்கியமானது' : 'High Priority'}</span>
+                                </span>
+                              )}
+                            </div>
+
+                            <div className="flex items-center gap-1.5 text-xs text-slate-500 font-medium">
+                              <Calendar className="w-3.5 h-3.5 text-amber-600" />
+                              <span>{notice.date}</span>
+                            </div>
                           </div>
 
-                          {notice.pdfUrl && notice.pdfUrl !== '#' && (
-                            <a
-                              href={notice.pdfUrl}
-                              download={notice.pdfFilename || `circular_${notice.id.slice(0, 8)}.pdf`}
-                              className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 transition-colors cursor-pointer"
-                              title={t('downloadAttachment')}
+                          <Link href={detailUrl} className="block group-hover:text-[#800020] mb-1.5">
+                            <h3 className="text-base font-bold text-slate-900 group-hover:text-[#800020] transition-colors leading-snug">
+                              {title}
+                            </h3>
+                          </Link>
+
+                          <p className="text-sm text-gray-600 leading-relaxed line-clamp-3 mb-4">
+                            {cleanExcerpt(summary)}
+                          </p>
+
+                          <div className="mt-auto pt-3 border-t border-gray-100 flex items-center justify-between gap-2">
+                            {notice.pdfUrl && notice.pdfUrl !== '#' && (
+                              <a
+                                href={notice.pdfUrl}
+                                download={notice.pdfFilename || `circular_${notice.id.slice(0, 8)}.pdf`}
+                                className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 transition-colors shadow-2xs shrink-0 cursor-pointer"
+                                title={t('downloadAttachment')}
+                              >
+                                <FileText className="w-3.5 h-3.5 text-amber-700" />
+                                <span>{t('downloadAttachment')}</span>
+                                <Download className="w-3 h-3 text-amber-700" />
+                              </a>
+                            )}
+
+                            <Link
+                              href={detailUrl}
+                              className={`inline-flex items-center justify-between text-sm font-semibold text-[#5c0a1a] hover:text-amber-700 transition group/link ${
+                                notice.pdfUrl && notice.pdfUrl !== '#' ? 'flex-1 ml-auto justify-end gap-1.5' : 'w-full'
+                              }`}
                             >
-                              <FileText className="w-3.5 h-3.5 text-amber-700" />
-                              <span>{t('downloadAttachment')}</span>
-                              <Download className="w-3 h-3 text-amber-700" />
-                            </a>
-                          )}
+                              <span>{language === 'ta' ? 'மேலும் காண்க' : 'View More'}</span>
+                              <ArrowRight className="w-4 h-4 text-amber-600 group-hover/link:translate-x-1 transition-transform" />
+                            </Link>
+                          </div>
                         </div>
                       </article>
                     );
@@ -392,17 +380,6 @@ export function NoticeAndEventsFeed() {
         </div>
 
       </div>
-
-      {/* Lightbox Modal for Notice Timetable / Circular Attachments */}
-      <ImageLightboxModal
-        isOpen={Boolean(activeNoticeLightbox)}
-        photos={activeNoticeLightbox?.photos || []}
-        currentIndex={activeNoticeLightbox?.index || 0}
-        onClose={() => setActiveNoticeLightbox(null)}
-        onSelectIndex={(index) =>
-          setActiveNoticeLightbox((prev) => (prev ? { ...prev, index } : null))
-        }
-      />
     </section>
   );
 }
