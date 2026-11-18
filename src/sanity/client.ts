@@ -652,6 +652,20 @@ export function useLiveGallery() {
 }
 
 /**
+ * Helper to combine image, photos[], and existing images into a clean, deduplicated URL array.
+ */
+function combineImages(image?: string, photos?: string[], existingImages?: string[]): string[] {
+  const combined = [
+    ...(image ? [image] : []),
+    ...(photos || []),
+    ...(existingImages || []),
+  ];
+  return Array.from(
+    new Set(combined.filter((u): u is string => Boolean(u && typeof u === 'string' && u.trim().length > 0)))
+  );
+}
+
+/**
  * Fetch Academics Page data: hero singleton + 4 separate document types
  * ordered by `order asc` so the /academics page renders all Sanity edits seamlessly.
  */
@@ -748,17 +762,57 @@ export async function getAcademicsPage(): Promise<AcademicsPageData> {
       ),
     ]);
 
+    const heroPhotos = combineImages(hero?.coverImage, hero?.photos);
+
+    const mappedSections = (sections && sections.length > 0 ? sections : DEFAULT_ACADEMICS_DATA.sections || []).map((s) => {
+      const allImgs = combineImages(s.image, s.photos, s.images);
+      return {
+        ...s,
+        image: allImgs[0] || s.image,
+        images: allImgs,
+      };
+    });
+
+    const mappedFacilities = (facilities && facilities.length > 0 ? facilities : DEFAULT_ACADEMICS_DATA.facilities || []).map((f) => {
+      const allImgs = combineImages(f.image, f.photos, f.images);
+      return {
+        ...f,
+        image: allImgs[0] || f.image,
+        images: allImgs,
+      };
+    });
+
+    const mappedClubs = (clubs && clubs.length > 0 ? clubs : DEFAULT_ACADEMICS_DATA.clubs || []).map((c) => {
+      const allImgs = combineImages(c.image, c.photos, c.images);
+      return {
+        ...c,
+        image: allImgs[0] || c.image,
+        images: allImgs,
+      };
+    });
+
+    const mappedSports = (sports && sports.length > 0 ? sports : DEFAULT_ACADEMICS_DATA.sports || []).map((sp) => {
+      const allImgs = combineImages(sp.image, sp.photos, sp.images);
+      return {
+        ...sp,
+        image: allImgs[0] || sp.image,
+        images: allImgs,
+      };
+    });
+
     return {
       _id: hero?._id,
-      coverImage: hero?.coverImage || undefined,
+      coverImage: heroPhotos[0] || hero?.coverImage || undefined,
+      photos: heroPhotos,
+      images: heroPhotos,
       heroTitleTa: hero?.heroTitleTa?.trim() || DEFAULT_ACADEMICS_DATA.heroTitleTa,
       heroTitleEn: hero?.heroTitleEn?.trim() || DEFAULT_ACADEMICS_DATA.heroTitleEn,
       heroSubtitleTa: hero?.heroSubtitleTa?.trim() || DEFAULT_ACADEMICS_DATA.heroSubtitleTa,
       heroSubtitleEn: hero?.heroSubtitleEn?.trim() || DEFAULT_ACADEMICS_DATA.heroSubtitleEn,
-      sections: sections && sections.length > 0 ? sections : DEFAULT_ACADEMICS_DATA.sections,
-      facilities: facilities && facilities.length > 0 ? facilities : DEFAULT_ACADEMICS_DATA.facilities,
-      clubs: clubs && clubs.length > 0 ? clubs : DEFAULT_ACADEMICS_DATA.clubs,
-      sports: sports && sports.length > 0 ? sports : DEFAULT_ACADEMICS_DATA.sports,
+      sections: mappedSections,
+      facilities: mappedFacilities,
+      clubs: mappedClubs,
+      sports: mappedSports,
     };
   } catch (err) {
     console.warn('Sanity academicsPage fetch error, falling back to defaults:', err);

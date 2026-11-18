@@ -9,6 +9,8 @@ export interface AcademicSectionItem {
   subjectsTa?: string[];
   subjectsEn?: string[];
   image?: string;
+  photos?: string[];
+  images?: string[];
 }
 
 export interface FacilityItem {
@@ -22,6 +24,8 @@ export interface FacilityItem {
   featuresTa?: string[];
   featuresEn?: string[];
   image?: string;
+  photos?: string[];
+  images?: string[];
 }
 
 export interface ClubItem {
@@ -36,6 +40,8 @@ export interface ClubItem {
   activitiesTa?: string[];
   activitiesEn?: string[];
   image?: string;
+  photos?: string[];
+  images?: string[];
 }
 
 export interface SportItem {
@@ -47,11 +53,15 @@ export interface SportItem {
   achievementsTa?: string;
   achievementsEn?: string;
   image?: string;
+  photos?: string[];
+  images?: string[];
 }
 
 export interface AcademicsPageData {
   _id?: string;
   coverImage?: string;
+  photos?: string[];
+  images?: string[];
   heroTitleTa?: string;
   heroTitleEn?: string;
   heroSubtitleTa?: string;

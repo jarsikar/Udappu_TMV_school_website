@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useLanguage } from '@/context/LanguageContext';
 import { useLiveAcademicsPage } from '@/sanity/client';
 import { SmartCoverImage } from '@/components/SmartCoverImage';
+import { CardImageCarousel } from '@/components/CardImageCarousel';
 import { FormattedText, cleanTitle } from '@/components/FormattedText';
 import {
   GraduationCap,
@@ -119,14 +120,14 @@ export default function AcademicsPage() {
                     className="bg-white rounded-3xl p-8 shadow-md border border-slate-200 hover:border-amber-400 hover:shadow-xl transition-all duration-300 flex flex-col justify-between"
                   >
                     <div>
-                      {div.image && (
-                        <div className="relative h-48 w-full rounded-2xl overflow-hidden mb-5 bg-slate-100">
-                          <Image
-                            src={div.image}
+                      {((div.images && div.images.length > 0) || div.image) && (
+                        <div className="mb-5">
+                          <CardImageCarousel
+                            images={div.images && div.images.length > 0 ? div.images : (div.image ? [div.image] : [])}
                             alt={title}
-                            fill
+                            className="relative h-48 w-full rounded-2xl overflow-hidden bg-slate-100"
+                            imageClassName="object-cover"
                             sizes="(max-width: 768px) 100vw, 50vw"
-                            className="object-cover"
                           />
                         </div>
                       )}
@@ -216,19 +217,27 @@ export default function AcademicsPage() {
                     key={fac._key || idx}
                     className="rounded-3xl border border-slate-200 overflow-hidden shadow-md hover:shadow-2xl transition-all duration-300 group flex flex-col bg-white"
                   >
-                    <div className="relative h-60 w-full overflow-hidden bg-slate-900">
-                      <SmartCoverImage
-                        src={fac.image}
-                        alt={name}
-                        title={name}
-                        description={description}
-                        category="Academics"
-                        searchContext={`${fac.nameTa} ${fac.nameEn} ${fac.descriptionTa} ${fac.descriptionEn}`}
-                        sizes="(max-width: 768px) 100vw, 50vw"
-                        className="object-cover group-hover:scale-105 transition-transform duration-500"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent pointer-events-none" />
-                      <div className="absolute bottom-4 left-4 right-4 z-20">
+                    <CardImageCarousel
+                      images={fac.images && fac.images.length > 0 ? fac.images : (fac.image ? [fac.image] : [])}
+                      alt={name}
+                      className="relative h-60 w-full overflow-hidden bg-slate-900"
+                      imageClassName="object-cover group-hover:scale-105 transition-transform duration-500"
+                      sizes="(max-width: 768px) 100vw, 50vw"
+                      fallback={
+                        <SmartCoverImage
+                          src={fac.image}
+                          alt={name}
+                          title={name}
+                          description={description}
+                          category="Academics"
+                          searchContext={`${fac.nameTa} ${fac.nameEn} ${fac.descriptionTa} ${fac.descriptionEn}`}
+                          sizes="(max-width: 768px) 100vw, 50vw"
+                          className="object-cover group-hover:scale-105 transition-transform duration-500"
+                        />
+                      }
+                    >
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent pointer-events-none z-10" />
+                      <div className="absolute bottom-4 left-4 right-4 z-20 pointer-events-none">
                         {tag && (
                           <span className="inline-block text-[10px] font-bold uppercase tracking-wider bg-amber-500 text-slate-950 px-2 py-0.5 rounded mb-1.5 shadow-sm">
                             {tag}
@@ -238,7 +247,7 @@ export default function AcademicsPage() {
                           {name}
                         </h3>
                       </div>
-                    </div>
+                    </CardImageCarousel>
 
                     <div className="p-6 flex-1 flex flex-col justify-between">
                       <FormattedText
@@ -304,14 +313,14 @@ export default function AcademicsPage() {
                     className="bg-white rounded-3xl p-6 shadow-md border border-slate-200 hover:border-amber-400 hover:shadow-xl transition-all flex flex-col justify-between"
                   >
                     <div>
-                      {club.image && (
-                        <div className="relative h-40 w-full rounded-2xl overflow-hidden mb-4 bg-slate-100">
-                          <Image
-                            src={club.image}
+                      {((club.images && club.images.length > 0) || club.image) && (
+                        <div className="mb-4">
+                          <CardImageCarousel
+                            images={club.images && club.images.length > 0 ? club.images : (club.image ? [club.image] : [])}
                             alt={name}
-                            fill
+                            className="relative h-44 w-full rounded-2xl overflow-hidden bg-slate-100"
+                            imageClassName="object-cover"
                             sizes="(max-width: 640px) 100vw, 33vw"
-                            className="object-cover"
                           />
                         </div>
                       )}
@@ -392,18 +401,26 @@ export default function AcademicsPage() {
                     key={sport._key || idx}
                     className="rounded-3xl border border-slate-200 overflow-hidden shadow-md hover:shadow-xl transition-all duration-300 bg-white flex flex-col group"
                   >
-                    <div className="relative h-52 w-full overflow-hidden bg-slate-900">
-                      <SmartCoverImage
-                        src={sport.image}
-                        alt={name}
-                        title={name}
-                        description={description}
-                        category="Sports"
-                        searchContext={`${sport.nameTa} ${sport.nameEn} ${sport.descriptionTa} ${sport.descriptionEn}`}
-                        sizes="(max-width: 640px) 100vw, 25vw"
-                        className="object-cover group-hover:scale-105 transition-transform duration-500"
-                      />
-                      <div className="absolute inset-x-0 bottom-0 p-4 z-20 flex flex-col justify-end gap-1.5 bg-gradient-to-t from-black/85 via-black/45 to-transparent">
+                    <CardImageCarousel
+                      images={sport.images && sport.images.length > 0 ? sport.images : (sport.image ? [sport.image] : [])}
+                      alt={name}
+                      className="relative h-52 w-full overflow-hidden bg-slate-900"
+                      imageClassName="object-cover group-hover:scale-105 transition-transform duration-500"
+                      sizes="(max-width: 640px) 100vw, 25vw"
+                      fallback={
+                        <SmartCoverImage
+                          src={sport.image}
+                          alt={name}
+                          title={name}
+                          description={description}
+                          category="Sports"
+                          searchContext={`${sport.nameTa} ${sport.nameEn} ${sport.descriptionTa} ${sport.descriptionEn}`}
+                          sizes="(max-width: 640px) 100vw, 25vw"
+                          className="object-cover group-hover:scale-105 transition-transform duration-500"
+                        />
+                      }
+                    >
+                      <div className="absolute inset-x-0 bottom-0 p-4 z-20 flex flex-col justify-end gap-1.5 bg-gradient-to-t from-black/85 via-black/45 to-transparent pointer-events-none">
                         <span className="inline-block self-start text-[10px] font-bold uppercase tracking-wider bg-amber-500 text-slate-950 px-2 py-0.5 rounded shadow-sm">
                           {language === 'ta' ? 'விளையாட்டுச் சாதனை' : 'Sports Achievement'}
                         </span>
@@ -411,7 +428,7 @@ export default function AcademicsPage() {
                           {name}
                         </h3>
                       </div>
-                    </div>
+                    </CardImageCarousel>
 
                     <div className="p-5 flex-1 flex flex-col justify-between">
                       <FormattedText
