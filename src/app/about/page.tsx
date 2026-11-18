@@ -96,7 +96,7 @@ export default function AboutPage() {
                 <Target className="w-7 h-7 text-amber-700" />
               </div>
               <h2 className="text-2xl font-extrabold text-amber-900 mb-3">
-                {language === 'ta' ? 'எமது தூதுப்பணி (Mission)' : 'Our Mission'}
+                {language === 'ta' ? 'எமது பணிக்கூற்று (Mission)' : 'Our Mission'}
               </h2>
               <p className="text-slate-700 leading-relaxed text-sm sm:text-base">
                 {language === 'ta' ? mockVisionMission.mission_ta : mockVisionMission.mission_en}

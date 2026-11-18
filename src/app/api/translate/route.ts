@@ -194,6 +194,8 @@ CRITICAL EDITORIAL RULES:
    - "அதிபர்" <-> "Principal" (Mr. Poo. Suganthan / திரு. பூ. சுகந்தன்)
    - "முந்தல் பிரதேச செயலகம்" <-> "Mundel Divisional Secretariat"
    - "புத்தளம் கல்வி வலயம்" <-> "Puttalam Education Zone"
+   - "Vision" <-> "தொலைநோக்கு"
+   - "Mission" <-> "பணிக்கூற்று" (NEVER translate Mission as "தூதுப்பணி"; always use "பணிக்கூற்று")
 
 3. STUDENT & TEACHER NAME TRANSLITERATION:
    - Transliterate Tamil student, teacher, and place names phonetically into standard Sri Lankan English spelling (e.g., "க. திபிஷனா" -> "K. Dibishana", "செல்வன் க. கபிலன்" -> "Master K. Kabilan", "செல்வி" -> "Miss", "திரு." -> "Mr.", "திருமதி" -> "Mrs.").
