@@ -10,9 +10,27 @@ import { academicDivisionType } from './academicDivision';
 import { schoolFacilityType } from './schoolFacility';
 import { schoolClubType } from './schoolClub';
 import { schoolSportType } from './schoolSport';
+import { heroSectionType } from './heroSection';
+import { statCardType } from './statCard';
+import { principalSectionType } from './principalSection';
+import { contactInfoType } from './contactInfo';
+import { aboutHeaderVisionType } from './aboutHeaderVision';
+import { mottoPillarType } from './mottoPillar';
+import { historicalMilestoneType } from './historicalMilestone';
+import { registryCardType } from './registryCard';
+import { schoolAnthemType } from './schoolAnthem';
 
 export const schema: { types: SchemaTypeDefinition[] } = {
   types: [
+    heroSectionType,
+    statCardType,
+    principalSectionType,
+    contactInfoType,
+    aboutHeaderVisionType,
+    mottoPillarType,
+    historicalMilestoneType,
+    registryCardType,
+    schoolAnthemType,
     homePageType,
     aboutPageType,
     noticeType,

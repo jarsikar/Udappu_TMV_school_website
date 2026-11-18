@@ -105,11 +105,41 @@ const SCHEMA_ARRAY_PAIRS: Record<string, Array<[string, string]>> = {
   schoolClub: [['activitiesTa', 'activitiesEn']],
 };
 
-const SUPPORTED_TYPES = ['homePage', 'aboutPage', 'notice', 'event', 'achievement', 'siteSettings', 'academicsPage', 'academicDivision', 'schoolFacility', 'schoolClub', 'schoolSport'];
+const SUPPORTED_TYPES = [
+  'homePage',
+  'aboutPage',
+  'heroSection',
+  'statCard',
+  'principalSection',
+  'contactInfo',
+  'aboutHeaderVision',
+  'mottoPillar',
+  'historicalMilestone',
+  'registryCard',
+  'schoolAnthem',
+  'notice',
+  'event',
+  'achievement',
+  'siteSettings',
+  'academicsPage',
+  'academicDivision',
+  'schoolFacility',
+  'schoolClub',
+  'schoolSport',
+];
 
 const TYPE_LABELS: Record<string, { ta: string; en: string }> = {
   homePage: { ta: 'முகப்புப் பக்கம்', en: 'Home Page' },
   aboutPage: { ta: 'எம்மைப் பற்றி', en: 'About Us Page' },
+  heroSection: { ta: 'முகப்பு & சேர்க்கை', en: 'Hero & Admissions' },
+  statCard: { ta: 'முக்கிய விபரம்', en: 'Statistics Card' },
+  principalSection: { ta: 'அதிபர் உரை', en: "Principal's Message" },
+  contactInfo: { ta: 'தொடர்பு & அலுவலகம்', en: 'Contact & Office' },
+  aboutHeaderVision: { ta: 'தொலைநோக்கு & பணிக்கூற்று', en: 'Vision & Mission' },
+  mottoPillar: { ta: 'வழிகாட்டும் தூண்', en: 'Guiding Pillar' },
+  historicalMilestone: { ta: 'வரலாற்று மைல்கல்', en: 'Milestone' },
+  registryCard: { ta: 'பதிவு விபரம்', en: 'Registry Card' },
+  schoolAnthem: { ta: 'கல்லூரி கீதம்', en: 'School Anthem' },
   notice: { ta: 'அறிவித்தல்', en: 'Notice' },
   event: { ta: 'நிகழ்வு', en: 'Event' },
   achievement: { ta: 'சாதனை', en: 'Achievement' },

@@ -5,7 +5,7 @@ import { AutoTranslateAction } from './src/sanity/actions/autoTranslateAction';
 import { TeacherActionBar } from './src/sanity/components/TeacherActionBar';
 import { SchoolStudioNavbar } from './src/sanity/components/SchoolStudioNavbar';
 import React, { useEffect, createElement, Fragment } from 'react';
-import { Bell, Calendar, Trophy, School, GraduationCap, BookOpen, Building2, Users, Dumbbell, Home, Landmark } from 'lucide-react';
+import { Bell, Calendar, Trophy, School, GraduationCap, BookOpen, Building2, Users, Dumbbell, Home, Landmark, Sparkles, Phone, Award } from 'lucide-react';
 
 const projectId = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID || '2x82k58u';
 const dataset = process.env.NEXT_PUBLIC_SANITY_DATASET || 'production';
@@ -155,28 +155,105 @@ const structure: StructureResolver = (S) =>
 
       S.divider(),
 
-      // 4. Home Page (Singleton)
+      // 4. Home Page — Expandable 4-Section Menu
       S.listItem()
         .title('Home Page • முகப்புப் பக்கம்')
         .id('homePage')
         .icon(() => createElement(Home, { style: { width: '1.2em', height: '1.2em', strokeWidth: 2.2 } }))
         .child(
-          S.document()
-            .schemaType('homePage')
-            .documentId('homePage')
-            .title('Home Page Settings (முகப்புப் பக்கம்)')
+          S.list()
+            .title('Home Page Sections (முகப்புப் பக்கம்)')
+            .items([
+              S.listItem()
+                .title('🌟 Hero & Admissions Banner (முகப்பு & சேர்க்கை)')
+                .icon(() => createElement(Home, { style: { width: '1.1em', height: '1.1em' } }))
+                .child(
+                  S.document()
+                    .schemaType('heroSection')
+                    .documentId('heroSection')
+                    .title('Hero & Admissions (முகப்பு & சேர்க்கை)')
+                ),
+              S.listItem()
+                .title('📊 Statistics & Highlights (முக்கிய விபரங்கள்)')
+                .icon(() => createElement(Trophy, { style: { width: '1.1em', height: '1.1em' } }))
+                .child(
+                  S.documentTypeList('statCard')
+                    .title('Statistics & Highlight Cards (முக்கிய விபரங்கள்)')
+                    .defaultOrdering([{ field: 'order', direction: 'asc' }])
+                ),
+              S.listItem()
+                .title('🎓 Principal Leadership Message (அதிபர் உரை)')
+                .icon(() => createElement(GraduationCap, { style: { width: '1.1em', height: '1.1em' } }))
+                .child(
+                  S.document()
+                    .schemaType('principalSection')
+                    .documentId('principalSection')
+                    .title("Principal's Leadership Message (அதிபர் உரை)")
+                ),
+              S.listItem()
+                .title('📞 Contact & Office Info (தொடர்பு & அலுவலகம்)')
+                .icon(() => createElement(Phone, { style: { width: '1.1em', height: '1.1em' } }))
+                .child(
+                  S.document()
+                    .schemaType('contactInfo')
+                    .documentId('contactInfo')
+                    .title('Contact & Office Info (தொடர்பு & அலுவலகம்)')
+                ),
+            ])
         ),
 
-      // 5. About Us Page (Singleton)
+      // 5. About Us Page — Expandable 5-Section Menu
       S.listItem()
         .title('About Us • எம்மைப் பற்றி')
         .id('aboutPage')
         .icon(() => createElement(Landmark, { style: { width: '1.2em', height: '1.2em', strokeWidth: 2.2 } }))
         .child(
-          S.document()
-            .schemaType('aboutPage')
-            .documentId('aboutPage')
-            .title('About Us Page Settings (எம்மைப் பற்றி)')
+          S.list()
+            .title('About Us Sections (எம்மைப் பற்றி)')
+            .items([
+              S.listItem()
+                .title('🎯 Header, Vision & Mission (தொலைநோக்கு & பணிக்கூற்று)')
+                .icon(() => createElement(Landmark, { style: { width: '1.1em', height: '1.1em' } }))
+                .child(
+                  S.document()
+                    .schemaType('aboutHeaderVision')
+                    .documentId('aboutHeaderVision')
+                    .title('Header, Vision & Mission (தொலைநோக்கு & பணிக்கூற்று)')
+                ),
+              S.listItem()
+                .title('🏛️ Guiding Pillars of Character (வழிகாட்டும் தூண்கள்)')
+                .icon(() => createElement(BookOpen, { style: { width: '1.1em', height: '1.1em' } }))
+                .child(
+                  S.documentTypeList('mottoPillar')
+                    .title('Guiding Pillars of Character (வழிகாட்டும் தூண்கள்)')
+                    .defaultOrdering([{ field: 'order', direction: 'asc' }])
+                ),
+              S.listItem()
+                .title('⏳ Historical Milestones (வரலாற்று மைல்கற்கள்)')
+                .icon(() => createElement(Calendar, { style: { width: '1.1em', height: '1.1em' } }))
+                .child(
+                  S.documentTypeList('historicalMilestone')
+                    .title('Historical Milestones (வரலாற்று மைல்கற்கள்)')
+                    .defaultOrdering([{ field: 'year', direction: 'asc' }])
+                ),
+              S.listItem()
+                .title('📜 Official Registry Cards (பதிவு விபரங்கள்)')
+                .icon(() => createElement(Building2, { style: { width: '1.1em', height: '1.1em' } }))
+                .child(
+                  S.documentTypeList('registryCard')
+                    .title('Official Registry Cards (பதிவு விபரங்கள்)')
+                    .defaultOrdering([{ field: 'order', direction: 'asc' }])
+                ),
+              S.listItem()
+                .title('🎵 School Anthem (கல்லூரி கீதம்)')
+                .icon(() => createElement(Sparkles, { style: { width: '1.1em', height: '1.1em' } }))
+                .child(
+                  S.document()
+                    .schemaType('schoolAnthem')
+                    .documentId('schoolAnthem')
+                    .title('School Anthem (கல்லூரி கீதம்)')
+                ),
+            ])
         ),
 
       S.divider(),
@@ -249,7 +326,7 @@ export default defineConfig({
 
     // ── Document Actions: AutoTranslate visible next to Publish ────────────
     actions: (prev, context) => {
-      if (['homePage', 'aboutPage', 'notice', 'event', 'achievement', 'siteSettings', 'academicsPage', 'academicDivision', 'schoolFacility', 'schoolClub', 'schoolSport'].includes(context.schemaType)) {
+      if (['homePage', 'aboutPage', 'heroSection', 'statCard', 'principalSection', 'contactInfo', 'aboutHeaderVision', 'mottoPillar', 'historicalMilestone', 'registryCard', 'schoolAnthem', 'notice', 'event', 'achievement', 'siteSettings', 'academicsPage', 'academicDivision', 'schoolFacility', 'schoolClub', 'schoolSport'].includes(context.schemaType)) {
         const publishIndex = prev.findIndex(
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
           (action: any) => action.action === 'publish' || action.name === 'PublishAction' || action === prev[0]
