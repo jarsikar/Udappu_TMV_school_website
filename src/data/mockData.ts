@@ -216,9 +216,9 @@ export interface SchoolRegistry {
 
 export const mockSchoolRegistry: SchoolRegistry = {
   censusNo: "18136",
-  schoolId: "05323",
-  schoolType: "1C",
-  landArea: "7.8 Acres",
+  schoolId: "85323",
+  schoolType: "Collegiate (Grades 1–13)",
+  landArea: "Spacious Campus Grounds",
   division_ta: "புத்தளம் தெற்கு கோட்டம்",
   division_en: "Puttalam South Division",
   zone_ta: "புத்தளம் கல்வி வலயம்",
@@ -276,8 +276,8 @@ export const mockTimeline: TimelineMilestone[] = [
     year: "1968",
     title_ta: "தமிழ் மகா வித்தியாலயமாக தரமுயர்வு",
     title_en: "Elevated to Tamil Maha Vidyalayam",
-    description_ta: "மாணவர் எண்ணிக்கை அதிகரித்து, க.பொ.த. சாதாரண தரம் மற்றும் உயர்தர கலை, வர்த்தகப் பிரிவுகளுடன் கூடிய 1C வகை மகா வித்தியாலயமாக பரிணமித்தது.",
-    description_en: "Upgraded to a 1C Type Tamil Maha Vidyalayam, introducing secondary education alongside G.C.E. A/L Arts and Commerce streams.",
+    description_ta: "மாணவர் எண்ணிக்கை அதிகரித்து, க.பொ.த. சாதாரண தரம் மற்றும் உயர்தர கலை, வர்த்தகப் பிரிவுகளுடன் கூடிய பூரண மகா வித்தியாலயமாக பரிணமித்தது.",
+    description_en: "Upgraded to a comprehensive collegiate Tamil Maha Vidyalayam, introducing secondary education alongside G.C.E. A/L Arts and Commerce streams.",
   },
   {
     year: "2003",
@@ -290,8 +290,8 @@ export const mockTimeline: TimelineMilestone[] = [
     year: "2026",
     title_ta: "123+ ஆண்டுகால வளர்ச்சி & நவீன வளாகம்",
     title_en: "123+ Years of Legacy & Modern Campus",
-    description_ta: "7.8 ஏக்கர் நிலப்பரப்பில் 22 இணை வகுப்பறைகள், 451 மாணவர்கள், 37 நிரந்தர ஆசிரியர்கள், அபிவிருத்தி உத்தியோகத்தர், பயிற்றுவிப்பாளர், சுறுசுறுப்பான பாடசாலை அபிவிருத்தி சங்கம் (SDS) மற்றும் பழைய மாணவர் சங்கம் (PPA) என்பவற்றுடன் கம்பீரமாக இயங்குகின்றது.",
-    description_en: "A vibrant 1C institution spanning 7.8 acres with 22 parallel classes from Grade 1 to 13 (Arts & Commerce streams), 451 students, 37 faculty members, Development Officer, Sports Coach, active SDS, and PPA.",
+    description_ta: "விசாலமான வளாகத்தில் 22 இணை வகுப்பறைகள், 451 மாணவர்கள், 37 நிரந்தர ஆசிரியர்கள், அபிவிருத்தி உத்தியோகத்தர், பயிற்றுவிப்பாளர், சுறுசுறுப்பான பாடசாலை அபிவிருத்தி சங்கம் (SDS) மற்றும் பழைய மாணவர் சங்கம் (PPA) என்பவற்றுடன் கம்பீரமாக இயங்குகின்றது.",
+    description_en: "A vibrant collegiate institution with 22 parallel classes from Grade 1 to 13 (Arts & Commerce streams), 451 students, 37 faculty members, Development Officer, Sports Coach, active SDS, and PPA.",
   },
 ];
 
@@ -521,8 +521,8 @@ export const mockFacilities: Facility[] = [
     id: "fac-sports",
     title_ta: "விளையாட்டுப் பிரிவு & ஓடுதள மைதானம் (Sports Unit & Athletic Grounds)",
     title_en: "Sports Unit, Pavilion & Athletic Track Playground",
-    description_ta: "7.8 ஏக்கர் நிலப்பரப்பில் அமைந்துள்ள விசாலமான விளையாட்டு மைதானம், பார்வையாளர் அரங்கம் மற்றும் தடகள ஓடுதளம்.",
-    description_en: "Spanning our 7.8-acre grounds, equipped with an athletic track, team sports pitches, and spectator pavilion.",
+    description_ta: "விசாலமான நிலப்பரப்பில் அமைந்துள்ள விளையாட்டு மைதானம், பார்வையாளர் அரங்கம் மற்றும் தடகள ஓடுதளம்.",
+    description_en: "Spanning our extensive sports grounds, equipped with an athletic track, team sports pitches, and spectator pavilion.",
     imageUrl: "https://images.unsplash.com/photo-1461896836934-ffe607ba8211?auto=format&fit=crop&w=800&q=80",
     features_ta: ["தடகள ஓடுதளம் & உதைபந்தாட்ட களம்", "பார்வையாளர் அரங்கம் (Pavilion)", "விளையாட்டு உபகரணப் பிரிவு & உடற்பயிற்சிக் களம்"],
     features_en: ["Athletic running track & football ground", "Covered spectator pavilion", "Sports equipment store and fitness field"],

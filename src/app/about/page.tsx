@@ -4,15 +4,9 @@ import React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useLanguage } from '@/context/LanguageContext';
-import {
-  mockSiteSettings,
-  mockSchoolRegistry,
-  mockTimeline,
-  mockVisionMission,
-  mockAnthem,
-  mockHouses,
-} from '@/data/mockData';
-import { useLiveSiteSettings } from '@/sanity/client';
+import { mockSiteSettings, mockHouses } from '@/data/mockData';
+import { useLiveAboutPage, useLiveHomePage } from '@/sanity/client';
+import { DEFAULT_ABOUT_PAGE_DATA } from '@/sanity/defaultHomeAboutData';
 import { SmartCardGrid } from '@/components/SmartCardGrid';
 import {
   Compass,
@@ -29,13 +23,77 @@ import {
   FileText,
   MapPin,
   Sparkles,
+  BookOpen,
 } from 'lucide-react';
 
+const PILLAR_ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
+  bookOpen: BookOpen,
+  eye: Eye,
+  target: Target,
+  sparkles: Sparkles,
+  award: Award,
+  heart: Shield,
+};
+
+const REGISTRY_ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
+  fileText: FileText,
+  building: Building,
+  mapPin: MapPin,
+  sparkles: Sparkles,
+  shield: Shield,
+  compass: Compass,
+};
+
 export default function AboutPage() {
-  const { language, t, getLocalized } = useLanguage();
-  const { settings } = useLiveSiteSettings();
+  const { language, t } = useLanguage();
   const isTa = language === 'ta';
-  const principalPhoto = settings.principalPhoto?.trim() || mockSiteSettings.principalPhoto;
+  const { aboutPage } = useLiveAboutPage();
+  const { homePage } = useLiveHomePage();
+
+  const principalPhoto =
+    aboutPage.principalPhotoOverride ||
+    homePage.principalPhoto ||
+    mockSiteSettings.principalPhoto;
+
+  const principalName = isTa
+    ? aboutPage.principalNameOverrideTa || homePage.principalNameTa || mockSiteSettings.principalName_ta
+    : aboutPage.principalNameOverrideEn || homePage.principalNameEn || mockSiteSettings.principalName_en;
+
+  const principalDesignation = isTa
+    ? aboutPage.principalDesignationOverrideTa || homePage.principalDesignationTa || mockSiteSettings.principalDesignation_ta
+    : aboutPage.principalDesignationOverrideEn || homePage.principalDesignationEn || mockSiteSettings.principalDesignation_en;
+
+  const heroBadge = isTa ? aboutPage.badgeTa : aboutPage.badgeEn;
+  const heroTitle = isTa ? aboutPage.heroTitleTa : aboutPage.heroTitleEn;
+  const heroSubtitle = isTa ? aboutPage.heroSubtitleTa : aboutPage.heroSubtitleEn;
+  const coverImage = aboutPage.coverImage || 'https://images.unsplash.com/photo-1541829070764-84a7d30dd3f3?auto=format&fit=crop&w=1920&q=80';
+
+  const visionHeading = isTa ? aboutPage.visionHeadingTa : aboutPage.visionHeadingEn;
+  const visionStatement = isTa ? aboutPage.visionStatementTa : aboutPage.visionStatementEn;
+  const missionHeading = isTa ? (aboutPage.missionHeadingTa || 'எமது பணிக்கூற்று (Mission)') : (aboutPage.missionHeadingEn || 'Our Mission');
+  const missionStatement = isTa ? aboutPage.missionStatementTa : aboutPage.missionStatementEn;
+
+  const mottoPillars =
+    aboutPage.mottoPillars && aboutPage.mottoPillars.length > 0
+      ? aboutPage.mottoPillars
+      : DEFAULT_ABOUT_PAGE_DATA.mottoPillars;
+
+  const registryCards =
+    aboutPage.registryCards && aboutPage.registryCards.length > 0
+      ? aboutPage.registryCards
+      : DEFAULT_ABOUT_PAGE_DATA.registryCards;
+
+  const milestones =
+    aboutPage.milestones && aboutPage.milestones.length > 0
+      ? aboutPage.milestones
+      : DEFAULT_ABOUT_PAGE_DATA.milestones;
+
+  const anthemTitle = isTa ? aboutPage.anthemTitleTa : aboutPage.anthemTitleEn;
+  const anthemSubtitle = isTa ? aboutPage.anthemSubtitleTa : aboutPage.anthemSubtitleEn;
+  const anthemAuthor = isTa ? aboutPage.anthemAuthorTa : aboutPage.anthemAuthorEn;
+  const anthemSummary = isTa ? (aboutPage.summaryTa || aboutPage.summaryEn) : aboutPage.summaryEn;
+  const rawLyrics = isTa ? aboutPage.lyricsTa : (aboutPage.lyricsEn || aboutPage.lyricsTa);
+  const lyricsLines = rawLyrics ? rawLyrics.split('\n') : [];
 
   return (
     <div className="w-full bg-white overflow-x-hidden">
@@ -43,7 +101,7 @@ export default function AboutPage() {
       <section className="relative py-12 sm:py-16 lg:py-20 bg-gradient-to-br from-[#3B000E] via-[#5A0016] to-[#800020] text-white overflow-hidden">
         <div className="absolute inset-0 z-0">
           <Image
-            src="https://images.unsplash.com/photo-1541829070764-84a7d30dd3f3?auto=format&fit=crop&w=1920&q=80"
+            src={coverImage}
             alt="School Heritage"
             fill
             sizes="100vw"
@@ -62,12 +120,20 @@ export default function AboutPage() {
             <span className="text-white font-medium">{t('navAbout')}</span>
           </nav>
 
+          {heroBadge && (
+            <div className="mb-2">
+              <span className="inline-block px-3 py-1 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/30 text-xs font-bold uppercase tracking-wider">
+                {heroBadge}
+              </span>
+            </div>
+          )}
+
           <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight mb-4 drop-shadow-md">
-            {t('aboutHeroTitle')}
+            {heroTitle}
           </h1>
 
           <p className="max-w-3xl mx-auto text-sm sm:text-base text-amber-100/90 leading-relaxed font-normal">
-            {t('aboutHeroSubtitle')}
+            {heroSubtitle}
           </p>
         </div>
       </section>
@@ -83,62 +149,73 @@ export default function AboutPage() {
                 <Eye className="w-7 h-7" />
               </div>
               <h2 className="text-2xl font-extrabold text-[#800020] mb-3">
-                {language === 'ta' ? 'எமது தொலைநோக்கு (Vision)' : 'Our Vision'}
+                {visionHeading}
               </h2>
-              <p className="text-slate-700 leading-relaxed text-sm sm:text-base">
-                {language === 'ta' ? mockVisionMission.vision_ta : mockVisionMission.vision_en}
+              <p className="text-slate-700 leading-relaxed text-sm sm:text-base whitespace-pre-line">
+                {visionStatement}
               </p>
             </div>
 
-            {/* Mission */}
+            {/* Mission — strictly using பணிக்கூற்று */}
             <div className="bg-white rounded-3xl p-8 sm:p-10 shadow-lg border-t-4 border-amber-500 relative group hover:shadow-xl transition-all">
               <div className="w-14 h-14 rounded-2xl bg-amber-100 text-amber-800 flex items-center justify-center mb-6 shadow-xs">
                 <Target className="w-7 h-7 text-amber-700" />
               </div>
               <h2 className="text-2xl font-extrabold text-amber-900 mb-3">
-                {language === 'ta' ? 'எமது பணிக்கூற்று (Mission)' : 'Our Mission'}
+                {missionHeading}
               </h2>
-              <p className="text-slate-700 leading-relaxed text-sm sm:text-base">
-                {language === 'ta' ? mockVisionMission.mission_ta : mockVisionMission.mission_en}
+              <p className="text-slate-700 leading-relaxed text-sm sm:text-base whitespace-pre-line">
+                {missionStatement}
               </p>
             </div>
           </div>
 
-          {/* Core Values 4-Grid */}
+          {/* Guiding Pillars of Character (Add / Edit / Remove) */}
           <div className="bg-white rounded-3xl p-8 sm:p-12 shadow-md border border-slate-200">
             <div className="text-center max-w-2xl mx-auto mb-10">
               <span className="text-xs font-bold text-amber-700 uppercase tracking-wider block mb-1">
-                {language === 'ta' ? 'அடிப்படை விழுமியங்கள்' : 'Core Ideals'}
+                {isTa ? 'அடிப்படை விழுமியங்கள்' : 'Core Ideals'}
               </span>
               <h3 className="text-2xl sm:text-3xl font-extrabold text-[#800020]">
-                {language === 'ta' ? 'பாடசாலையின் தாரக மந்திர விழுமியங்கள்' : 'Guiding Pillars of Character'}
+                {isTa ? 'பாடசாலையின் தாரக மந்திர விழுமியங்கள்' : 'Guiding Pillars of Character'}
               </h3>
             </div>
 
-            <SmartCardGrid count={mockVisionMission.values.length} variant="standard">
-              {mockVisionMission.values.map((val, idx) => (
-                <div
-                  key={idx}
-                  className="p-5 rounded-2xl bg-amber-50/50 border border-amber-200/60 hover:bg-amber-100/60 transition-colors"
-                >
-                  <div className="w-8 h-8 rounded-lg bg-[#800020] text-amber-300 font-bold text-sm flex items-center justify-center mb-3">
-                    0{idx + 1}
+            <SmartCardGrid count={mottoPillars.length} variant="standard">
+              {mottoPillars.map((val, idx) => {
+                const Icon = PILLAR_ICON_MAP[val.icon] || BookOpen;
+                const title = isTa ? val.titleTa : val.titleEn;
+                const desc = isTa ? val.descriptionTa : val.descriptionEn;
+
+                return (
+                  <div
+                    key={idx}
+                    className="p-5 rounded-2xl bg-amber-50/50 border border-amber-200/60 hover:bg-amber-100/60 transition-colors flex flex-col justify-between"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between mb-3">
+                        <div className="w-8 h-8 rounded-lg bg-[#800020] text-amber-300 font-bold text-sm flex items-center justify-center">
+                          {val.order || `0${idx + 1}`}
+                        </div>
+                        <Icon className="w-5 h-5 text-amber-600" />
+                      </div>
+                      <h4 className="font-bold text-slate-900 text-base mb-1">
+                        {title}
+                      </h4>
+                      <p className="text-xs text-slate-600 leading-relaxed">
+                        {desc}
+                      </p>
+                    </div>
                   </div>
-                  <h4 className="font-bold text-slate-900 text-base mb-1">
-                    {language === 'ta' ? val.title_ta : val.title_en}
-                  </h4>
-                  <p className="text-xs text-slate-600 leading-relaxed">
-                    {language === 'ta' ? val.desc_ta : val.desc_en}
-                  </p>
-                </div>
-              ))}
+                );
+              })}
             </SmartCardGrid>
           </div>
 
         </div>
       </section>
 
-      {/* 2.5 Official School Registry & Administration Profile */}
+      {/* 2.5 Official School Registry & Administration Profile (Add / Edit / Remove) */}
       <section className="py-16 bg-white border-y border-amber-200/50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto mb-12">
@@ -151,184 +228,52 @@ export default function AboutPage() {
             </h2>
           </div>
 
-          <SmartCardGrid count={6} variant="standard" className="gap-5">
-            {/* 1. Official IDs */}
-            <div className="bg-[#FAF8F5] p-6 rounded-2xl border border-amber-200/70 hover:shadow-md transition-shadow">
-              <div className="flex items-center gap-3 mb-3">
-                <div className="w-10 h-10 rounded-xl bg-[#800020] text-amber-300 flex items-center justify-center font-bold">
-                  <FileText className="w-5 h-5" />
-                </div>
-                <div>
-                  <h4 className="font-extrabold text-[#800020] text-sm">
-                    {isTa ? 'அரச பதிவு இலக்கங்கள்' : 'Government Registry IDs'}
-                  </h4>
-                  <p className="text-[11px] text-slate-500">Ministry of Education</p>
-                </div>
-              </div>
-              <div className="space-y-1.5 text-xs text-slate-700 pt-2 border-t border-amber-200/40">
-                <div className="flex justify-between">
-                  <span className="font-semibold text-slate-500">{isTa ? 'கணக்கெடுப்பு இலக்கம் (Census No):' : 'Census No:'}</span>
-                  <span className="font-bold text-slate-900">{mockSchoolRegistry.censusNo}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="font-semibold text-slate-500">{isTa ? 'பாடசாலை இலக்கம் (School ID):' : 'School ID:'}</span>
-                  <span className="font-bold text-slate-900">{mockSchoolRegistry.schoolId}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="font-semibold text-slate-500">{isTa ? 'பாடசாலை வகை (Type):' : 'School Type:'}</span>
-                  <span className="font-bold text-[#800020] bg-maroon-50 px-2 py-0.5 rounded border border-maroon-200">
-                    Type {mockSchoolRegistry.schoolType} (Grades 1–13)
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="font-semibold text-slate-500">{isTa ? 'நிலப்பரப்பு (Land Area):' : 'Campus Land Area:'}</span>
-                  <span className="font-bold text-slate-900">{mockSchoolRegistry.landArea}</span>
-                </div>
-              </div>
-            </div>
+          <SmartCardGrid count={registryCards.length} variant="standard" className="gap-5">
+            {registryCards.map((card, idx) => {
+              const Icon = REGISTRY_ICON_MAP[card.icon] || FileText;
+              const title = isTa ? card.titleTa : card.titleEn;
+              const subtitle = isTa ? card.subtitleTa : card.subtitleEn;
 
-            {/* 2. Educational Administration */}
-            <div className="bg-[#FAF8F5] p-6 rounded-2xl border border-amber-200/70 hover:shadow-md transition-shadow">
-              <div className="flex items-center gap-3 mb-3">
-                <div className="w-10 h-10 rounded-xl bg-amber-600 text-white flex items-center justify-center font-bold">
-                  <Building className="w-5 h-5" />
-                </div>
-                <div>
-                  <h4 className="font-extrabold text-slate-900 text-sm">
-                    {isTa ? 'கல்வி நிருவாகப் பிரிவு' : 'Educational Administration'}
-                  </h4>
-                  <p className="text-[11px] text-slate-500">Zonal & Provincial Hierarchy</p>
-                </div>
-              </div>
-              <div className="space-y-1.5 text-xs text-slate-700 pt-2 border-t border-amber-200/40">
-                <div>
-                  <span className="font-semibold text-slate-500 block">{isTa ? 'கல்விக் கோட்டம்:' : 'Division:'}</span>
-                  <span className="font-bold text-slate-900">{isTa ? mockSchoolRegistry.division_ta : mockSchoolRegistry.division_en}</span>
-                </div>
-                <div>
-                  <span className="font-semibold text-slate-500 block">{isTa ? 'கல்வி வலயம்:' : 'Education Zone:'}</span>
-                  <span className="font-bold text-slate-900">{isTa ? mockSchoolRegistry.zone_ta : mockSchoolRegistry.zone_en}</span>
-                </div>
-                <div>
-                  <span className="font-semibold text-slate-500 block">{isTa ? 'மாகாணம்:' : 'Province:'}</span>
-                  <span className="font-bold text-[#800020]">{isTa ? mockSchoolRegistry.province_ta : mockSchoolRegistry.province_en}</span>
-                </div>
-              </div>
-            </div>
+              return (
+                <div
+                  key={idx}
+                  className="bg-[#FAF8F5] p-6 rounded-2xl border border-amber-200/70 hover:shadow-md transition-shadow flex flex-col justify-between"
+                >
+                  <div>
+                    <div className="flex items-center gap-3 mb-3">
+                      <div className="w-10 h-10 rounded-xl bg-[#800020] text-amber-300 flex items-center justify-center font-bold shrink-0">
+                        <Icon className="w-5 h-5" />
+                      </div>
+                      <div>
+                        <h4 className="font-extrabold text-[#800020] text-sm leading-snug">
+                          {title}
+                        </h4>
+                        {subtitle && <p className="text-[11px] text-slate-500">{subtitle}</p>}
+                      </div>
+                    </div>
 
-            {/* 3. Divisional Secretariat & Village */}
-            <div className="bg-[#FAF8F5] p-6 rounded-2xl border border-amber-200/70 hover:shadow-md transition-shadow">
-              <div className="flex items-center gap-3 mb-3">
-                <div className="w-10 h-10 rounded-xl bg-[#800020] text-amber-300 flex items-center justify-center font-bold">
-                  <MapPin className="w-5 h-5" />
+                    <div className="space-y-1.5 text-xs text-slate-700 pt-2 border-t border-amber-200/40">
+                      {card.rows &&
+                        card.rows.map((row, rIdx) => (
+                          <div key={rIdx} className="flex justify-between gap-2 py-0.5">
+                            <span className="font-semibold text-slate-500 shrink-0">
+                              {isTa ? row.labelTa : row.labelEn}
+                            </span>
+                            <span className="font-bold text-slate-900 text-right">
+                              {isTa ? row.valueTa : row.valueEn}
+                            </span>
+                          </div>
+                        ))}
+                    </div>
+                  </div>
                 </div>
-                <div>
-                  <h4 className="font-extrabold text-[#800020] text-sm">
-                    {isTa ? 'பிரதேச செயலகம் & கிராமம்' : 'Divisional Secretariat & GN'}
-                  </h4>
-                  <p className="text-[11px] text-slate-500">Local Authority</p>
-                </div>
-              </div>
-              <div className="space-y-1.5 text-xs text-slate-700 pt-2 border-t border-amber-200/40">
-                <div>
-                  <span className="font-semibold text-slate-500 block">{isTa ? 'பிரதேச செயலகம்:' : 'Divisional Secretariat:'}</span>
-                  <span className="font-bold text-slate-900">{isTa ? mockSchoolRegistry.dsDivision_ta : mockSchoolRegistry.dsDivision_en}</span>
-                </div>
-                <div>
-                  <span className="font-semibold text-slate-500 block">{isTa ? 'கிராம அலுவலர் பிரிவு:' : 'Grama Niladhari Division:'}</span>
-                  <span className="font-bold text-slate-900">{isTa ? mockSchoolRegistry.gnDivision_ta : mockSchoolRegistry.gnDivision_en}</span>
-                </div>
-                <div>
-                  <span className="font-semibold text-slate-500 block">{isTa ? 'முகவரி:' : 'Campus Address:'}</span>
-                  <span className="font-bold text-slate-900">{isTa ? mockSchoolRegistry.address_ta : mockSchoolRegistry.address_en}</span>
-                </div>
-              </div>
-            </div>
-
-            {/* 4. Founder & Inception */}
-            <div className="bg-[#FAF8F5] p-6 rounded-2xl border border-amber-200/70 hover:shadow-md transition-shadow">
-              <div className="flex items-center gap-3 mb-3">
-                <div className="w-10 h-10 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center font-bold">
-                  <Sparkles className="w-5 h-5" />
-                </div>
-                <div>
-                  <h4 className="font-extrabold text-slate-900 text-sm">
-                    {isTa ? 'நிறுவனர் & ஸ்தாபக ஆண்டு' : 'Founder & Foundation (1903)'}
-                  </h4>
-                  <p className="text-[11px] text-slate-500">123+ Years of Legacy</p>
-                </div>
-              </div>
-              <div className="space-y-1.5 text-xs text-slate-700 pt-2 border-t border-amber-200/40">
-                <div>
-                  <span className="font-semibold text-slate-500 block">{isTa ? 'நிறுவனர் & முதல் அதிபர்:' : 'Founder & 1st Principal:'}</span>
-                  <span className="font-bold text-[#800020]">{isTa ? mockSchoolRegistry.founder_ta : mockSchoolRegistry.founder_en}</span>
-                </div>
-                <div>
-                  <span className="font-semibold text-slate-500 block">{isTa ? 'நூற்றாண்டு விழா (Centenary):' : 'Centenary Celebrated:'}</span>
-                  <span className="font-bold text-slate-900">{isTa ? '2003 ஆம் ஆண்டு (100th Jubilee)' : 'Year 2003 (100th Jubilee)'}</span>
-                </div>
-              </div>
-            </div>
-
-            {/* 5. Present Leadership & Faculty */}
-            <div className="bg-[#FAF8F5] p-6 rounded-2xl border border-amber-200/70 hover:shadow-md transition-shadow">
-              <div className="flex items-center gap-3 mb-3">
-                <div className="w-10 h-10 rounded-xl bg-[#800020] text-amber-300 flex items-center justify-center font-bold">
-                  <Shield className="w-5 h-5" />
-                </div>
-                <div>
-                  <h4 className="font-extrabold text-[#800020] text-sm">
-                    {isTa ? 'தற்போதைய அதிபர் & ஆளணி' : 'Principal & Faculty'}
-                  </h4>
-                  <p className="text-[11px] text-slate-500">Administrative Leadership</p>
-                </div>
-              </div>
-              <div className="space-y-1.5 text-xs text-slate-700 pt-2 border-t border-amber-200/40">
-                <div>
-                  <span className="font-semibold text-slate-500 block">{isTa ? 'தற்போதைய அதிபர்:' : 'Current Principal:'}</span>
-                  <span className="font-bold text-slate-900">{isTa ? mockSchoolRegistry.principal_ta : mockSchoolRegistry.principal_en}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="font-semibold text-slate-500">{isTa ? 'ஆசிரியர் குழாம்:' : 'Permanent Faculty:'}</span>
-                  <span className="font-bold text-slate-900">37 (SLPS & SLTS)</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="font-semibold text-slate-500">{isTa ? 'மாணவர் எண்ணிக்கை:' : 'Enrolled Students:'}</span>
-                  <span className="font-bold text-[#800020]">451 (22 Classes)</span>
-                </div>
-              </div>
-            </div>
-
-            {/* 6. Communication Contacts */}
-            <div className="bg-[#FAF8F5] p-6 rounded-2xl border border-amber-200/70 hover:shadow-md transition-shadow">
-              <div className="flex items-center gap-3 mb-3">
-                <div className="w-10 h-10 rounded-xl bg-amber-600 text-white flex items-center justify-center font-bold">
-                  <Compass className="w-5 h-5" />
-                </div>
-                <div>
-                  <h4 className="font-extrabold text-slate-900 text-sm">
-                    {isTa ? 'தொடர்பாடல் வழிகள்' : 'Official School Contacts'}
-                  </h4>
-                  <p className="text-[11px] text-slate-500">Direct Inquiries</p>
-                </div>
-              </div>
-              <div className="space-y-1.5 text-xs text-slate-700 pt-2 border-t border-amber-200/40">
-                <div>
-                  <span className="font-semibold text-slate-500 block">{isTa ? 'தொலைபேசி:' : 'Telephone:'}</span>
-                  <span className="font-bold text-slate-900 font-mono text-[11px]">{mockSchoolRegistry.phone}</span>
-                </div>
-                <div>
-                  <span className="font-semibold text-slate-500 block">{isTa ? 'மின்னஞ்சல்:' : 'Official Email:'}</span>
-                  <span className="font-bold text-[#800020] font-mono text-[11px]">{mockSchoolRegistry.email}</span>
-                </div>
-              </div>
-            </div>
-
+              );
+            })}
           </SmartCardGrid>
         </div>
       </section>
 
-      {/* 3. School History Timeline */}
+      {/* 3. School History Timeline (Add / Edit / Remove) */}
       <section className="py-20 bg-white">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
@@ -343,9 +288,9 @@ export default function AboutPage() {
 
           {/* Timeline Vertical Track */}
           <div className="relative border-l-2 border-amber-400/60 ml-4 sm:ml-32 space-y-12">
-            {mockTimeline.map((item, idx) => {
-              const title = getLocalized(item, 'title');
-              const description = getLocalized(item, 'description');
+            {milestones.map((item, idx) => {
+              const title = isTa ? item.titleTa : item.titleEn;
+              const description = isTa ? item.descriptionTa : item.descriptionEn;
 
               return (
                 <div key={idx} className="relative pl-6 sm:pl-10 group">
@@ -369,7 +314,7 @@ export default function AboutPage() {
                     <h3 className="text-lg font-bold text-slate-900 group-hover:text-[#800020] transition-colors mb-2">
                       {title}
                     </h3>
-                    <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                    <p className="text-xs sm:text-sm text-slate-600 leading-relaxed whitespace-pre-line">
                       {description}
                     </p>
                   </div>
@@ -386,27 +331,27 @@ export default function AboutPage() {
           <div className="text-center mb-12">
             <div className="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-white/10 border border-amber-400/40 text-amber-300 text-xs font-semibold mb-3">
               <Music className="w-4 h-4 text-amber-400" />
-              <span>{t('anthemTitle')}</span>
+              <span>{anthemSubtitle}</span>
             </div>
             <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white mb-2">
-              {language === 'ta' ? mockAnthem.title_ta : mockAnthem.title_en}
+              {anthemTitle}
             </h2>
             <p className="text-xs sm:text-sm text-amber-200/90 font-medium">
-              {language === 'ta' ? mockAnthem.author_ta : mockAnthem.author_en}
+              {anthemAuthor}
             </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start bg-black/25 backdrop-blur-md p-8 sm:p-12 rounded-3xl border border-amber-400/30 shadow-2xl">
-            {/* Lyrics Column (Tamil verses or English transliteration based on active language) */}
+            {/* Lyrics Column */}
             <div className="md:col-span-7 space-y-3 font-serif text-center md:text-left border-b md:border-b-0 md:border-r border-amber-400/20 pb-8 md:pb-0 md:pr-8">
               <div className="text-xs uppercase tracking-wider text-amber-300 font-sans font-bold mb-3">
-                {language === 'ta' ? 'பாடசாலைக் கீத வரிகள்' : 'Phonetic Transliteration (English Letters)'}
+                {isTa ? 'பாடசாலைக் கீத வரிகள்' : 'Phonetic Transliteration (English Letters)'}
               </div>
-              {(language === 'ta' ? mockAnthem.lyrics_ta : mockAnthem.lyrics_en).map((line, idx) => (
+              {lyricsLines.map((line, idx) => (
                 <p
                   key={idx}
                   className={`text-sm sm:text-base leading-relaxed ${
-                    line === '' ? 'h-3' : 'text-amber-100 font-medium tracking-wide'
+                    line.trim() === '' ? 'h-3' : 'text-amber-100 font-medium tracking-wide'
                   }`}
                 >
                   {line}
@@ -418,20 +363,18 @@ export default function AboutPage() {
             <div className="md:col-span-5 space-y-4 text-xs sm:text-sm text-slate-200 leading-relaxed">
               <div className="p-4 rounded-xl bg-white/10 border border-white/15">
                 <h4 className="text-amber-400 font-bold mb-2 uppercase tracking-wider text-xs">
-                  {language === 'ta' ? 'கீதத்தின் தாற்பரியம்' : 'Poetic Meaning & Translation'}
+                  {isTa ? 'கீதத்தின் தாற்பரியம்' : 'Poetic Meaning & Translation'}
                 </h4>
-                <p className="italic text-amber-100/90 leading-relaxed">
-                  &ldquo;{language === 'ta' ? (mockAnthem.summary_ta || mockAnthem.summary_en) : mockAnthem.summary_en}&rdquo;
+                <p className="italic text-amber-100/90 leading-relaxed whitespace-pre-line">
+                  &ldquo;{anthemSummary}&rdquo;
                 </p>
               </div>
 
               <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-400/30 text-amber-200">
                 <span className="font-semibold block text-xs text-amber-300 mb-0.5">
-                  {language === 'ta' ? 'பாடல் ஆசிரியர் விபரம்:' : 'Lyricist Credit:'}
+                  {isTa ? 'பாடல் ஆசிரியர் விபரம்:' : 'Lyricist Credit:'}
                 </span>
-                <span className="text-xs">
-                  {language === 'ta' ? mockAnthem.author_ta : mockAnthem.author_en}
-                </span>
+                <span className="text-xs">{anthemAuthor}</span>
               </div>
 
               <div className="flex items-center gap-2 text-xs text-amber-300/80 pt-2">
@@ -455,7 +398,7 @@ export default function AboutPage() {
                   {principalPhoto ? (
                     <Image
                       src={principalPhoto}
-                      alt={mockSiteSettings.principalName_en}
+                      alt={principalName}
                       fill
                       sizes="300px"
                       className="object-cover object-[center_35%]"
@@ -472,17 +415,17 @@ export default function AboutPage() {
                         />
                       </div>
                       <p className="text-xs font-bold text-amber-300 tracking-wider uppercase">
-                        {language === 'ta' ? 'அதிபர் அலுவலகம்' : 'Office of the Principal'}
+                        {isTa ? 'அதிபர் அலுவலகம்' : 'Office of the Principal'}
                       </p>
                     </div>
                   )}
                 </div>
 
                 <h3 className="text-xl font-extrabold text-[#800020]">
-                  {language === 'ta' ? (settings.principalName_ta || mockSiteSettings.principalName_ta) : (settings.principalName_en || mockSiteSettings.principalName_en)}
+                  {principalName}
                 </h3>
                 <p className="text-xs font-bold text-amber-700 mt-1">
-                  {language === 'ta' ? (settings.principalDesignation_ta || mockSiteSettings.principalDesignation_ta) : (settings.principalDesignation_en || mockSiteSettings.principalDesignation_en)}
+                  {principalDesignation}
                 </p>
               </div>
 
@@ -493,28 +436,19 @@ export default function AboutPage() {
                     {t('principalSectionBadge')}
                   </span>
                   <h2 className="text-2xl sm:text-3xl font-extrabold text-[#800020]">
-                    {t('principalTitle')}
+                    {isTa ? (aboutPage.messageHeadingTa || t('principalTitle')) : (aboutPage.messageHeadingEn || t('principalTitle'))}
                   </h2>
                 </div>
 
                 <div className="relative pl-6 border-l-4 border-amber-500 py-1 italic text-slate-700 text-sm sm:text-base font-serif bg-amber-50/50 p-4 rounded-r-xl">
                   <Quote className="w-8 h-8 text-amber-400/40 absolute -top-3 -left-3" />
                   <p className="leading-relaxed">
-                    &ldquo;{t('principalQuote')}&rdquo;
+                    &ldquo;{isTa ? (aboutPage.messageQuoteTa || t('principalQuote')) : (aboutPage.messageQuoteEn || t('principalQuote'))}&rdquo;
                   </p>
                 </div>
 
-                <div className="space-y-4 text-xs sm:text-sm text-slate-700 leading-relaxed">
-                  <p>
-                    {language === 'ta'
-                      ? 'பு/உடப்பு தமிழ் மகா வித்தியாலயத்தின் 123+ ஆண்டுகால கல்விப் பயணமானது அயராத உழைப்பு, ஈடு இணையற்ற அர்ப்பணிப்பு, மற்றும் கிராமிய சமூக மேம்பாட்டுக்கான உன்னத வரலாற்றுப் பாதையாகும். 1903 ஆம் ஆண்டு திரு. மு. இளையதம்பி அவர்களாலும் ஊர்மக்களாலும் ஆரம்பிக்கப்பட்டு, 2003 இல் நூற்றாண்டு விழா கண்டு, இன்று 7.8 ஏக்கர் பரப்பளவில் 1C வகை பாடசாலையாக 451 மாணவர்கள் மற்றும் 37 ஆசிரியர்களுடன் கம்பீரமாக மிளிர்கின்றது.'
-                      : 'The 123+ year legacy of P/Udappu Tamil Maha Vidyalayam stands as an inspiring testament to perseverance, academic distinction, and dedicated community transformation. Founded in 1903 by visionary founder Mr. M. Ilayathambi and the elders of Udappu village, having celebrated our historic Centenary in 2003, our school today spans 7.8 acres with 22 parallel classes from Grade 1 to Grade 13 (Arts & Commerce streams), 451 students, and 37 devoted faculty members.'}
-                  </p>
-                  <p>
-                    {language === 'ta'
-                      ? '«ஓது - உணர் - ஒழுகு» என்ற எமது தாரக மந்திரத்தின் வழியில் நின்று, சிறந்த கல்வியின் மூலம் சிரேஷ்டமான பிள்ளைகளையும், திறமையான மாணவர்களையும் அர்ப்பணிப்புடன் உருவாக்குவதே எமது இலட்சியமாகும். சாதாரண தர விஞ்ஞான ஆய்வுகூடம், கணினி அலகு (ICT Lab), நூலகம், அழகியல் அரங்கம் மற்றும் 7.8 ஏக்கர் விளையாட்டு மைதானம் ஊடாக மாணவர்களின் பன்முகத் திறன்கள் வளர்க்கப்படுகின்றன. பெற்றோர், பழைய மாணவர்கள் (PPA) மற்றும் பாடசாலை அபிவிருத்தி சங்கத்திற்கு (SDS) எனது மனமார்ந்த நன்றிகள்.'
-                      : 'Guided by our motto "Learn • Realize • Practice", our institutional objective is molding noble children and skilled students through excellence and quality in education. Supported by our Science Lab (O/L), Computer Unit (ICT Lab), Library, Aesthetics Studio, and 7.8-acre sports pavilion, we empower learners to achieve their highest aspirations. I express heartfelt appreciation to our parents, School Development Society (SDS), and Past Pupils\' Association (PPA).'}
-                  </p>
+                <div className="space-y-4 text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-line">
+                  {isTa ? aboutPage.fullMessageTa : aboutPage.fullMessageEn}
                 </div>
 
                 {/* Mobile Principal Portrait & Signature (Positioned directly above name on mobile, hidden on desktop) */}
@@ -523,7 +457,7 @@ export default function AboutPage() {
                     {principalPhoto ? (
                       <Image
                         src={principalPhoto}
-                        alt={mockSiteSettings.principalName_en}
+                        alt={principalName}
                         fill
                         sizes="(max-width: 768px) 260px, 300px"
                         className="object-cover object-[center_35%]"
@@ -540,7 +474,7 @@ export default function AboutPage() {
                           />
                         </div>
                         <p className="text-xs font-bold text-amber-300 tracking-wider uppercase">
-                          {language === 'ta' ? 'அதிபர் அலுவலகம்' : 'Office of the Principal'}
+                          {isTa ? 'அதிபர் அலுவலகம்' : 'Office of the Principal'}
                         </p>
                       </div>
                     )}
@@ -548,10 +482,10 @@ export default function AboutPage() {
 
                   <div className="text-center">
                     <h3 className="text-xl font-extrabold text-[#800020]">
-                      {language === 'ta' ? (settings.principalName_ta || mockSiteSettings.principalName_ta) : (settings.principalName_en || mockSiteSettings.principalName_en)}
+                      {principalName}
                     </h3>
                     <p className="text-xs font-bold text-amber-700 mt-1">
-                      {language === 'ta' ? (settings.principalDesignation_ta || mockSiteSettings.principalDesignation_ta) : (settings.principalDesignation_en || mockSiteSettings.principalDesignation_en)}
+                      {principalDesignation}
                     </p>
                   </div>
                 </div>
@@ -577,10 +511,10 @@ export default function AboutPage() {
 
           <SmartCardGrid count={mockHouses.length} variant="standard" className="max-w-5xl mx-auto">
             {mockHouses.map((house) => {
-              const name = language === 'ta' ? house.name_ta : house.name_en;
-              const colorName = language === 'ta' ? house.colorName_ta : house.colorName_en;
-              const motto = language === 'ta' ? house.motto_ta : house.motto_en;
-              const master = language === 'ta' ? house.master_ta : house.master_en;
+              const name = isTa ? house.name_ta : house.name_en;
+              const colorName = isTa ? house.colorName_ta : house.colorName_en;
+              const motto = isTa ? house.motto_ta : house.motto_en;
+              const master = isTa ? house.master_ta : house.master_en;
 
               return (
                 <div
@@ -616,7 +550,7 @@ export default function AboutPage() {
                   {master && (
                     <div className="pt-3 border-t border-slate-100 text-[11px] text-slate-500">
                       <span className="font-semibold block text-slate-700">
-                        {language === 'ta' ? 'இல்ல ஆசிரியர்:' : 'House Master:'}
+                        {isTa ? 'இல்ல ஆசிரியர்:' : 'House Master:'}
                       </span>
                       <span>{master}</span>
                     </div>

@@ -3,8 +3,8 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useLanguage } from '@/context/LanguageContext';
-import { mockSiteSettings } from '@/data/mockData';
-import { useLiveSiteSettings } from '@/sanity/client';
+import { useLiveHomePage } from '@/sanity/client';
+import { DEFAULT_HOME_PAGE_DATA } from '@/sanity/defaultHomeAboutData';
 import {
   MapPin,
   Phone,
@@ -21,14 +21,28 @@ import {
 
 export default function ContactPage() {
   const { language, t } = useLanguage();
-  const { settings } = useLiveSiteSettings();
+  const { homePage } = useLiveHomePage();
+  const isTa = language === 'ta';
 
-  const phone = settings.phone?.trim() ? settings.phone : mockSiteSettings.phone;
-  const email = settings.email?.trim() ? settings.email : mockSiteSettings.email;
-  const address_ta = settings.address_ta?.trim() ? settings.address_ta : mockSiteSettings.address_ta;
-  const address_en = settings.address_en?.trim() ? settings.address_en : mockSiteSettings.address_en;
-  const schoolName_ta = settings.schoolName_ta?.trim() ? settings.schoolName_ta : mockSiteSettings.schoolName_ta;
-  const schoolName_en = settings.schoolName_en?.trim() ? settings.schoolName_en : mockSiteSettings.schoolName_en;
+  const phone = homePage.phone || DEFAULT_HOME_PAGE_DATA.phone;
+  const email = homePage.email || DEFAULT_HOME_PAGE_DATA.email;
+  const address_ta = homePage.addressTa || DEFAULT_HOME_PAGE_DATA.addressTa;
+  const address_en = homePage.addressEn || DEFAULT_HOME_PAGE_DATA.addressEn;
+  const schoolName_ta = homePage.schoolNameTa || homePage.heroTitleTa || DEFAULT_HOME_PAGE_DATA.schoolNameTa;
+  const schoolName_en = homePage.schoolNameEn || homePage.heroTitleEn || DEFAULT_HOME_PAGE_DATA.schoolNameEn;
+  const censusNo = homePage.censusNo || '18136';
+  const schoolId = homePage.schoolId || '85323';
+
+  const officeHours =
+    homePage.officeHoursRows && homePage.officeHoursRows.length > 0
+      ? homePage.officeHoursRows
+      : DEFAULT_HOME_PAGE_DATA.officeHoursRows;
+
+  const admissionsBadge = isTa ? homePage.admissionsBadgeTa : homePage.admissionsBadgeEn;
+  const admissionsTitle = isTa ? homePage.admissionsTitleTa : homePage.admissionsTitleEn;
+  const admissionsDesc = isTa ? homePage.admissionsDescriptionTa : homePage.admissionsDescriptionEn;
+  const admissionsBtnLabel = isTa ? homePage.admissionsButtonLabelTa : homePage.admissionsButtonLabelEn;
+  const admissionsLink = homePage.admissionsFileUrl || homePage.admissionsUrl || '/grade1-application.pdf';
 
   const [formData, setFormData] = useState({
     name: '',
@@ -90,7 +104,7 @@ export default function ContactPage() {
                     {language === 'ta' ? schoolName_ta : schoolName_en}
                   </h2>
                   <p className="text-xs text-slate-500">
-                    {language === 'ta' ? '1903 இல் ஸ்தாபிக்கப்பட்டது • 1C வகை பாடசாலை (7.8 ஏக்கர்)' : 'Est. 1903 • Type 1C School (7.8 Acres)'}
+                    {language === 'ta' ? '1903 இல் ஸ்தாபிக்கப்பட்டது • 123+ ஆண்டுகால கல்விப் பாரம்பரியம்' : 'Est. 1903 • 123+ Years of Educational Legacy'}
                   </p>
                 </div>
               </div>
@@ -136,7 +150,7 @@ export default function ContactPage() {
                       {email}
                     </a>
                     <div className="text-slate-500 text-xs mt-0.5 font-mono">
-                      Census No: 18136 • School ID: 05323
+                      Census No: {censusNo} • School ID: {schoolId}
                     </div>
                   </div>
                 </div>
@@ -151,50 +165,45 @@ export default function ContactPage() {
               </div>
 
               <div className="space-y-2 text-xs sm:text-sm text-slate-600">
-                <div className="flex justify-between py-1 border-b border-slate-100">
-                  <span className="font-semibold text-slate-800">
-                    {language === 'ta' ? 'திங்கள் - வெள்ளி:' : 'Monday - Friday:'}
-                  </span>
-                  <span>7:30 AM - 1:30 PM</span>
-                </div>
-                <div className="flex justify-between py-1 border-b border-slate-100">
-                  <span className="font-semibold text-slate-800">
-                    {language === 'ta' ? 'பெற்றோர் சந்திப்பு நேரம்:' : 'Parent Visiting Hours:'}
-                  </span>
-                  <span>8:30 AM - 12:30 PM</span>
-                </div>
-                <div className="flex justify-between py-1 text-red-600">
-                  <span className="font-semibold">
-                    {language === 'ta' ? 'சனி, ஞாயிறு & விடுமுறை:' : 'Weekends & Holidays:'}
-                  </span>
-                  <span>{language === 'ta' ? 'விடுமுறை' : 'Closed'}</span>
-                </div>
+                {officeHours.map((row, idx) => (
+                  <div
+                    key={idx}
+                    className={`flex justify-between py-1 border-b border-slate-100 last:border-b-0 ${
+                      row.isClosed ? 'text-red-600 font-semibold' : ''
+                    }`}
+                  >
+                    <span className="font-semibold text-slate-800">
+                      {isTa ? row.dayTa : row.dayEn}
+                    </span>
+                    <span>{isTa ? row.hoursTa : row.hoursEn}</span>
+                  </div>
+                ))}
               </div>
             </div>
 
             {/* Grade 1 Application Download Card */}
-            <div className="bg-gradient-to-br from-[#800020] to-[#5A0016] text-white rounded-3xl p-6 shadow-md border border-amber-500/40 space-y-3">
-              <div className="flex items-center gap-2 text-xs font-bold text-amber-400 uppercase tracking-wider">
-                <FileText className="w-4 h-4 text-amber-400" />
-                <span>{language === 'ta' ? 'மாணவர் சேர்க்கை 2026' : 'Admissions 2026'}</span>
+            {homePage.admissionsEnabled && (
+              <div className="bg-gradient-to-br from-[#800020] to-[#5A0016] text-white rounded-3xl p-6 shadow-md border border-amber-500/40 space-y-3">
+                <div className="flex items-center gap-2 text-xs font-bold text-amber-400 uppercase tracking-wider">
+                  <FileText className="w-4 h-4 text-amber-400" />
+                  <span>{admissionsBadge}</span>
+                </div>
+                <h4 className="font-extrabold text-sm sm:text-base text-white">
+                  {admissionsTitle}
+                </h4>
+                <p className="text-xs text-amber-100/80 leading-relaxed">
+                  {admissionsDesc}
+                </p>
+                <a
+                  href={admissionsLink}
+                  download="P_Udappu_TMV_Grade1_Application.pdf"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs shadow-md transition-all mt-1"
+                >
+                  <Download className="w-4 h-4 text-slate-950" />
+                  <span>{admissionsBtnLabel}</span>
+                </a>
               </div>
-              <h4 className="font-extrabold text-sm sm:text-base text-white">
-                {language === 'ta' ? 'தரம் 1 மாணவர் சேர்க்கை விண்ணப்பப் படிவம்' : 'Grade 1 Student Admission Application Form'}
-              </h4>
-              <p className="text-xs text-amber-100/80 leading-relaxed">
-                {language === 'ta'
-                  ? '2026 ஆம் கல்வியாண்டுக்கான தரம் 1 சேர்க்கை விண்ணப்பப் படிவத்தினை பதிவிறக்கம் செய்து பூர்த்தி செய்து பாடசாலை அலுவலகத்தில் சமர்ப்பிக்கவும்.'
-                  : 'Download the official Grade 1 admission application PDF, complete the required details, and submit it to the school office.'}
-              </p>
-              <a
-                href="/grade1-application.pdf"
-                download="P_Udappu_TMV_Grade1_Application.pdf"
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs shadow-md transition-all mt-1"
-              >
-                <Download className="w-4 h-4 text-slate-950" />
-                <span>{language === 'ta' ? 'விண்ணப்பப் படிவத்தைப் பதிவிறக்குக (PDF)' : 'Download Application (PDF)'}</span>
-              </a>
-            </div>
+            )}
 
           </div>
 

@@ -4,27 +4,39 @@ import React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useLanguage } from '@/context/LanguageContext';
-import { mockSiteSettings } from '@/data/mockData';
-import { useLiveSiteSettings } from '@/sanity/client';
+import { useLiveHomePage } from '@/sanity/client';
 import { ArrowRight, Bell, Sparkles, Compass } from 'lucide-react';
 
 export function HeroBanner() {
   const { language, t } = useLanguage();
-  const { settings } = useLiveSiteSettings();
+  const { homePage } = useLiveHomePage();
 
-  const schoolName_ta = settings.schoolName_ta?.trim() ? settings.schoolName_ta : mockSiteSettings.schoolName_ta;
-  const schoolName_en = settings.schoolName_en?.trim() ? settings.schoolName_en : mockSiteSettings.schoolName_en;
-  const motto_ta = settings.motto_ta?.trim() ? settings.motto_ta : mockSiteSettings.motto_ta;
-  const motto_en = settings.motto_en?.trim() ? settings.motto_en : mockSiteSettings.motto_en;
-  const foundedYear = settings.foundedYear || mockSiteSettings.foundedYear;
+  const isTa = language === 'ta';
+  const schoolName_ta = homePage.schoolNameTa || homePage.heroTitleTa;
+  const schoolName_en = homePage.schoolNameEn || homePage.heroTitleEn;
+  const motto_ta = homePage.mottoTa;
+  const motto_en = homePage.mottoEn;
+  const foundedYear = homePage.foundedYear || 1903;
+  const heroBadge = isTa ? homePage.heroBadgeTa : homePage.heroBadgeEn;
+  const heroSubtitle = isTa ? homePage.heroSubtitleTa : homePage.heroSubtitleEn;
+  const heroBgImage = homePage.heroCoverImage || (homePage.photos && homePage.photos[0]) || '/hero-entrance.png';
+
+  const ctaPrimaryLabel = isTa ? homePage.heroCtaPrimaryLabelTa : homePage.heroCtaPrimaryLabelEn;
+  const ctaPrimaryUrl = homePage.heroCtaPrimaryUrl || '#notices-section';
+  const ctaSecondaryLabel = isTa ? homePage.heroCtaSecondaryLabelTa : homePage.heroCtaSecondaryLabelEn;
+  const ctaSecondaryUrl = homePage.heroCtaSecondaryUrl || '/about';
+
+  const admissionsBadge = isTa ? homePage.admissionsBadgeTa : homePage.admissionsBadgeEn;
+  const admissionsBtnLabel = isTa ? homePage.admissionsButtonLabelTa : homePage.admissionsButtonLabelEn;
+  const admissionsLink = homePage.admissionsFileUrl || homePage.admissionsUrl || '/grade1-application.pdf';
 
   return (
     <section className="relative min-h-[calc(100svh-96px)] sm:min-h-[580px] lg:min-h-[640px] flex items-center justify-center overflow-hidden bg-gradient-to-br from-[#3B000E] via-[#5A0016] to-[#800020] text-white">
       {/* Background Image with Rich Maroon Gradient Overlay */}
       <div className="absolute inset-0 z-0">
         <Image
-          src="/hero-entrance.png"
-          alt="பு/உடப்பு தமிழ் மகா வித்தியாலயம் பிரதான நுழைவாயில் - P/Udappu Tamil Maha Vidyalayam Main Entrance"
+          src={heroBgImage}
+          alt={`${schoolName_ta} - ${schoolName_en}`}
           fill
           priority
           sizes="100vw"
@@ -42,7 +54,7 @@ export function HeroBanner() {
         {/* Academic Heritage Pill */}
         <div className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-amber-400/40 text-amber-300 text-[11px] sm:text-sm font-semibold mb-5 shadow-lg animate-in fade-in slide-in-from-bottom-2 text-center leading-snug">
           <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-400 shrink-0" />
-          <span>{t('heroBadge')}</span>
+          <span>{heroBadge}</span>
           <span className="text-amber-400/60">•</span>
           <span className="text-white/90">Est. {foundedYear}</span>
         </div>
@@ -53,7 +65,7 @@ export function HeroBanner() {
             language === 'ta' ? 'font-[var(--font-display-ta)]' : 'font-[var(--font-display-en)]'
           }`}
         >
-          {language === 'ta' ? schoolName_ta : schoolName_en}
+          {isTa ? schoolName_ta : schoolName_en}
         </h1>
 
         {/* Secondary Bilingual School Name */}
@@ -61,12 +73,12 @@ export function HeroBanner() {
           <span className="h-[1px] w-8 sm:w-14 bg-amber-400/50 shrink-0" />
           <h2
             className={
-              language === 'ta'
+              isTa
                 ? 'text-xs sm:text-base lg:text-lg font-semibold tracking-[0.14em] uppercase text-white/90 text-center'
                 : 'text-sm sm:text-lg font-semibold tracking-wide text-white/90 text-center font-[var(--font-display-ta)]'
             }
           >
-            {language === 'ta' ? schoolName_en : schoolName_ta}
+            {isTa ? schoolName_en : schoolName_ta}
           </h2>
           <span className="h-[1px] w-8 sm:w-14 bg-amber-400/50 shrink-0" />
         </div>
@@ -75,55 +87,57 @@ export function HeroBanner() {
         <div className="inline-block bg-gradient-to-r from-amber-500/20 via-amber-500/30 to-amber-500/20 border-y border-amber-400/50 py-2 px-3.5 sm:px-6 rounded-md mb-5 backdrop-blur-xs max-w-md mx-auto">
           <p className="text-amber-300 font-bold text-xs sm:text-base tracking-wide italic leading-relaxed">
             <span className="text-amber-200/70 mr-1.5">{t('heroMottoPrefix')}</span>
-            {language === 'ta' ? motto_ta : motto_en}
+            {isTa ? motto_ta : motto_en}
           </p>
         </div>
 
         {/* Vision / Subtitle */}
         <p className="text-xs sm:text-base font-normal text-white/75 leading-relaxed max-w-xl mx-auto mb-7 drop-shadow-xs px-1">
-          {t('heroSubtitle')}
+          {heroSubtitle}
         </p>
 
         {/* Action Buttons */}
         <div className="flex flex-col sm:flex-row items-center justify-center gap-3 mb-8 w-full max-w-xs sm:max-w-none">
           <a
-            href="#notices-section"
+            href={ctaPrimaryUrl}
             className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3 sm:py-3.5 rounded-lg bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold text-sm shadow-xl hover:shadow-amber-500/20 transition-all transform hover:-translate-y-0.5 cursor-pointer"
           >
             <Bell className="w-4 h-4 text-slate-900" />
-            <span>{t('heroNoticesBtn')}</span>
+            <span>{ctaPrimaryLabel}</span>
             <ArrowRight className="w-4 h-4" />
           </a>
 
           <Link
-            href="/about"
+            href={ctaSecondaryUrl}
             className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 sm:py-3.5 rounded-lg bg-white/10 hover:bg-white/20 text-white font-semibold text-sm border border-white/25 backdrop-blur-md transition-all hover:border-amber-400"
           >
             <Compass className="w-4 h-4 text-amber-400" />
-            <span>{t('heroExploreBtn')}</span>
+            <span>{ctaSecondaryLabel}</span>
           </Link>
         </div>
 
-        {/* 2026 Admissions Alert Strip */}
-        <div className="w-full max-w-xl mx-auto bg-black/40 backdrop-blur-md border border-amber-400/30 rounded-xl p-3 sm:p-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
-          <div className="flex items-center gap-3">
-            <span className="flex h-3 w-3 relative shrink-0">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-3 w-3 bg-amber-500"></span>
-            </span>
-            <span className="text-xs sm:text-sm font-semibold text-amber-100">
-              {t('admissionsBadge')}
-            </span>
+        {/* Admissions Alert Strip */}
+        {homePage.admissionsEnabled && (
+          <div className="w-full max-w-xl mx-auto bg-black/40 backdrop-blur-md border border-amber-400/30 rounded-xl p-3 sm:p-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
+            <div className="flex items-center gap-3">
+              <span className="flex h-3 w-3 relative shrink-0">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-3 w-3 bg-amber-500"></span>
+              </span>
+              <span className="text-xs sm:text-sm font-semibold text-amber-100">
+                {admissionsBadge}
+              </span>
+            </div>
+            <a
+              href={admissionsLink}
+              download="P_Udappu_TMV_Grade1_Application.pdf"
+              className="shrink-0 text-xs font-bold text-amber-400 hover:text-amber-300 underline flex items-center gap-1"
+            >
+              <span>{admissionsBtnLabel}</span>
+              <ArrowRight className="w-3 h-3" />
+            </a>
           </div>
-          <a
-            href="/grade1-application.pdf"
-            download="P_Udappu_TMV_Grade1_Application.pdf"
-            className="shrink-0 text-xs font-bold text-amber-400 hover:text-amber-300 underline flex items-center gap-1"
-          >
-            <span>{language === 'ta' ? 'விண்ணப்பப் படிவம்' : 'Download Application'}</span>
-            <ArrowRight className="w-3 h-3" />
-          </a>
-        </div>
+        )}
 
       </div>
     </section>

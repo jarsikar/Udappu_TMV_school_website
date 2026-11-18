@@ -4,21 +4,22 @@ import React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useLanguage } from '@/context/LanguageContext';
-import { mockSiteSettings } from '@/data/mockData';
-import { useLiveSiteSettings } from '@/sanity/client';
+import { useLiveHomePage } from '@/sanity/client';
 import { Quote, ArrowRight, Award } from 'lucide-react';
 
 export function PrincipalsWelcome() {
-  const { language, t } = useLanguage();
-  const { settings } = useLiveSiteSettings();
+  const { language } = useLanguage();
+  const isTa = language === 'ta';
+  const { homePage } = useLiveHomePage();
 
-  const principalPhoto = settings.principalPhoto?.trim() ? settings.principalPhoto : mockSiteSettings.principalPhoto;
-  const principalName_en = settings.principalName_en?.trim() ? settings.principalName_en : mockSiteSettings.principalName_en;
-  const principalName_ta = settings.principalName_ta?.trim() ? settings.principalName_ta : mockSiteSettings.principalName_ta;
-  const principalMessage_ta = settings.principalMessage_ta?.trim() ? settings.principalMessage_ta : mockSiteSettings.principalMessage_ta;
-  const principalMessage_en = settings.principalMessage_en?.trim() ? settings.principalMessage_en : mockSiteSettings.principalMessage_en;
-  const principalDesignation_ta = settings.principalDesignation_ta?.trim() ? settings.principalDesignation_ta : mockSiteSettings.principalDesignation_ta;
-  const principalDesignation_en = settings.principalDesignation_en?.trim() ? settings.principalDesignation_en : mockSiteSettings.principalDesignation_en;
+  const principalPhoto = homePage.principalPhoto;
+  const principalName = isTa ? homePage.principalNameTa : homePage.principalNameEn;
+  const principalDesignation = isTa ? homePage.principalDesignationTa : homePage.principalDesignationEn;
+  const principalBadge = isTa ? homePage.principalBadgeTa : homePage.principalBadgeEn;
+  const principalHeading = isTa ? homePage.principalHeadingTa : homePage.principalHeadingEn;
+  const principalQuote = isTa ? homePage.principalQuoteTa : homePage.principalQuoteEn;
+  const principalMessage = isTa ? homePage.principalMessageTa : homePage.principalMessageEn;
+  const principalCta = isTa ? homePage.principalCtaLabelTa : homePage.principalCtaLabelEn;
 
   return (
     <section className="py-10 sm:py-16 lg:py-20 bg-[#FAF8F5]">
@@ -32,7 +33,7 @@ export function PrincipalsWelcome() {
                 {principalPhoto ? (
                   <Image
                     src={principalPhoto}
-                    alt={principalName_en}
+                    alt={homePage.principalNameEn || principalName}
                     fill
                     sizes="(max-width: 768px) 280px, 320px"
                     className="object-cover object-[center_35%] group-hover:scale-105 transition-transform duration-500"
@@ -61,24 +62,24 @@ export function PrincipalsWelcome() {
               
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-maroon-100 text-[#800020] text-xs font-bold uppercase tracking-wider">
                 <Award className="w-3.5 h-3.5 text-amber-600" />
-                <span>{t('principalSectionBadge')}</span>
+                <span>{principalBadge}</span>
               </div>
 
               <h2 className="text-2xl sm:text-3xl font-extrabold text-[#800020] tracking-tight">
-                {t('principalTitle')}
+                {principalHeading}
               </h2>
 
               {/* Quote Box */}
               <div className="relative pl-6 border-l-4 border-amber-500 py-1 italic text-slate-700 text-sm sm:text-base font-serif bg-amber-50/50 p-4 rounded-r-xl">
                 <Quote className="w-8 h-8 text-amber-400/40 absolute -top-3 -left-3" />
                 <p className="leading-relaxed">
-                  &ldquo;{t('principalQuote')}&rdquo;
+                  &ldquo;{principalQuote}&rdquo;
                 </p>
               </div>
 
               {/* Message Content */}
               <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
-                {language === 'ta' ? principalMessage_ta : principalMessage_en}
+                {principalMessage}
               </p>
 
               {/* Mobile Principal Portrait (Positioned directly above name on mobile, hidden on desktop) */}
@@ -86,7 +87,7 @@ export function PrincipalsWelcome() {
                 {principalPhoto ? (
                   <Image
                     src={principalPhoto}
-                    alt={principalName_en}
+                    alt={principalName}
                     fill
                     sizes="(max-width: 768px) 260px, 320px"
                     className="object-cover object-[center_35%]"
@@ -103,7 +104,7 @@ export function PrincipalsWelcome() {
                       />
                     </div>
                     <p className="text-xs font-bold text-amber-300 tracking-wider uppercase">
-                      {language === 'ta' ? 'அதிபர் அலுவலகம்' : 'Office of the Principal'}
+                      {isTa ? 'அதிபர் அலுவலகம்' : 'Office of the Principal'}
                     </p>
                   </div>
                 )}
@@ -113,10 +114,10 @@ export function PrincipalsWelcome() {
               <div className="pt-4 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="text-center lg:text-left">
                   <h3 className="font-bold text-slate-900 text-base sm:text-lg">
-                    {language === 'ta' ? principalName_ta : principalName_en}
+                    {principalName}
                   </h3>
                   <p className="text-xs font-semibold text-amber-700">
-                    {language === 'ta' ? principalDesignation_ta : principalDesignation_en}
+                    {principalDesignation}
                   </p>
                 </div>
 
@@ -124,7 +125,7 @@ export function PrincipalsWelcome() {
                   href="/about"
                   className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-[#800020] hover:bg-[#5A0016] text-white text-xs font-bold shadow-md hover:shadow-lg transition-all"
                 >
-                  <span>{t('principalReadMore')}</span>
+                  <span>{principalCta}</span>
                   <ArrowRight className="w-4 h-4 text-amber-400" />
                 </Link>
               </div>

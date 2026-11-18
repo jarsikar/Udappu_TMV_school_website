@@ -4,7 +4,8 @@ import React from 'react';
 import Link from 'next/link';
 import { useLanguage } from '@/context/LanguageContext';
 import { mockSiteSettings, mockHouses } from '@/data/mockData';
-import { useLiveSiteSettings } from '@/sanity/client';
+import { useLiveHomePage } from '@/sanity/client';
+import { DEFAULT_HOME_PAGE_DATA } from '@/sanity/defaultHomeAboutData';
 import { SchoolCrest } from './SchoolCrest';
 import {
   Phone,
@@ -18,18 +19,18 @@ import {
 
 export function Footer() {
   const { language, t } = useLanguage();
-  const { settings } = useLiveSiteSettings();
+  const { homePage } = useLiveHomePage();
 
-  const schoolName_ta = settings.schoolName_ta?.trim() ? settings.schoolName_ta : mockSiteSettings.schoolName_ta;
-  const schoolName_en = settings.schoolName_en?.trim() ? settings.schoolName_en : mockSiteSettings.schoolName_en;
-  const motto_ta = settings.motto_ta?.trim() ? settings.motto_ta : mockSiteSettings.motto_ta;
-  const motto_en = settings.motto_en?.trim() ? settings.motto_en : mockSiteSettings.motto_en;
-  const phone = settings.phone?.trim() ? settings.phone : mockSiteSettings.phone;
-  const email = settings.email?.trim() ? settings.email : mockSiteSettings.email;
-  const address_ta = settings.address_ta?.trim() ? settings.address_ta : mockSiteSettings.address_ta;
-  const address_en = settings.address_en?.trim() ? settings.address_en : mockSiteSettings.address_en;
-  const foundedYear = settings.foundedYear || mockSiteSettings.foundedYear;
-  const yearsOfExcellence = foundedYear ? 2026 - foundedYear : mockSiteSettings.yearsOfExcellence;
+  const schoolName_ta = homePage.schoolNameTa || homePage.heroTitleTa || DEFAULT_HOME_PAGE_DATA.schoolNameTa;
+  const schoolName_en = homePage.schoolNameEn || homePage.heroTitleEn || DEFAULT_HOME_PAGE_DATA.schoolNameEn;
+  const motto_ta = homePage.mottoTa || DEFAULT_HOME_PAGE_DATA.mottoTa;
+  const motto_en = homePage.mottoEn || DEFAULT_HOME_PAGE_DATA.mottoEn;
+  const phone = homePage.phone || DEFAULT_HOME_PAGE_DATA.phone;
+  const email = homePage.email || DEFAULT_HOME_PAGE_DATA.email;
+  const address_ta = homePage.addressTa || DEFAULT_HOME_PAGE_DATA.addressTa;
+  const address_en = homePage.addressEn || DEFAULT_HOME_PAGE_DATA.addressEn;
+  const foundedYear = homePage.foundedYear || 1903;
+  const yearsOfExcellence = foundedYear ? 2026 - foundedYear : 123;
 
   return (
     <footer className="bg-gradient-to-b from-[#4A0012] via-[#3B000E] to-[#250009] text-white pt-16 pb-8 border-t-4 border-amber-500">
@@ -170,8 +171,8 @@ export function Footer() {
                   : 'Puttalam South Division, Puttalam Education Zone, North Western Province.'}
               </p>
               <div className="pt-1 text-[11px] text-amber-200/80 font-mono space-y-0.5">
-                <div>Census No: 18136 • School ID: 05323</div>
-                <div>Type: 1C • Campus: 7.8 Acres</div>
+                <div>Census No: 18136 • School ID: 85323</div>
+                <div>{language === 'ta' ? 'தரம் 1 முதல் 13 வரையான மகா வித்தியாலயம்' : 'Collegiate School (Grades 1–13)'}</div>
               </div>
             </div>
 

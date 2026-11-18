@@ -5,7 +5,7 @@ import { AutoTranslateAction } from './src/sanity/actions/autoTranslateAction';
 import { TeacherActionBar } from './src/sanity/components/TeacherActionBar';
 import { SchoolStudioNavbar } from './src/sanity/components/SchoolStudioNavbar';
 import React, { useEffect, createElement, Fragment } from 'react';
-import { Bell, Calendar, Trophy, School, GraduationCap, BookOpen, Building2, Users, Dumbbell } from 'lucide-react';
+import { Bell, Calendar, Trophy, School, GraduationCap, BookOpen, Building2, Users, Dumbbell, Home, Landmark } from 'lucide-react';
 
 const projectId = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID || '2x82k58u';
 const dataset = process.env.NEXT_PUBLIC_SANITY_DATASET || 'production';
@@ -155,7 +155,33 @@ const structure: StructureResolver = (S) =>
 
       S.divider(),
 
-      // 4. Academics & Campus Life — 5-item sub-menu
+      // 4. Home Page (Singleton)
+      S.listItem()
+        .title('Home Page • முகப்புப் பக்கம்')
+        .id('homePage')
+        .icon(() => createElement(Home, { style: { width: '1.2em', height: '1.2em', strokeWidth: 2.2 } }))
+        .child(
+          S.document()
+            .schemaType('homePage')
+            .documentId('homePage')
+            .title('Home Page Settings (முகப்புப் பக்கம்)')
+        ),
+
+      // 5. About Us Page (Singleton)
+      S.listItem()
+        .title('About Us • எம்மைப் பற்றி')
+        .id('aboutPage')
+        .icon(() => createElement(Landmark, { style: { width: '1.2em', height: '1.2em', strokeWidth: 2.2 } }))
+        .child(
+          S.document()
+            .schemaType('aboutPage')
+            .documentId('aboutPage')
+            .title('About Us Page Settings (எம்மைப் பற்றி)')
+        ),
+
+      S.divider(),
+
+      // 6. Academics & Campus Life — 5-item sub-menu
       S.listItem()
         .title('Academics • கல்விப்பிரிவு')
         .icon(() => createElement(GraduationCap, { style: { width: '1.2em', height: '1.2em', strokeWidth: 2.2 } }))
@@ -206,20 +232,6 @@ const structure: StructureResolver = (S) =>
                 ),
             ])
         ),
-
-      S.divider(),
-
-      // 5. School Settings & Stats (Singleton)
-      S.listItem()
-        .title('School Settings • அமைப்புகள்')
-        .id('siteSettings')
-        .icon(() => createElement(School, { style: { width: '1.2em', height: '1.2em', strokeWidth: 2.2 } }))
-        .child(
-          S.document()
-            .schemaType('siteSettings')
-            .documentId('9c803275-8ed7-4491-a1e9-8784b65a6715')
-            .title('School Settings & Stats (பாடசாலை விபரங்கள்)')
-        ),
     ]);
 
 export default defineConfig({
@@ -237,7 +249,7 @@ export default defineConfig({
 
     // ── Document Actions: AutoTranslate visible next to Publish ────────────
     actions: (prev, context) => {
-      if (['notice', 'event', 'achievement', 'siteSettings', 'academicsPage', 'academicDivision', 'schoolFacility', 'schoolClub', 'schoolSport'].includes(context.schemaType)) {
+      if (['homePage', 'aboutPage', 'notice', 'event', 'achievement', 'siteSettings', 'academicsPage', 'academicDivision', 'schoolFacility', 'schoolClub', 'schoolSport'].includes(context.schemaType)) {
         const publishIndex = prev.findIndex(
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
           (action: any) => action.action === 'publish' || action.name === 'PublishAction' || action === prev[0]

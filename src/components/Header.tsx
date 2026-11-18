@@ -5,7 +5,8 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useLanguage } from '@/context/LanguageContext';
 import { mockSiteSettings } from '@/data/mockData';
-import { useLiveNotices, useLiveSiteSettings } from '@/sanity/client';
+import { useLiveNotices, useLiveHomePage } from '@/sanity/client';
+import { DEFAULT_HOME_PAGE_DATA } from '@/sanity/defaultHomeAboutData';
 import { cleanTitle } from './FormattedText';
 import { SchoolCrest } from './SchoolCrest';
 import {
@@ -25,7 +26,7 @@ export function Header() {
   const { language, toggleLanguage, t } = useLanguage();
   const pathname = usePathname();
   const { notices } = useLiveNotices();
-  const { settings } = useLiveSiteSettings();
+  const { homePage } = useLiveHomePage();
 
   const navScrollContainerRef = useRef<HTMLDivElement | null>(null);
   const activeNavRef = useRef<HTMLAnchorElement | null>(null);
@@ -50,23 +51,23 @@ export function Header() {
     }
   }, [pathname]);
 
-  // Pick live urgent notice first, fallback to siteSettings ticker
+  // Pick live urgent notice first, fallback to homePage ticker
   const latestUrgentNotice = notices.find((n) => n.category === 'Urgent');
   const rawUrgentText = latestUrgentNotice
     ? language === 'ta'
       ? latestUrgentNotice.title_ta
       : latestUrgentNotice.title_en
     : language === 'ta'
-    ? (settings.urgentTicker_ta?.trim() ? settings.urgentTicker_ta : mockSiteSettings.urgentTicker_ta)
-    : (settings.urgentTicker_en?.trim() ? settings.urgentTicker_en : mockSiteSettings.urgentTicker_en);
+    ? (homePage.urgentTickerTa || DEFAULT_HOME_PAGE_DATA.urgentTickerTa)
+    : (homePage.urgentTickerEn || DEFAULT_HOME_PAGE_DATA.urgentTickerEn);
   const urgentText = cleanTitle(rawUrgentText);
 
-  const phone = settings.phone?.trim() ? settings.phone : mockSiteSettings.phone;
-  const email = settings.email?.trim() ? settings.email : mockSiteSettings.email;
-  const schoolName_ta = settings.schoolName_ta?.trim() ? settings.schoolName_ta : mockSiteSettings.schoolName_ta;
-  const schoolName_en = settings.schoolName_en?.trim() ? settings.schoolName_en : mockSiteSettings.schoolName_en;
-  const motto_ta = settings.motto_ta?.trim() ? settings.motto_ta : mockSiteSettings.motto_ta;
-  const motto_en = settings.motto_en?.trim() ? settings.motto_en : mockSiteSettings.motto_en;
+  const phone = homePage.phone || DEFAULT_HOME_PAGE_DATA.phone;
+  const email = homePage.email || DEFAULT_HOME_PAGE_DATA.email;
+  const schoolName_ta = homePage.schoolNameTa || homePage.heroTitleTa || DEFAULT_HOME_PAGE_DATA.schoolNameTa;
+  const schoolName_en = homePage.schoolNameEn || homePage.heroTitleEn || DEFAULT_HOME_PAGE_DATA.schoolNameEn;
+  const motto_ta = homePage.mottoTa || DEFAULT_HOME_PAGE_DATA.mottoTa;
+  const motto_en = homePage.mottoEn || DEFAULT_HOME_PAGE_DATA.mottoEn;
 
   return (
     <header className="w-full z-50 sticky top-0 shadow-md bg-white">

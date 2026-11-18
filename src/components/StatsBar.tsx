@@ -2,54 +2,49 @@
 
 import React from 'react';
 import { useLanguage } from '@/context/LanguageContext';
-import { mockSiteSettings } from '@/data/mockData';
-import { useLiveSiteSettings } from '@/sanity/client';
+import { useLiveHomePage } from '@/sanity/client';
+import { DEFAULT_HOME_PAGE_DATA } from '@/sanity/defaultHomeAboutData';
 import { SmartCardGrid } from '@/components/SmartCardGrid';
-import { Calendar, Users, GraduationCap, Trophy } from 'lucide-react';
+import {
+  Calendar,
+  Users,
+  GraduationCap,
+  Trophy,
+  Award,
+  BookOpen,
+  Building,
+  Sparkles,
+} from 'lucide-react';
+
+const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
+  calendar: Calendar,
+  users: Users,
+  graduationCap: GraduationCap,
+  trophy: Trophy,
+  award: Award,
+  bookOpen: BookOpen,
+  building: Building,
+  sparkles: Sparkles,
+};
 
 export function StatsBar() {
-  const { language, t } = useLanguage();
+  const { language } = useLanguage();
   const isTa = language === 'ta';
-  const { settings } = useLiveSiteSettings();
+  const { homePage } = useLiveHomePage();
 
-  const foundedYear = settings.foundedYear || mockSiteSettings.foundedYear;
-  const yearsOfExcellence = mockSiteSettings.yearsOfExcellence; // 123+
-  const totalStudents = settings.totalStudents || mockSiteSettings.totalStudents; // 451
-  const totalTeachers = settings.totalTeachers || mockSiteSettings.totalTeachers; // 37
-  const universityRate = settings.awardsCount || mockSiteSettings.awardsCount; // 89%
-
-  const stats = [
-    {
-      icon: Calendar,
-      value: `${yearsOfExcellence}+`,
-      label: t('statYearsLabel'),
-      subtext: isTa ? '1903 முதல் கல்விப் பாரம்பரியம்' : 'Since 1903 Foundation',
-    },
-    {
-      icon: Users,
-      value: `${totalStudents}+`,
-      label: t('statStudentsLabel'),
-      subtext: isTa ? 'தரம் 1–13 (22 வகுப்புக்கள்)' : 'Grades 1–13 (22 Classes)',
-    },
-    {
-      icon: GraduationCap,
-      value: `${totalTeachers}`,
-      label: t('statTeachersLabel'),
-      subtext: isTa ? 'இலங்கை அதிபர் & ஆசிரியர் சேவை' : 'SLPS & SLTS Permanent Staff',
-    },
-    {
-      icon: Trophy,
-      value: `${universityRate}%`,
-      label: t('statAwardsLabel'),
-      subtext: isTa ? 'பல்கலைக்கழக பிரவேச தகைமை' : 'University Entrance Rate',
-    },
-  ];
+  const cards =
+    homePage.statCards && homePage.statCards.length > 0
+      ? homePage.statCards
+      : DEFAULT_HOME_PAGE_DATA.statCards;
 
   return (
     <section className="relative z-20 -mt-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <SmartCardGrid count={stats.length} variant="compact" className="gap-4 sm:gap-6">
-        {stats.map((stat, idx) => {
-          const Icon = stat.icon;
+      <SmartCardGrid count={cards.length} variant="compact" className="gap-4 sm:gap-6">
+        {cards.map((stat, idx) => {
+          const Icon = ICON_MAP[stat.icon] || Calendar;
+          const label = isTa ? stat.labelTa : stat.labelEn;
+          const subtext = isTa ? stat.subtextTa : stat.subtextEn;
+
           return (
             <div
               key={idx}
@@ -64,12 +59,14 @@ export function StatsBar() {
               </div>
 
               <div className="text-xs sm:text-sm font-bold text-slate-800 mt-1 line-clamp-2">
-                {stat.label}
+                {label}
               </div>
 
-              <div className="text-[11px] font-medium text-slate-500 mt-0.5">
-                {stat.subtext}
-              </div>
+              {subtext && (
+                <div className="text-[11px] font-medium text-slate-500 mt-0.5">
+                  {subtext}
+                </div>
+              )}
             </div>
           );
         })}

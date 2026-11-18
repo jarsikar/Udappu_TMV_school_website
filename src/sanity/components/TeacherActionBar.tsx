@@ -105,9 +105,11 @@ const SCHEMA_ARRAY_PAIRS: Record<string, Array<[string, string]>> = {
   schoolClub: [['activitiesTa', 'activitiesEn']],
 };
 
-const SUPPORTED_TYPES = ['notice', 'event', 'achievement', 'siteSettings', 'academicsPage', 'academicDivision', 'schoolFacility', 'schoolClub', 'schoolSport'];
+const SUPPORTED_TYPES = ['homePage', 'aboutPage', 'notice', 'event', 'achievement', 'siteSettings', 'academicsPage', 'academicDivision', 'schoolFacility', 'schoolClub', 'schoolSport'];
 
 const TYPE_LABELS: Record<string, { ta: string; en: string }> = {
+  homePage: { ta: 'முகப்புப் பக்கம்', en: 'Home Page' },
+  aboutPage: { ta: 'எம்மைப் பற்றி', en: 'About Us Page' },
   notice: { ta: 'அறிவித்தல்', en: 'Notice' },
   event: { ta: 'நிகழ்வு', en: 'Event' },
   achievement: { ta: 'சாதனை', en: 'Achievement' },
