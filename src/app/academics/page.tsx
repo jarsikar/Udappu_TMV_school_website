@@ -7,6 +7,7 @@ import { useLanguage } from '@/context/LanguageContext';
 import { useLiveAcademicsPage } from '@/sanity/client';
 import { SmartCoverImage } from '@/components/SmartCoverImage';
 import { CardImageCarousel } from '@/components/CardImageCarousel';
+import { SmartCardGrid } from '@/components/SmartCardGrid';
 import { FormattedText, cleanTitle } from '@/components/FormattedText';
 import {
   GraduationCap,
@@ -98,7 +99,7 @@ export default function AcademicsPage() {
               </h2>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <SmartCardGrid count={sections.length} variant="standard">
               {sections.map((div, idx) => {
                 const title = cleanTitle(language === 'ta' ? div.titleTa : div.titleEn);
                 const grades =
@@ -174,7 +175,7 @@ export default function AcademicsPage() {
                   </div>
                 );
               })}
-            </div>
+            </SmartCardGrid>
           </div>
         </section>
       )}
@@ -196,7 +197,7 @@ export default function AcademicsPage() {
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <SmartCardGrid count={facilities.length} variant="standard">
               {facilities.map((fac, idx) => {
                 const name = cleanTitle(language === 'ta' ? fac.nameTa : fac.nameEn);
                 const description =
@@ -269,7 +270,7 @@ export default function AcademicsPage() {
                   </div>
                 );
               })}
-            </div>
+            </SmartCardGrid>
           </div>
         </section>
       )}
@@ -291,7 +292,7 @@ export default function AcademicsPage() {
               </p>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            <SmartCardGrid count={clubs.length} variant="standard">
               {clubs.map((club, idx) => {
                 const name = cleanTitle(language === 'ta' ? club.nameTa : club.nameEn);
                 const category =
@@ -362,7 +363,7 @@ export default function AcademicsPage() {
                   </div>
                 );
               })}
-            </div>
+            </SmartCardGrid>
           </div>
         </section>
       )}
@@ -384,7 +385,7 @@ export default function AcademicsPage() {
               </p>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <SmartCardGrid count={sports.length} variant="compact">
               {sports.map((sport, idx) => {
                 const name = cleanTitle(language === 'ta' ? sport.nameTa : sport.nameEn);
                 const description =
@@ -446,7 +447,7 @@ export default function AcademicsPage() {
                   </div>
                 );
               })}
-            </div>
+            </SmartCardGrid>
           </div>
         </section>
       )}

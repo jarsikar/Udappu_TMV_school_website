@@ -7,6 +7,7 @@ import { useLanguage } from '@/context/LanguageContext';
 import { Notice } from '@/data/mockData';
 import { useLiveNotices } from '@/sanity/client';
 import { FormattedText, cleanTitle } from '@/components/FormattedText';
+import { SmartCardGrid } from '@/components/SmartCardGrid';
 import { ImageLightboxModal } from '@/components/ImageLightboxModal';
 import {
   Search,
@@ -213,7 +214,7 @@ export default function NoticesPage() {
             </div>
           )
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <SmartCardGrid count={filteredNotices.length} variant="standard">
             {filteredNotices.map((notice) => {
               const title = cleanTitle(getLocalized(notice, 'title'));
               const summary = getLocalized(notice, 'summary');
@@ -373,7 +374,7 @@ export default function NoticesPage() {
                 </article>
               );
             })}
-          </div>
+          </SmartCardGrid>
         )}
       </section>
 

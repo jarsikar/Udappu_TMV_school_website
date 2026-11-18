@@ -15,6 +15,7 @@ import { ViewMorePhotosButton } from '@/components/ViewMorePhotosButton';
 import { FormattedText, cleanTitle } from '@/components/FormattedText';
 import { SmartCoverImage } from '@/components/SmartCoverImage';
 import { CardImageCarousel } from '@/components/CardImageCarousel';
+import { SmartCardGrid } from '@/components/SmartCardGrid';
 import {
   Trophy,
   Calendar,
@@ -251,7 +252,7 @@ export default function AchievementsPage() {
             </div>
           )
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <SmartCardGrid count={filteredAchievements.length} variant="standard">
             {filteredAchievements.map((item) => {
               const title = cleanTitle(
                 getLocalized(item, 'title') ||
@@ -400,7 +401,7 @@ export default function AchievementsPage() {
                 </article>
               );
             })}
-          </div>
+          </SmartCardGrid>
         )}
       </section>
 

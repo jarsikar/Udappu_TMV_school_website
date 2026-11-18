@@ -9,6 +9,7 @@ import { ViewMorePhotosButton } from '@/components/ViewMorePhotosButton';
 import { FormattedText, cleanTitle } from '@/components/FormattedText';
 import { SmartCoverImage } from '@/components/SmartCoverImage';
 import { CardImageCarousel } from '@/components/CardImageCarousel';
+import { SmartCardGrid } from '@/components/SmartCardGrid';
 import { Trophy, Calendar, ArrowRight, Camera } from 'lucide-react';
 
 export function AchievementsSection() {
@@ -61,7 +62,7 @@ export function AchievementsSection() {
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <SmartCardGrid count={achievements.slice(0, 6).length} variant="standard">
             {achievements.slice(0, 6).map((item) => {
               const title = cleanTitle(
                 getLocalized(item, 'title') ||
@@ -168,7 +169,7 @@ export function AchievementsSection() {
                 </div>
               );
             })}
-          </div>
+          </SmartCardGrid>
         )}
 
         {/* View All CTA */}

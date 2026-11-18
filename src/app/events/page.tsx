@@ -11,6 +11,7 @@ import { ViewMorePhotosButton } from '@/components/ViewMorePhotosButton';
 import { FormattedText, cleanTitle } from '@/components/FormattedText';
 import { SmartCoverImage } from '@/components/SmartCoverImage';
 import { CardImageCarousel } from '@/components/CardImageCarousel';
+import { SmartCardGrid } from '@/components/SmartCardGrid';
 import {
   Calendar,
   MapPin,
@@ -144,7 +145,7 @@ export default function EventsPage() {
             </div>
           )
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <SmartCardGrid count={filteredEvents.length} variant="standard">
             {filteredEvents.map((event) => {
             const title = cleanTitle(getLocalized(event, 'title'));
             const summary = getLocalized(event, 'summary');
@@ -289,7 +290,7 @@ export default function EventsPage() {
               </article>
             );
           })}
-        </div>
+        </SmartCardGrid>
         )}
       </section>
 

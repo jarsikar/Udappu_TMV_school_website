@@ -13,6 +13,7 @@ import {
   mockHouses,
 } from '@/data/mockData';
 import { useLiveSiteSettings } from '@/sanity/client';
+import { SmartCardGrid } from '@/components/SmartCardGrid';
 import {
   Compass,
   Calendar,
@@ -115,7 +116,7 @@ export default function AboutPage() {
               </h3>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <SmartCardGrid count={mockVisionMission.values.length} variant="standard">
               {mockVisionMission.values.map((val, idx) => (
                 <div
                   key={idx}
@@ -132,7 +133,7 @@ export default function AboutPage() {
                   </p>
                 </div>
               ))}
-            </div>
+            </SmartCardGrid>
           </div>
 
         </div>
@@ -151,7 +152,7 @@ export default function AboutPage() {
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          <SmartCardGrid count={6} variant="standard" className="gap-5">
             {/* 1. Official IDs */}
             <div className="bg-[#FAF8F5] p-6 rounded-2xl border border-amber-200/70 hover:shadow-md transition-shadow">
               <div className="flex items-center gap-3 mb-3">
@@ -324,7 +325,7 @@ export default function AboutPage() {
               </div>
             </div>
 
-          </div>
+          </SmartCardGrid>
         </div>
       </section>
 
@@ -546,7 +547,7 @@ export default function AboutPage() {
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto">
+          <SmartCardGrid count={mockHouses.length} variant="standard" className="max-w-5xl mx-auto">
             {mockHouses.map((house) => {
               const name = language === 'ta' ? house.name_ta : house.name_en;
               const colorName = language === 'ta' ? house.colorName_ta : house.colorName_en;
@@ -595,7 +596,7 @@ export default function AboutPage() {
                 </div>
               );
             })}
-          </div>
+          </SmartCardGrid>
         </div>
       </section>
     </div>

@@ -4,6 +4,7 @@ import React from 'react';
 import { useLanguage } from '@/context/LanguageContext';
 import { mockSiteSettings } from '@/data/mockData';
 import { useLiveSiteSettings } from '@/sanity/client';
+import { SmartCardGrid } from '@/components/SmartCardGrid';
 import { Calendar, Users, GraduationCap, Trophy } from 'lucide-react';
 
 export function StatsBar() {
@@ -46,7 +47,7 @@ export function StatsBar() {
 
   return (
     <section className="relative z-20 -mt-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+      <SmartCardGrid count={stats.length} variant="compact" className="gap-4 sm:gap-6">
         {stats.map((stat, idx) => {
           const Icon = stat.icon;
           return (
@@ -72,7 +73,7 @@ export function StatsBar() {
             </div>
           );
         })}
-      </div>
+      </SmartCardGrid>
     </section>
   );
 }
