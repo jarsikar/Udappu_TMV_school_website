@@ -140,6 +140,7 @@ const TYPE_LABELS: Record<string, { ta: string; en: string }> = {
   historicalMilestone: { ta: 'வரலாற்று மைல்கல்', en: 'Milestone' },
   registryCard: { ta: 'பதிவு விபரம்', en: 'Registry Card' },
   schoolAnthem: { ta: 'கல்லூரி கீதம்', en: 'School Anthem' },
+  contactMessage: { ta: 'தொடர்புச் செய்தி', en: 'Contact Message' },
   notice: { ta: 'அறிவித்தல்', en: 'Notice' },
   event: { ta: 'நிகழ்வு', en: 'Event' },
   achievement: { ta: 'சாதனை', en: 'Achievement' },

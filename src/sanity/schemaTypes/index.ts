@@ -19,9 +19,11 @@ import { mottoPillarType } from './mottoPillar';
 import { historicalMilestoneType } from './historicalMilestone';
 import { registryCardType } from './registryCard';
 import { schoolAnthemType } from './schoolAnthem';
+import { contactMessageType } from './contactMessage';
 
 export const schema: { types: SchemaTypeDefinition[] } = {
   types: [
+    contactMessageType,
     heroSectionType,
     statCardType,
     principalSectionType,

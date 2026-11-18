@@ -17,6 +17,8 @@ import {
   Compass,
   FileText,
   Download,
+  Loader2,
+  AlertCircle,
 } from 'lucide-react';
 
 export default function ContactPage() {
@@ -50,17 +52,65 @@ export default function ContactPage() {
     phone: '',
     subject: 'Admissions',
     message: '',
+    botcheck: '',
   });
 
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.name || !formData.phone || !formData.message) {
+    setErrorMessage(null);
+
+    if (!formData.name.trim() || !formData.phone.trim() || !formData.message.trim()) {
       alert(language === 'ta' ? 'தயவுசெய்து அனைத்து விவரங்களையும் நிரப்பவும்.' : 'Please fill in all required fields.');
       return;
     }
-    setSubmitted(true);
+
+    setIsSubmitting(true);
+    try {
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          fullName: formData.name,
+          phone: formData.phone,
+          email: formData.email,
+          subject: formData.subject,
+          message: formData.message,
+          botcheck: formData.botcheck,
+        }),
+      });
+
+      const data = await res.json();
+      if (res.ok && data.success) {
+        setSubmitted(true);
+        setFormData({
+          name: '',
+          email: '',
+          phone: '',
+          subject: 'Admissions',
+          message: '',
+          botcheck: '',
+        });
+      } else {
+        setErrorMessage(
+          data.error ||
+            (isTa
+              ? 'செய்தியை அனுப்ப முடியவில்லை. தயவுசெய்து 032-2258658 அல்லது udapputmv@gmail.com ஊடாக தொடர்பு கொள்ளவும்.'
+              : 'Could not deliver your message right now. Please call 032-2258658 or email udapputmv@gmail.com directly.')
+        );
+      }
+    } catch (err) {
+      setErrorMessage(
+        isTa
+          ? 'தொடர்பு தோல்வியடைந்தது. தயவுசெய்து 032-2258658 அல்லது udapputmv@gmail.com ஊடாக தொடர்பு கொள்ளவும்.'
+          : 'Network connection error. Please call 032-2258658 or email udapputmv@gmail.com directly.'
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -213,33 +263,52 @@ export default function ContactPage() {
               
               {submitted ? (
                 <div className="text-center py-12 space-y-4 animate-in fade-in">
-                  <div className="w-16 h-16 rounded-3xl bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto">
+                  <div className="w-16 h-16 rounded-3xl bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto shadow-sm">
                     <CheckCircle className="w-10 h-10" />
                   </div>
-                  <h3 className="text-2xl font-extrabold text-slate-900">
-                    {language === 'ta' ? 'செய்தி வெற்றிகரமாக அனுப்பப்பட்டது!' : 'Inquiry Submitted Successfully!'}
-                  </h3>
-                  <p className="text-xs sm:text-sm text-slate-600 max-w-md mx-auto leading-relaxed">
-                    {t('messageSentSuccess')}
-                  </p>
+                  <div className="space-y-1.5">
+                    <h3 className="text-xl sm:text-2xl font-extrabold text-slate-900 leading-snug">
+                      {isTa
+                        ? 'நன்றி! உங்கள் செய்தி பாடசாலை அலுவலகத்திற்கு வெற்றிகரமாக அனுப்பப்பட்டுள்ளது.'
+                        : 'Thank you! Your message has been received by the school office.'}
+                    </h3>
+                    <p className="text-xs sm:text-sm text-slate-600 max-w-md mx-auto leading-relaxed pt-1">
+                      {isTa
+                        ? 'பாடசாலை நிருவாகம் உங்கள் வினவலை பரிசீலித்து விரைவில் உங்களைத் தொடர்பு கொள்ளும்.'
+                        : 'Our administrative desk has recorded your message in the school registry and will get in touch shortly.'}
+                    </p>
+                  </div>
                   <button
                     onClick={() => {
                       setSubmitted(false);
-                      setFormData({
-                        name: '',
-                        email: '',
-                        phone: '',
-                        subject: 'Admissions',
-                        message: '',
-                      });
+                      setErrorMessage(null);
                     }}
-                    className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#800020] text-white text-xs font-bold hover:bg-[#5A0016] transition-all cursor-pointer shadow-md"
+                    className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#800020] text-white text-xs font-bold hover:bg-[#5A0016] transition-all cursor-pointer shadow-md mt-2"
                   >
                     <span>{language === 'ta' ? 'மற்றொரு செய்தி அனுப்ப' : 'Send Another Inquiry'}</span>
                   </button>
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-6">
+                  {/* Honeypot hidden input */}
+                  <input
+                    type="text"
+                    name="botcheck"
+                    value={formData.botcheck}
+                    onChange={(e) => setFormData({ ...formData, botcheck: e.target.value })}
+                    className="hidden"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    aria-hidden="true"
+                  />
+
+                  {errorMessage && (
+                    <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-red-800 text-xs sm:text-sm font-medium flex items-start gap-2.5 leading-relaxed">
+                      <AlertCircle className="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
+                      <span>{errorMessage}</span>
+                    </div>
+                  )}
+
                   <div>
                     <h2 className="text-2xl font-extrabold text-[#800020] tracking-tight mb-1">
                       {t('contactFormTitle')}
@@ -333,10 +402,20 @@ export default function ContactPage() {
 
                   <button
                     type="submit"
-                    className="w-full py-4 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold text-sm shadow-xl hover:shadow-amber-500/20 transition-all flex items-center justify-center gap-2 cursor-pointer"
+                    disabled={isSubmitting}
+                    className="w-full py-4 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold text-sm shadow-xl hover:shadow-amber-500/20 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
                   >
-                    <Send className="w-4 h-4 text-slate-950" />
-                    <span>{t('submitMessageBtn')}</span>
+                    {isSubmitting ? (
+                      <>
+                        <Loader2 className="w-4 h-4 text-slate-950 animate-spin" />
+                        <span>{isTa ? 'அனுப்பப்படுகிறது...' : 'Sending...'}</span>
+                      </>
+                    ) : (
+                      <>
+                        <Send className="w-4 h-4 text-slate-950" />
+                        <span>{t('submitMessageBtn')}</span>
+                      </>
+                    )}
                   </button>
                 </form>
               )}

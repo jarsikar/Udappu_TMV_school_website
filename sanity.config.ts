@@ -5,7 +5,7 @@ import { AutoTranslateAction } from './src/sanity/actions/autoTranslateAction';
 import { TeacherActionBar } from './src/sanity/components/TeacherActionBar';
 import { SchoolStudioNavbar } from './src/sanity/components/SchoolStudioNavbar';
 import React, { useEffect, createElement, Fragment } from 'react';
-import { Bell, Calendar, Trophy, School, GraduationCap, BookOpen, Building2, Users, Dumbbell, Home, Landmark, Sparkles, Phone, Award } from 'lucide-react';
+import { Bell, Calendar, Trophy, School, GraduationCap, BookOpen, Building2, Users, Dumbbell, Home, Landmark, Sparkles, Phone, Award, Mail, Inbox } from 'lucide-react';
 
 const projectId = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID || '2x82k58u';
 const dataset = process.env.NEXT_PUBLIC_SANITY_DATASET || 'production';
@@ -151,6 +151,17 @@ const structure: StructureResolver = (S) =>
         .child(
           S.documentTypeList('achievement')
             .title('All Achievements (சாதனைகள் பட்டியல்)')
+        ),
+
+      // 4. Contact Inquiries Inbox
+      S.listItem()
+        .title('Contact Messages • தொடர்புச் செய்திகள்')
+        .id('contactMessages')
+        .icon(() => createElement(Inbox, { style: { width: '1.2em', height: '1.2em', strokeWidth: 2.2 } }))
+        .child(
+          S.documentTypeList('contactMessage')
+            .title('Contact Inquiries Inbox (பெறப்பட்ட செய்திகள்)')
+            .defaultOrdering([{ field: 'submittedAt', direction: 'desc' }])
         ),
 
       S.divider(),
