@@ -41,12 +41,12 @@ export function HeroBanner() {
           fill
           priority
           sizes="100vw"
-          className="object-cover object-center scale-105 transition-transform duration-1000 ease-out"
+          className="object-cover object-center scale-105 transition-transform duration-1000 ease-out opacity-100"
         />
-        {/* Layered Maroon & Dark Gradients for 100% Text Legibility */}
-        <div className="absolute inset-0 bg-gradient-to-t from-[#250009] via-[#4A0012]/85 to-[#3B000E]/75" />
-        <div className="absolute inset-0 bg-black/40 backdrop-blur-[0.5px]" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-amber-500/15 via-transparent to-transparent" />
+        {/* Softened Signature Maroon Gradient Overlay (Photo shows through naturally with high legibility) */}
+        <div className="absolute inset-0 bg-gradient-to-b from-[#4a0815]/75 via-[#5c0a1a]/62 to-[#2e040c]/80" />
+        <div className="absolute inset-0 bg-black/15" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-amber-500/10 via-transparent to-transparent" />
       </div>
 
       {/* Hero Content */}
