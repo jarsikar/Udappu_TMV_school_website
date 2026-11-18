@@ -191,10 +191,10 @@ export function Header() {
           <Link href="/" className="flex items-center gap-2.5 min-w-0 flex-1 pr-2">
             <SchoolCrest className="w-10 h-10 shrink-0" />
             <div className="flex flex-col min-w-0">
-              <span className="text-[#800020] font-bold text-xs sm:text-sm leading-tight truncate">
+              <span className="text-[13.5px] sm:text-lg font-extrabold tracking-tight text-[#5c0a1a] leading-snug truncate">
                 {language === 'ta' ? schoolName_ta : schoolName_en}
               </span>
-              <span className="text-slate-500 text-[10px] sm:text-xs font-medium leading-tight truncate">
+              <span className="text-[11px] font-medium text-gray-500 leading-tight truncate">
                 {language === 'ta' ? schoolName_en : schoolName_ta}
               </span>
             </div>

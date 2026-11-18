@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useLanguage } from '@/context/LanguageContext';
 import { useLiveHomePage } from '@/sanity/client';
 import { ArrowRight, Bell, Sparkles, Compass } from 'lucide-react';
+import { playfairDisplay, notoSerifTamil } from '@/app/fonts';
 
 export function HeroBanner() {
   const { language, t } = useLanguage();
@@ -59,28 +60,33 @@ export function HeroBanner() {
           <span className="text-white/90">Est. {foundedYear}</span>
         </div>
 
-        {/* Primary School Title */}
-        <h1
-          className={`text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.15] text-white drop-shadow-[0_4px_16px_rgba(0,0,0,0.65)] ${
-            language === 'ta' ? 'font-[var(--font-display-ta)]' : 'font-[var(--font-display-en)]'
-          }`}
-        >
-          {isTa ? schoolName_ta : schoolName_en}
-        </h1>
-
-        {/* Secondary Bilingual School Name */}
-        <div className="flex items-center justify-center gap-3 mt-2.5 mb-5 w-full">
-          <span className="h-[1px] w-8 sm:w-14 bg-amber-400/50 shrink-0" />
-          <h2
-            className={
-              isTa
-                ? 'text-xs sm:text-base lg:text-lg font-semibold tracking-[0.14em] uppercase text-white/90 text-center'
-                : 'text-sm sm:text-lg font-semibold tracking-wide text-white/90 text-center font-[var(--font-display-ta)]'
-            }
+        {/* Dedicated Hero Title Block */}
+        <div className="my-3 sm:my-4 px-3 py-3 rounded-2xl bg-black/25 backdrop-blur-[2px] border-y border-amber-400/30 w-full max-w-4xl mx-auto">
+          {/* Primary School Title */}
+          <h1
+            style={{ fontFamily: isTa ? notoSerifTamil.style.fontFamily : playfairDisplay.style.fontFamily }}
+            className={`text-[34px] xs:text-4xl sm:text-5xl lg:text-6xl font-extrabold leading-[1.2] tracking-tight text-white drop-shadow-[0_4px_20px_rgba(0,0,0,0.85)] ${
+              isTa ? notoSerifTamil.className : playfairDisplay.className
+            }`}
           >
-            {isTa ? schoolName_en : schoolName_ta}
-          </h2>
-          <span className="h-[1px] w-8 sm:w-14 bg-amber-400/50 shrink-0" />
+            {isTa ? schoolName_ta : schoolName_en}
+          </h1>
+
+          {/* Secondary Bilingual School Name */}
+          <div className="flex items-center justify-center gap-2.5 mt-2">
+            <span className="h-[1.5px] w-7 sm:w-12 bg-amber-400/70 shrink-0" />
+            <h2
+              style={!isTa ? { fontFamily: notoSerifTamil.style.fontFamily } : undefined}
+              className={
+                isTa
+                  ? 'text-xs sm:text-base font-bold tracking-[0.14em] uppercase text-white/95 text-center'
+                  : `text-sm sm:text-lg font-bold text-white/95 text-center ${notoSerifTamil.className}`
+              }
+            >
+              {isTa ? schoolName_en : schoolName_ta}
+            </h2>
+            <span className="h-[1.5px] w-7 sm:w-12 bg-amber-400/70 shrink-0" />
+          </div>
         </div>
 
         {/* Motto Ribbon */}
