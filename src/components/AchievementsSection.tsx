@@ -121,18 +121,18 @@ export function AchievementsSection() {
                         />
                       }
                     >
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent pointer-events-none z-20" />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent pointer-events-none z-30" />
 
                       {/* Date Pill (Top Left) */}
                       {displayDate && (
-                        <div className="absolute top-3 left-3 z-20 bg-[#800020] text-amber-300 text-[11px] font-bold px-2.5 py-1 rounded-md shadow-md border border-amber-400/30 flex items-center gap-1.5 pointer-events-none">
+                        <div className="absolute top-3 left-3 z-30 bg-[#800020] text-amber-300 text-[11px] font-bold px-2.5 py-1 rounded-md shadow-md border border-amber-400/30 flex items-center gap-1.5 pointer-events-none">
                           <Calendar className="w-3 h-3 text-amber-300" />
                           <span>{displayDate}</span>
                         </div>
                       )}
 
                       {/* Category Pill (Bottom Left) */}
-                      <div className="absolute bottom-3 left-3 z-20 flex items-center gap-1.5 text-xs text-amber-300 font-medium drop-shadow-sm pointer-events-none">
+                      <div className="absolute bottom-3 left-3 z-30 flex items-center gap-1.5 text-xs text-amber-300 font-medium drop-shadow-sm pointer-events-none">
                         <Trophy className="w-3 h-3 text-amber-400" />
                         <span>{getAchievementCategoryLabel(item.category, language)}</span>
                       </div>

@@ -327,7 +327,7 @@ export function NoticeAndEventsFeed() {
                             />
                           }
                         >
-                          <div className="absolute top-2 left-2 z-20 bg-gradient-to-b from-[#800020] to-[#5A0016] text-white px-2 py-1 rounded-md text-[11px] font-bold shadow-md pointer-events-none">
+                          <div className="absolute top-2 left-2 z-30 bg-gradient-to-b from-[#800020] to-[#5A0016] text-white px-2 py-1 rounded-md text-[11px] font-bold shadow-md pointer-events-none">
                             {event.eventDate}
                           </div>
                         </CardImageCarousel>

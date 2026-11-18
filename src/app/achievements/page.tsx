@@ -310,10 +310,10 @@ export default function AchievementsPage() {
                         />
                       }
                     >
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent pointer-events-none z-20" />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent pointer-events-none z-30" />
 
                       {/* Date & Category Badges (Top Left) */}
-                      <div className="absolute top-4 left-4 z-20 flex flex-wrap items-center gap-2 pointer-events-none">
+                      <div className="absolute top-4 left-4 z-30 flex flex-wrap items-center gap-2 pointer-events-none">
                         {displayDate && (
                           <div className="bg-gradient-to-r from-[#800020] to-[#5A0016] text-amber-300 text-xs font-bold px-3 py-1.5 rounded-xl shadow-lg border border-amber-400/30 flex items-center gap-1.5">
                             <Calendar className="w-3.5 h-3.5 text-amber-400" />

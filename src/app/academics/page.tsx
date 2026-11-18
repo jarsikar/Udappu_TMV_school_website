@@ -236,8 +236,8 @@ export default function AcademicsPage() {
                         />
                       }
                     >
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent pointer-events-none z-20" />
-                      <div className="absolute bottom-4 left-4 right-4 z-20 pointer-events-none">
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent pointer-events-none z-30" />
+                      <div className="absolute bottom-4 left-4 right-4 z-30 pointer-events-none">
                         {tag && (
                           <span className="inline-block text-[10px] font-bold uppercase tracking-wider bg-amber-500 text-slate-950 px-2 py-0.5 rounded mb-1.5 shadow-sm">
                             {tag}
@@ -420,7 +420,7 @@ export default function AcademicsPage() {
                         />
                       }
                     >
-                      <div className="absolute inset-x-0 bottom-0 p-4 z-20 flex flex-col justify-end gap-1.5 bg-gradient-to-t from-black/85 via-black/45 to-transparent pointer-events-none">
+                      <div className="absolute inset-x-0 bottom-0 p-4 z-30 flex flex-col justify-end gap-1.5 bg-gradient-to-t from-black/85 via-black/45 to-transparent pointer-events-none">
                         <span className="inline-block self-start text-[10px] font-bold uppercase tracking-wider bg-amber-500 text-slate-950 px-2 py-0.5 rounded shadow-sm">
                           {language === 'ta' ? 'விளையாட்டுச் சாதனை' : 'Sports Achievement'}
                         </span>
