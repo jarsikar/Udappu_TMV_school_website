@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { useLanguage } from '@/context/LanguageContext';
 import { mockSiteSettings } from '@/data/mockData';
 import { useLiveSiteSettings } from '@/sanity/client';
-import { Quote, ArrowRight, Award, CheckCircle } from 'lucide-react';
+import { Quote, ArrowRight, Award } from 'lucide-react';
 
 export function PrincipalsWelcome() {
   const { language, t } = useLanguage();
@@ -24,11 +24,11 @@ export function PrincipalsWelcome() {
     <section className="py-10 sm:py-16 lg:py-20 bg-[#FAF8F5]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="bg-white rounded-3xl shadow-xl border border-slate-200/80 overflow-hidden">
-          <div className="grid grid-cols-1 lg:grid-cols-12 items-start">
+          <div className="grid grid-cols-1 lg:grid-cols-12 items-center">
             
-            {/* Principal Photo Column — below message on mobile, left on desktop */}
-            <div className="order-2 lg:order-1 mt-6 lg:mt-0 lg:col-span-5 p-6 sm:p-8 lg:p-10 flex flex-col items-center justify-center bg-gradient-to-b from-maroon-50 to-white relative">
-              <div className="relative w-52 h-64 sm:w-64 sm:h-80 lg:w-72 lg:h-84 rounded-2xl overflow-hidden shadow-2xl border-4 border-amber-400/80 group bg-gradient-to-br from-[#3B000E] via-[#5A0016] to-[#800020] mx-auto">
+            {/* Desktop Principal Photo Column (Left side on desktop, hidden on mobile) */}
+            <div className="hidden lg:flex lg:col-span-5 p-8 lg:p-10 flex-col items-center justify-center bg-gradient-to-b from-maroon-50 to-white relative">
+              <div className="relative w-64 h-80 lg:w-72 lg:h-84 rounded-2xl overflow-hidden shadow-2xl border-4 border-amber-400/80 group bg-gradient-to-br from-[#3B000E] via-[#5A0016] to-[#800020] mx-auto">
                 {principalPhoto ? (
                   <Image
                     src={principalPhoto}
@@ -54,21 +54,10 @@ export function PrincipalsWelcome() {
                   </div>
                 )}
               </div>
-
-              {/* Badges Container below photo frame */}
-              <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
-                <span className="bg-[#5c0a1a] text-amber-200 text-xs font-semibold px-3 py-1 rounded-full border border-amber-400/30 shadow-xs">
-                  {language === 'ta' ? 'அதிபர்' : 'Principal'}
-                </span>
-                <div className="flex items-center gap-1.5 text-xs font-semibold text-[#800020] bg-maroon-100/60 px-3 py-1 rounded-full border border-maroon-200 shadow-xs">
-                  <CheckCircle className="w-3.5 h-3.5 text-amber-600" />
-                  <span>{language === 'ta' ? 'இலங்கை அதிபர் சேவை (SLPS III)' : 'Sri Lanka Principals\' Service (SLPS III)'}</span>
-                </div>
-              </div>
             </div>
 
             {/* Principal Message Column */}
-            <div className="order-1 lg:order-2 lg:col-span-7 p-6 sm:p-8 lg:p-12 space-y-5">
+            <div className="lg:col-span-7 p-6 sm:p-8 lg:p-12 space-y-5">
               
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-maroon-100 text-[#800020] text-xs font-bold uppercase tracking-wider">
                 <Award className="w-3.5 h-3.5 text-amber-600" />
@@ -92,9 +81,37 @@ export function PrincipalsWelcome() {
                 {language === 'ta' ? principalMessage_ta : principalMessage_en}
               </p>
 
+              {/* Mobile Principal Portrait (Positioned directly above name on mobile, hidden on desktop) */}
+              <div className="my-6 mx-auto w-52 h-64 sm:w-64 sm:h-80 max-w-[240px] sm:max-w-[260px] rounded-2xl overflow-hidden shadow-2xl border-4 border-amber-400/80 group bg-gradient-to-br from-[#3B000E] via-[#5A0016] to-[#800020] relative lg:hidden">
+                {principalPhoto ? (
+                  <Image
+                    src={principalPhoto}
+                    alt={principalName_en}
+                    fill
+                    sizes="(max-width: 768px) 260px, 320px"
+                    className="object-cover object-[center_35%]"
+                  />
+                ) : (
+                  <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center">
+                    <div className="w-24 h-24 rounded-full bg-white/95 p-2 shadow-xl ring-2 ring-amber-400/90 mb-3 relative">
+                      <Image
+                        src="/logo.png"
+                        alt="School Crest"
+                        fill
+                        sizes="96px"
+                        className="object-contain p-1.5"
+                      />
+                    </div>
+                    <p className="text-xs font-bold text-amber-300 tracking-wider uppercase">
+                      {language === 'ta' ? 'அதிபர் அலுவலகம்' : 'Office of the Principal'}
+                    </p>
+                  </div>
+                )}
+              </div>
+
               {/* Signature & Designation */}
               <div className="pt-4 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div>
+                <div className="text-center lg:text-left">
                   <h3 className="font-bold text-slate-900 text-base sm:text-lg">
                     {language === 'ta' ? principalName_ta : principalName_en}
                   </h3>
@@ -105,7 +122,7 @@ export function PrincipalsWelcome() {
 
                 <Link
                   href="/about"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#800020] hover:bg-[#5A0016] text-white text-xs font-bold shadow-md hover:shadow-lg transition-all"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-[#800020] hover:bg-[#5A0016] text-white text-xs font-bold shadow-md hover:shadow-lg transition-all"
                 >
                   <span>{t('principalReadMore')}</span>
                   <ArrowRight className="w-4 h-4 text-amber-400" />

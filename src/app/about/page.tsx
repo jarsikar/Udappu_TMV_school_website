@@ -24,7 +24,6 @@ import {
   Award,
   ChevronRight,
   Quote,
-  CheckCircle,
   Landmark,
   Building,
   FileText,
@@ -448,11 +447,11 @@ export default function AboutPage() {
       <section className="py-10 sm:py-16 lg:py-20 bg-[#FAF8F5]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden">
-            <div className="grid grid-cols-1 lg:grid-cols-12 items-start">
+            <div className="grid grid-cols-1 lg:grid-cols-12 items-center">
               
-              {/* Photo & Identity Side — below message on mobile, left on desktop */}
-              <div className="order-2 lg:order-1 mt-6 lg:mt-0 lg:col-span-5 p-6 sm:p-8 lg:p-10 bg-gradient-to-b from-maroon-50 to-white flex flex-col items-center justify-center text-center border-t lg:border-t-0 lg:border-r border-slate-200">
-                <div className="relative w-64 h-76 rounded-2xl overflow-hidden shadow-xl border-4 border-amber-400 mb-4 bg-gradient-to-br from-[#3B000E] via-[#5A0016] to-[#800020]">
+              {/* Photo & Identity Side — Desktop only */}
+              <div className="hidden lg:flex lg:col-span-5 p-8 sm:p-10 bg-gradient-to-b from-maroon-50 to-white flex-col items-center justify-center text-center border-r border-slate-200">
+                <div className="relative w-64 h-76 rounded-2xl overflow-hidden shadow-xl border-4 border-amber-400 mb-5 bg-gradient-to-br from-[#3B000E] via-[#5A0016] to-[#800020]">
                   {principalPhoto ? (
                     <Image
                       src={principalPhoto}
@@ -479,16 +478,6 @@ export default function AboutPage() {
                   )}
                 </div>
 
-                <div className="mb-4 flex flex-wrap items-center justify-center gap-2">
-                  <span className="bg-[#5c0a1a] text-amber-200 text-xs font-semibold px-3 py-1 rounded-full border border-amber-400/30 shadow-xs">
-                    {language === 'ta' ? 'அதிபர்' : 'Principal'}
-                  </span>
-                  <div className="flex items-center gap-1.5 text-xs font-semibold text-[#800020] bg-maroon-100/60 px-3 py-1 rounded-full border border-maroon-200 shadow-xs">
-                    <CheckCircle className="w-3.5 h-3.5 text-amber-600" />
-                    <span>{language === 'ta' ? 'இலங்கை அதிபர் சேவை (SLPS III)' : 'Sri Lanka Principals\' Service (SLPS III)'}</span>
-                  </div>
-                </div>
-
                 <h3 className="text-xl font-extrabold text-[#800020]">
                   {language === 'ta' ? (settings.principalName_ta || mockSiteSettings.principalName_ta) : (settings.principalName_en || mockSiteSettings.principalName_en)}
                 </h3>
@@ -498,7 +487,7 @@ export default function AboutPage() {
               </div>
 
               {/* Message Details */}
-              <div className="order-1 lg:order-2 lg:col-span-7 p-6 sm:p-8 lg:p-12 space-y-6">
+              <div className="lg:col-span-7 p-6 sm:p-8 lg:p-12 space-y-6">
                 <div>
                   <span className="text-xs font-bold text-amber-700 uppercase tracking-wider block mb-1">
                     {t('principalSectionBadge')}
@@ -526,6 +515,45 @@ export default function AboutPage() {
                       ? '«ஓது - உணர் - ஒழுகு» என்ற எமது தாரக மந்திரத்தின் வழியில் நின்று, சிறந்த கல்வியின் மூலம் சிரேஷ்டமான பிள்ளைகளையும், திறமையான மாணவர்களையும் அர்ப்பணிப்புடன் உருவாக்குவதே எமது இலட்சியமாகும். சாதாரண தர விஞ்ஞான ஆய்வுகூடம், கணினி அலகு (ICT Lab), நூலகம், அழகியல் அரங்கம் மற்றும் 7.8 ஏக்கர் விளையாட்டு மைதானம் ஊடாக மாணவர்களின் பன்முகத் திறன்கள் வளர்க்கப்படுகின்றன. பெற்றோர், பழைய மாணவர்கள் (PPA) மற்றும் பாடசாலை அபிவிருத்தி சங்கத்திற்கு (SDS) எனது மனமார்ந்த நன்றிகள்.'
                       : 'Guided by our motto "Learn • Realize • Practice", our institutional objective is molding noble children and skilled students through excellence and quality in education. Supported by our Science Lab (O/L), Computer Unit (ICT Lab), Library, Aesthetics Studio, and 7.8-acre sports pavilion, we empower learners to achieve their highest aspirations. I express heartfelt appreciation to our parents, School Development Society (SDS), and Past Pupils\' Association (PPA).'}
                   </p>
+                </div>
+
+                {/* Mobile Principal Portrait & Signature (Positioned directly above name on mobile, hidden on desktop) */}
+                <div className="lg:hidden pt-4 border-t border-slate-200">
+                  <div className="my-6 mx-auto w-52 h-64 sm:w-64 sm:h-76 max-w-[240px] sm:max-w-[260px] rounded-2xl overflow-hidden shadow-xl border-4 border-amber-400/80 bg-gradient-to-br from-[#3B000E] via-[#5A0016] to-[#800020] relative">
+                    {principalPhoto ? (
+                      <Image
+                        src={principalPhoto}
+                        alt={mockSiteSettings.principalName_en}
+                        fill
+                        sizes="(max-width: 768px) 260px, 300px"
+                        className="object-cover object-[center_35%]"
+                      />
+                    ) : (
+                      <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center">
+                        <div className="w-24 h-24 rounded-full bg-white/95 p-2 shadow-xl ring-2 ring-amber-400/90 mb-3 relative">
+                          <Image
+                            src="/logo.png"
+                            alt="School Crest"
+                            fill
+                            sizes="96px"
+                            className="object-contain p-1.5"
+                          />
+                        </div>
+                        <p className="text-xs font-bold text-amber-300 tracking-wider uppercase">
+                          {language === 'ta' ? 'அதிபர் அலுவலகம்' : 'Office of the Principal'}
+                        </p>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="text-center">
+                    <h3 className="text-xl font-extrabold text-[#800020]">
+                      {language === 'ta' ? (settings.principalName_ta || mockSiteSettings.principalName_ta) : (settings.principalName_en || mockSiteSettings.principalName_en)}
+                    </h3>
+                    <p className="text-xs font-bold text-amber-700 mt-1">
+                      {language === 'ta' ? (settings.principalDesignation_ta || mockSiteSettings.principalDesignation_ta) : (settings.principalDesignation_en || mockSiteSettings.principalDesignation_en)}
+                    </p>
+                  </div>
                 </div>
               </div>
 
