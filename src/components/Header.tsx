@@ -75,13 +75,16 @@ export function Header() {
       <div className="bg-[#5A0016] text-white text-xs border-b border-amber-500/20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-10 flex items-center justify-between gap-4">
           
-          {/* Urgent Notice Ticker */}
-          <div className="flex items-center gap-2 overflow-hidden flex-1 mr-2">
-            <span className="inline-flex items-center gap-1.5 bg-[#800020] text-amber-300 font-semibold px-2.5 py-0.5 rounded-full text-[11px] uppercase tracking-wider shrink-0 border border-amber-400/30">
+          {/* Urgent Notice Ticker & School Identity Segment */}
+          <div className="flex items-center gap-3 overflow-hidden flex-1 mr-2 min-w-0">
+            <span className="hidden md:inline-flex items-center text-amber-200 font-semibold shrink-0 whitespace-nowrap text-xs border-r border-amber-400/20 pr-3">
+              {language === 'ta' ? schoolName_ta : schoolName_en}
+            </span>
+            <span className="inline-flex items-center gap-1.5 bg-[#800020] text-amber-300 font-semibold px-2.5 py-0.5 rounded-full text-[11px] uppercase tracking-wider shrink-0 border border-amber-400/30 whitespace-nowrap">
               <Bell className="w-3 h-3 text-amber-400 animate-pulse" />
               <span>{t('urgentTickerLabel')}</span>
             </span>
-            <div className="overflow-hidden relative w-full h-5 flex items-center">
+            <div className="overflow-hidden relative w-full h-5 flex items-center min-w-0">
               <div className="animate-marquee whitespace-nowrap text-amber-100 text-xs font-medium">
                 <span className="mx-4">{urgentText}</span>
                 <span className="mx-4 text-amber-400">•</span>
@@ -93,10 +96,10 @@ export function Header() {
           {/* Right Action Tools */}
           <div className="flex items-center gap-4 shrink-0">
             {/* Contact quick info (hidden on mobile) */}
-            <div className="hidden lg:flex items-center gap-4 text-amber-100/90 border-r border-amber-400/20 pr-4">
+            <div className="hidden lg:flex items-center gap-4 text-amber-100/90 border-r border-amber-400/20 pr-4 shrink-0 whitespace-nowrap">
               <a
                 href={`tel:${phone}`}
-                className="flex items-center gap-1.5 hover:text-amber-300 transition-colors"
+                className="flex items-center gap-1.5 hover:text-amber-300 transition-colors shrink-0 whitespace-nowrap"
                 title={t('phoneLabel')}
               >
                 <Phone className="w-3.5 h-3.5 text-amber-400" />
@@ -104,7 +107,7 @@ export function Header() {
               </a>
               <a
                 href={`mailto:${email}`}
-                className="flex items-center gap-1.5 hover:text-amber-300 transition-colors"
+                className="flex items-center gap-1.5 hover:text-amber-300 transition-colors shrink-0 whitespace-nowrap"
                 title={t('emailLabel')}
               >
                 <Mail className="w-3.5 h-3.5 text-amber-400" />
@@ -115,7 +118,7 @@ export function Header() {
             {/* Language Switcher — visible on desktop (mobile has dedicated toggle in Row 1) */}
             <button
               onClick={toggleLanguage}
-              className="hidden md:flex items-center gap-1.5 bg-[#800020]/90 hover:bg-[#800020] text-white px-2.5 py-1 rounded-md border border-amber-400/40 text-xs font-semibold shadow-xs transition-all hover:border-amber-300 cursor-pointer"
+              className="hidden md:flex items-center gap-1.5 bg-[#800020]/90 hover:bg-[#800020] text-white px-2.5 py-1 rounded-md border border-amber-400/40 text-xs font-semibold shadow-xs transition-all hover:border-amber-300 cursor-pointer shrink-0 whitespace-nowrap"
               aria-label="Switch Language"
             >
               <Globe className="w-3.5 h-3.5 text-amber-400" />
@@ -127,7 +130,7 @@ export function Header() {
             {/* Staff / CMS Login */}
             <Link
               href="/admin"
-              className="hidden sm:inline-flex items-center gap-1 text-amber-200/90 hover:text-amber-300 transition-colors font-medium text-xs bg-black/20 hover:bg-black/30 px-2 py-1 rounded border border-amber-500/20"
+              className="hidden sm:inline-flex items-center gap-1 text-amber-200/90 hover:text-amber-300 transition-colors font-medium text-xs bg-black/20 hover:bg-black/30 px-2 py-1 rounded border border-amber-500/20 shrink-0 whitespace-nowrap"
             >
               <Lock className="w-3 h-3 text-amber-400" />
               <span>{t('staffLogin')}</span>
@@ -145,33 +148,33 @@ export function Header() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="hidden md:flex items-center justify-between min-h-[64px] py-2">
             
-            {/* School Crest & Bilingual Identity */}
-            <Link href="/" className="flex items-center gap-2.5 sm:gap-3.5 group flex-1 min-w-0 pr-4">
+            {/* School Crest & Bilingual Identity — Protected from squeezing */}
+            <Link href="/" className="flex items-center gap-2.5 sm:gap-3.5 group shrink-0 pr-3 lg:pr-5">
               <SchoolCrest className="w-10 h-10 sm:w-12 sm:h-12 shrink-0 group-hover:scale-105 transition-transform" />
-              <div className="flex flex-col min-w-0">
-                <span className="text-[#800020] font-bold text-sm sm:text-base lg:text-lg leading-tight tracking-tight group-hover:text-[#5A0016] transition-colors truncate">
+              <div className="flex flex-col shrink-0">
+                <span className="text-[15px] lg:text-base xl:text-lg font-extrabold text-[#5c0a1a] tracking-tight leading-snug whitespace-nowrap group-hover:text-[#3b000e] transition-colors">
                   {language === 'ta' ? schoolName_ta : schoolName_en}
                 </span>
-                <span className="text-slate-600 text-[11px] sm:text-xs font-medium tracking-wide truncate">
+                <span className="text-xs font-semibold text-gray-600 whitespace-nowrap leading-tight">
                   {language === 'ta' ? schoolName_en : schoolName_ta}
                 </span>
-                <span className="hidden lg:block text-amber-700 font-semibold text-[11px] italic mt-0.5">
+                <span className="hidden lg:block text-[11px] font-medium text-amber-700 italic mt-0.5 whitespace-nowrap">
                   {language === 'ta' ? motto_ta : motto_en}
                 </span>
               </div>
             </Link>
 
-            {/* Desktop Navigation Links */}
-            <nav className="flex items-center space-x-1 lg:space-x-1.5 shrink-0">
+            {/* Desktop Navigation Links — Balanced Spacing for Tamil Width */}
+            <nav className="hidden md:flex items-center gap-0.5 lg:gap-1 xl:gap-2 shrink-0 ml-auto">
               {navLinks.map((link) => {
                 const isActive = link.href === '/' ? pathname === '/' : pathname.startsWith(link.href);
                 return (
                   <Link
                     key={link.href}
                     href={link.href}
-                    className={`px-2.5 lg:px-3 py-2 rounded-md text-xs lg:text-sm font-semibold transition-all ${
+                    className={`px-2 lg:px-2.5 xl:px-3.5 py-1.5 rounded-lg text-xs lg:text-[13px] xl:text-sm font-semibold whitespace-nowrap transition-all ${
                       isActive
-                        ? 'text-[#800020] bg-maroon-50 border-b-2 border-[#800020]'
+                        ? 'text-[#800020] bg-maroon-50 border-b-2 border-[#800020] shadow-2xs'
                         : 'text-slate-700 hover:text-[#800020] hover:bg-slate-50'
                     }`}
                   >
