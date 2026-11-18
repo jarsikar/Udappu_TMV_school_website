@@ -63,3 +63,7 @@ body {
 .animate-marquee:hover {
   animation-play-state: paused;
 }
+
+/* Hide scrollbar for horizontal filter bars on mobile */
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }

@@ -8,7 +8,7 @@ import { CtaBanner } from '@/components/CtaBanner';
 
 export default function HomePage() {
   return (
-    <div className="w-full">
+    <div className="w-full overflow-x-hidden">
       {/* 1. Hero Banner */}
       <HeroBanner />
 

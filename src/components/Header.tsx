@@ -97,10 +97,10 @@ export function Header() {
               </a>
             </div>
 
-            {/* Language Switcher */}
+            {/* Language Switcher — hidden on mobile (mobile gets it in hamburger drawer) */}
             <button
               onClick={toggleLanguage}
-              className="flex items-center gap-1.5 bg-[#800020]/90 hover:bg-[#800020] text-white px-2.5 py-1 rounded-md border border-amber-400/40 text-xs font-semibold shadow-xs transition-all hover:border-amber-300 cursor-pointer"
+              className="hidden md:flex items-center gap-1.5 bg-[#800020]/90 hover:bg-[#800020] text-white px-2.5 py-1 rounded-md border border-amber-400/40 text-xs font-semibold shadow-xs transition-all hover:border-amber-300 cursor-pointer"
               aria-label="Switch Language"
             >
               <Globe className="w-3.5 h-3.5 text-amber-400" />
@@ -124,19 +124,19 @@ export function Header() {
       {/* Main Header / Navigation */}
       <div className="bg-white border-b border-slate-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-20">
+          <div className="flex items-center justify-between min-h-[64px] py-2">
             
             {/* School Crest & Bilingual Identity */}
-            <Link href="/" className="flex items-center gap-3.5 group">
-              <SchoolCrest className="w-13 h-13 group-hover:scale-105 transition-transform" />
-              <div className="flex flex-col">
-                <span className="text-[#800020] font-bold text-lg sm:text-xl tracking-tight leading-tight group-hover:text-[#5A0016] transition-colors">
+            <Link href="/" className="flex items-center gap-2.5 sm:gap-3.5 group flex-1 min-w-0 pr-2">
+              <SchoolCrest className="w-10 h-10 sm:w-12 sm:h-12 shrink-0 group-hover:scale-105 transition-transform" />
+              <div className="flex flex-col min-w-0">
+                <span className="text-[#800020] font-bold text-sm sm:text-lg leading-tight tracking-tight group-hover:text-[#5A0016] transition-colors truncate">
                   {language === 'ta' ? schoolName_ta : schoolName_en}
                 </span>
-                <span className="text-slate-600 text-xs font-medium tracking-wide">
+                <span className="text-slate-600 text-[11px] sm:text-xs font-medium tracking-wide truncate">
                   {language === 'ta' ? schoolName_en : schoolName_ta}
                 </span>
-                <span className="text-amber-700 font-semibold text-[11px] italic mt-0.5">
+                <span className="hidden sm:block text-amber-700 font-semibold text-[11px] italic mt-0.5">
                   {language === 'ta' ? motto_ta : motto_en}
                 </span>
               </div>
@@ -183,8 +183,8 @@ export function Header() {
 
         {/* Mobile Slide-Down Menu */}
         {mobileMenuOpen && (
-          <div className="xl:hidden bg-white border-t border-slate-200 px-4 pt-3 pb-6 shadow-xl animate-in fade-in slide-in-from-top-4 duration-200">
-            <div className="flex flex-col space-y-1">
+          <div className="xl:hidden bg-white border-t border-slate-200 shadow-xl animate-in fade-in slide-in-from-top-4 duration-200">
+            <div className="flex flex-col">
               {navLinks.map((link) => {
                 const isActive = pathname === link.href;
                 return (
@@ -192,7 +192,7 @@ export function Header() {
                     key={link.href}
                     href={link.href}
                     onClick={() => setMobileMenuOpen(false)}
-                    className={`flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-semibold ${
+                    className={`flex items-center justify-between py-3.5 px-4 text-base font-medium border-b border-gray-100 ${
                       isActive
                         ? 'bg-maroon-50 text-[#800020] border-l-4 border-[#800020]'
                         : 'text-slate-700 hover:bg-slate-50'
@@ -204,19 +204,37 @@ export function Header() {
                 );
               })}
               
-              <div className="pt-4 mt-2 border-t border-slate-100 flex flex-col gap-2">
+              {/* Quick Actions */}
+              <div className="p-4 space-y-2 bg-slate-50">
+                {/* Phone Call */}
+                <a
+                  href={`tel:${phone}`}
+                  className="flex items-center gap-3 px-4 py-3 rounded-xl bg-white border border-slate-200 text-slate-700 hover:text-[#800020] hover:border-amber-300 transition-colors shadow-xs"
+                >
+                  <Phone className="w-4 h-4 text-amber-600 shrink-0" />
+                  <span className="text-sm font-medium">{phone}</span>
+                </a>
+
+                {/* Language Toggle */}
+                <button
+                  onClick={() => { toggleLanguage(); setMobileMenuOpen(false); }}
+                  className="w-full flex items-center gap-3 px-4 py-3 rounded-xl bg-white border border-slate-200 text-slate-700 hover:text-[#800020] hover:border-amber-300 transition-colors shadow-xs cursor-pointer"
+                >
+                  <Globe className="w-4 h-4 text-amber-600 shrink-0" />
+                  <span className="text-sm font-medium">
+                    {language === 'ta' ? 'Switch to English' : 'தமிழில் மாற்றவும்'}
+                  </span>
+                </button>
+
+                {/* Staff Login */}
                 <Link
                   href="/admin"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="flex items-center gap-2 px-3 py-2 text-xs font-medium text-slate-700 hover:text-[#800020] bg-slate-50 rounded"
+                  className="flex items-center gap-3 px-4 py-3 rounded-xl bg-[#800020] text-amber-200 hover:bg-[#5A0016] transition-colors shadow-xs"
                 >
-                  <Lock className="w-4 h-4 text-amber-600" />
-                  <span>{t('staffLogin')} ({t('adminPortal')})</span>
+                  <Lock className="w-4 h-4 text-amber-400 shrink-0" />
+                  <span className="text-sm font-semibold">{t('staffLogin')} ({t('adminPortal')})</span>
                 </Link>
-                <div className="px-3 py-2 text-xs text-slate-500">
-                  <div>{phone}</div>
-                  <div>{email}</div>
-                </div>
               </div>
             </div>
           </div>

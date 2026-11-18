@@ -50,9 +50,9 @@ export default function ContactPage() {
   };
 
   return (
-    <div className="w-full bg-[#FAF8F5] min-h-screen pb-20">
+    <div className="w-full bg-[#FAF8F5] min-h-screen pb-20 overflow-x-hidden">
       {/* 1. Page Hero Banner */}
-      <section className="relative py-16 bg-gradient-to-br from-[#3B000E] via-[#5A0016] to-[#800020] text-white">
+      <section className="relative py-10 sm:py-14 lg:py-16 bg-gradient-to-br from-[#3B000E] via-[#5A0016] to-[#800020] text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
           <nav className="inline-flex items-center gap-2 text-xs text-amber-200/80 mb-4 bg-black/30 px-3.5 py-1.5 rounded-full border border-amber-500/20 backdrop-blur-xs">
             <Link href="/" className="hover:text-amber-300">

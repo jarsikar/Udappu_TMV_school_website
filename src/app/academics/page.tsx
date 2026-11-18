@@ -44,9 +44,9 @@ export default function AcademicsPage() {
   const sports = academics.sports || [];
 
   return (
-    <div className="w-full bg-white">
+    <div className="w-full bg-white overflow-x-hidden">
       {/* 1. Page Hero Banner */}
-      <section className="relative py-20 bg-gradient-to-br from-[#3B000E] via-[#5A0016] to-[#800020] text-white overflow-hidden">
+      <section className="relative py-12 sm:py-16 lg:py-20 bg-gradient-to-br from-[#3B000E] via-[#5A0016] to-[#800020] text-white overflow-hidden">
         {academics.coverImage ? (
           <div className="absolute inset-0 z-0">
             <Image

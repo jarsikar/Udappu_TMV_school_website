@@ -19,7 +19,7 @@ export function HeroBanner() {
   const foundedYear = settings.foundedYear || mockSiteSettings.foundedYear;
 
   return (
-    <section className="relative min-h-[580px] lg:min-h-[640px] flex items-center justify-center overflow-hidden bg-gradient-to-br from-[#3B000E] via-[#5A0016] to-[#800020] text-white">
+    <section className="relative min-h-[calc(100svh-96px)] sm:min-h-[580px] lg:min-h-[640px] flex items-center justify-center overflow-hidden bg-gradient-to-br from-[#3B000E] via-[#5A0016] to-[#800020] text-white">
       {/* Background Image with Rich Maroon Gradient Overlay */}
       <div className="absolute inset-0 z-0">
         <Image
@@ -37,44 +37,44 @@ export function HeroBanner() {
       </div>
 
       {/* Hero Content */}
-      <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-20 text-center flex flex-col items-center">
+      <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-14 lg:py-20 text-center flex flex-col items-center">
         
         {/* Academic Heritage Pill */}
-        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-amber-400/40 text-amber-300 text-xs sm:text-sm font-semibold mb-6 shadow-lg animate-in fade-in slide-in-from-bottom-2">
-          <Sparkles className="w-4 h-4 text-amber-400" />
+        <div className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-amber-400/40 text-amber-300 text-[11px] sm:text-sm font-semibold mb-5 shadow-lg animate-in fade-in slide-in-from-bottom-2 text-center leading-snug">
+          <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-400 shrink-0" />
           <span>{t('heroBadge')}</span>
           <span className="text-amber-400/60">•</span>
           <span className="text-white/90">Est. {foundedYear}</span>
         </div>
 
         {/* Primary School Title */}
-        <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white mb-3 drop-shadow-md">
+        <h1 className="text-2xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white mb-3 drop-shadow-md leading-tight">
           {language === 'ta' ? schoolName_ta : schoolName_en}
         </h1>
 
         {/* Secondary Title in alternate language */}
-        <h2 className="text-lg sm:text-2xl font-medium text-amber-200/90 mb-6 tracking-wide drop-shadow-sm font-serif">
+        <h2 className="text-base sm:text-2xl font-medium text-amber-200/90 mb-5 tracking-wide drop-shadow-sm font-serif">
           {language === 'ta' ? schoolName_en : schoolName_ta}
         </h2>
 
         {/* Motto Ribbon */}
-        <div className="inline-block bg-gradient-to-r from-amber-500/20 via-amber-500/30 to-amber-500/20 border-y border-amber-400/50 py-2 px-6 rounded-md mb-6 backdrop-blur-xs">
-          <p className="text-amber-300 font-bold text-sm sm:text-base tracking-wide italic">
+        <div className="inline-block bg-gradient-to-r from-amber-500/20 via-amber-500/30 to-amber-500/20 border-y border-amber-400/50 py-2 px-3.5 sm:px-6 rounded-md mb-5 backdrop-blur-xs max-w-md mx-auto">
+          <p className="text-amber-300 font-bold text-xs sm:text-base tracking-wide italic leading-relaxed">
             <span className="text-amber-200/70 mr-1.5">{t('heroMottoPrefix')}</span>
             {language === 'ta' ? motto_ta : motto_en}
           </p>
         </div>
 
         {/* Vision / Subtitle */}
-        <p className="max-w-2xl text-sm sm:text-base text-slate-200 leading-relaxed mb-8 drop-shadow-xs">
+        <p className="max-w-xl text-sm sm:text-base text-slate-200 leading-relaxed mb-7 drop-shadow-xs px-1">
           {t('heroSubtitle')}
         </p>
 
         {/* Action Buttons */}
-        <div className="flex flex-wrap items-center justify-center gap-4 mb-10">
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-3 mb-8 w-full max-w-xs sm:max-w-none">
           <a
             href="#notices-section"
-            className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-lg bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold text-sm shadow-xl hover:shadow-amber-500/20 transition-all transform hover:-translate-y-0.5 cursor-pointer"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3 sm:py-3.5 rounded-lg bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold text-sm shadow-xl hover:shadow-amber-500/20 transition-all transform hover:-translate-y-0.5 cursor-pointer"
           >
             <Bell className="w-4 h-4 text-slate-900" />
             <span>{t('heroNoticesBtn')}</span>
@@ -83,7 +83,7 @@ export function HeroBanner() {
 
           <Link
             href="/about"
-            className="inline-flex items-center gap-2 px-6 py-3.5 rounded-lg bg-white/10 hover:bg-white/20 text-white font-semibold text-sm border border-white/25 backdrop-blur-md transition-all hover:border-amber-400"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 sm:py-3.5 rounded-lg bg-white/10 hover:bg-white/20 text-white font-semibold text-sm border border-white/25 backdrop-blur-md transition-all hover:border-amber-400"
           >
             <Compass className="w-4 h-4 text-amber-400" />
             <span>{t('heroExploreBtn')}</span>
@@ -91,7 +91,7 @@ export function HeroBanner() {
         </div>
 
         {/* 2026 Admissions Alert Strip */}
-        <div className="w-full max-w-xl mx-auto bg-black/40 backdrop-blur-md border border-amber-400/30 rounded-xl p-3 flex items-center justify-between gap-3 text-left">
+        <div className="w-full max-w-xl mx-auto bg-black/40 backdrop-blur-md border border-amber-400/30 rounded-xl p-3 sm:p-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
           <div className="flex items-center gap-3">
             <span className="flex h-3 w-3 relative shrink-0">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>

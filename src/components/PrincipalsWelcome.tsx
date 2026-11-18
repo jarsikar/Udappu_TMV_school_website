@@ -21,14 +21,14 @@ export function PrincipalsWelcome() {
   const principalDesignation_en = settings.principalDesignation_en?.trim() ? settings.principalDesignation_en : mockSiteSettings.principalDesignation_en;
 
   return (
-    <section className="py-20 bg-[#FAF8F5]">
+    <section className="py-10 sm:py-16 lg:py-20 bg-[#FAF8F5]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="bg-white rounded-3xl shadow-xl border border-slate-200/80 overflow-hidden">
-          <div className="grid grid-cols-1 lg:grid-cols-12 items-center">
+          <div className="grid grid-cols-1 lg:grid-cols-12 items-start">
             
             {/* Principal Photo Column */}
-            <div className="lg:col-span-5 p-8 sm:p-10 flex flex-col items-center justify-center bg-gradient-to-b from-maroon-50 to-white relative">
-              <div className="relative w-60 h-72 sm:w-72 sm:h-84 rounded-2xl overflow-hidden shadow-2xl border-4 border-amber-400/80 group bg-gradient-to-br from-[#3B000E] via-[#5A0016] to-[#800020]">
+            <div className="lg:col-span-5 p-6 sm:p-8 lg:p-10 flex flex-col items-center justify-center bg-gradient-to-b from-maroon-50 to-white relative">
+              <div className="relative w-52 h-64 sm:w-64 sm:h-80 lg:w-72 lg:h-84 rounded-2xl overflow-hidden shadow-2xl border-4 border-amber-400/80 group bg-gradient-to-br from-[#3B000E] via-[#5A0016] to-[#800020] mx-auto">
                 {principalPhoto ? (
                   <Image
                     src={principalPhoto}
@@ -68,7 +68,7 @@ export function PrincipalsWelcome() {
             </div>
 
             {/* Principal Message Column */}
-            <div className="lg:col-span-7 p-8 sm:p-12 space-y-6">
+            <div className="lg:col-span-7 p-6 sm:p-8 lg:p-12 space-y-5">
               
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-maroon-100 text-[#800020] text-xs font-bold uppercase tracking-wider">
                 <Award className="w-3.5 h-3.5 text-amber-600" />

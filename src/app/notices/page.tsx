@@ -81,9 +81,9 @@ export default function NoticesPage() {
   }, [notices, selectedCategory, searchQuery]);
 
   return (
-    <div className="w-full bg-[#FAF8F5] min-h-screen">
+    <div className="w-full bg-[#FAF8F5] min-h-screen overflow-x-hidden">
       {/* 1. Page Hero Banner */}
-      <section className="relative py-16 bg-gradient-to-br from-[#3B000E] via-[#5A0016] to-[#800020] text-white">
+      <section className="relative py-10 sm:py-14 lg:py-16 bg-gradient-to-br from-[#3B000E] via-[#5A0016] to-[#800020] text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
           <nav className="inline-flex items-center gap-2 text-xs text-amber-200/80 mb-4 bg-black/30 px-3.5 py-1.5 rounded-full border border-amber-500/20 backdrop-blur-xs">
             <Link href="/" className="hover:text-amber-300">
@@ -128,13 +128,13 @@ export default function NoticesPage() {
           </div>
 
           {/* Category Tabs */}
-          <div className="flex items-center justify-between flex-wrap gap-2 pt-2 border-t border-slate-100">
-            <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-500 mr-2">
+          <div className="flex items-center gap-2 pt-2 border-t border-slate-100 overflow-x-auto pb-1 no-scrollbar">
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-500 shrink-0">
               <Filter className="w-4 h-4 text-amber-600" />
               <span>{language === 'ta' ? 'வகைப்படுத்து:' : 'Filter By:'}</span>
             </div>
 
-            <div className="flex flex-wrap gap-2">
+            <div className="flex gap-2 shrink-0">
               {categories.map((cat) => {
                 const isSelected = selectedCategory === cat.key;
                 const label = language === 'ta' ? cat.label_ta : cat.label_en;
@@ -147,7 +147,7 @@ export default function NoticesPage() {
                   <button
                     key={cat.key}
                     onClick={() => setSelectedCategory(cat.key)}
-                    className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+                    className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shrink-0 ${
                       isSelected
                         ? 'bg-[#800020] text-amber-300 shadow-md'
                         : 'bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-900'
@@ -171,7 +171,7 @@ export default function NoticesPage() {
       </section>
 
       {/* 3. Notices Grid */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
         {loading && notices.length === 0 ? (
           <div className="bg-white rounded-3xl p-12 text-center border border-slate-200 shadow-sm max-w-xl mx-auto animate-pulse">
             <p className="text-sm font-semibold text-slate-400">
