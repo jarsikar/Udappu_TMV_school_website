@@ -121,7 +121,7 @@ export function AchievementsSection() {
                         />
                       }
                     >
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent pointer-events-none z-10" />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent pointer-events-none z-20" />
 
                       {/* Date Pill (Top Left) */}
                       {displayDate && (

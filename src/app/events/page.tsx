@@ -190,7 +190,7 @@ export default function EventsPage() {
                       />
                     }
                   >
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent pointer-events-none z-10" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent pointer-events-none z-20" />
 
                     {/* Date & Category Badges (Top Left) */}
                     <div className="absolute top-4 left-4 z-20 flex flex-wrap items-center gap-2 pointer-events-none">

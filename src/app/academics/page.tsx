@@ -236,7 +236,7 @@ export default function AcademicsPage() {
                         />
                       }
                     >
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent pointer-events-none z-10" />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent pointer-events-none z-20" />
                       <div className="absolute bottom-4 left-4 right-4 z-20 pointer-events-none">
                         {tag && (
                           <span className="inline-block text-[10px] font-bold uppercase tracking-wider bg-amber-500 text-slate-950 px-2 py-0.5 rounded mb-1.5 shadow-sm">
