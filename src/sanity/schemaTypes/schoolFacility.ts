@@ -76,7 +76,7 @@ export const schoolFacilityType = defineType({
     }),
     defineField({
       name: 'photos',
-      title: 'Photos (புகைப்படங்கள்)',
+      title: 'Photos / Images (புகைப்படங்கள்)',
       type: 'array',
       group: 'media',
       description:
@@ -89,10 +89,9 @@ export const schoolFacilityType = defineType({
     }),
     defineField({
       name: 'image',
-      title: 'Single Facility Photo (வசதியின் படம் - விரும்பினால்)',
+      title: 'Single Facility Photo (Legacy)',
       type: 'image',
-      group: 'media',
-      options: { hotspot: true },
+      hidden: true,
     }),
     defineField({
       name: 'morePhotosUrl',
@@ -108,16 +107,16 @@ export const schoolFacilityType = defineType({
       titleEn: 'nameEn',
       tagTa: 'tagTa',
       tagEn: 'tagEn',
-      media: 'image',
-      photoMedia: 'photos.0.asset',
+      media: 'photos.0',
+      legacyImage: 'image',
       order: 'order',
     },
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    prepare({ title, titleEn, tagTa, tagEn, media, photoMedia, order }: any) {
+    prepare({ title, titleEn, tagTa, tagEn, media, legacyImage, order }: any) {
       return {
         title: `${order ? order + '. ' : ''}${title || titleEn || 'Facility'}`,
         subtitle: tagTa ? `${tagTa} (${tagEn || ''})` : tagEn || '',
-        media: media || photoMedia,
+        media: media || legacyImage,
       };
     },
   },

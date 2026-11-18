@@ -60,7 +60,7 @@ export const schoolSportType = defineType({
     }),
     defineField({
       name: 'photos',
-      title: 'Photos (புகைப்படங்கள்)',
+      title: 'Photos / Images (புகைப்படங்கள்)',
       type: 'array',
       group: 'media',
       description:
@@ -73,10 +73,9 @@ export const schoolSportType = defineType({
     }),
     defineField({
       name: 'image',
-      title: 'Single Sport Photo (விளையாட்டு நிழற்படம் - விரும்பினால்)',
+      title: 'Single Sport Photo (Legacy)',
       type: 'image',
-      group: 'media',
-      options: { hotspot: true },
+      hidden: true,
     }),
     defineField({
       name: 'morePhotosUrl',
@@ -92,16 +91,16 @@ export const schoolSportType = defineType({
       titleEn: 'nameEn',
       achievementsTa: 'achievementsTa',
       achievementsEn: 'achievementsEn',
-      media: 'image',
-      photoMedia: 'photos.0.asset',
+      media: 'photos.0',
+      legacyImage: 'image',
       order: 'order',
     },
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    prepare({ title, titleEn, achievementsTa, achievementsEn, media, photoMedia, order }: any) {
+    prepare({ title, titleEn, achievementsTa, achievementsEn, media, legacyImage, order }: any) {
       return {
         title: `${order ? order + '. ' : ''}${title || titleEn || 'Sport'}`,
         subtitle: achievementsTa || achievementsEn || '',
-        media: media || photoMedia,
+        media: media || legacyImage,
       };
     },
   },

@@ -81,7 +81,7 @@ export const academicDivisionType = defineType({
     }),
     defineField({
       name: 'photos',
-      title: 'Photos (புகைப்படங்கள்)',
+      title: 'Photos / Images (புகைப்படங்கள்)',
       type: 'array',
       group: 'media',
       description:
@@ -94,10 +94,9 @@ export const academicDivisionType = defineType({
     }),
     defineField({
       name: 'image',
-      title: 'Single Division Photo (பிரிவின் படம் - விரும்பினால்)',
+      title: 'Single Division Photo (Legacy)',
       type: 'image',
-      group: 'media',
-      options: { hotspot: true },
+      hidden: true,
     }),
     defineField({
       name: 'morePhotosUrl',
@@ -113,16 +112,16 @@ export const academicDivisionType = defineType({
       titleEn: 'titleEn',
       subtitle: 'gradeBadgeEn',
       subtitleTa: 'gradeBadgeTa',
-      media: 'image',
-      photoMedia: 'photos.0.asset',
+      media: 'photos.0',
+      legacyImage: 'image',
       order: 'order',
     },
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    prepare({ title, titleEn, subtitle, subtitleTa, media, photoMedia, order }: any) {
+    prepare({ title, titleEn, subtitle, subtitleTa, media, legacyImage, order }: any) {
       return {
         title: `${order ? order + '. ' : ''}${title || titleEn || 'Academic Division'}`,
         subtitle: subtitle || subtitleTa || '',
-        media: media || photoMedia,
+        media: media || legacyImage,
       };
     },
   },

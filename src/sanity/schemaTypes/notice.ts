@@ -96,7 +96,7 @@ export const noticeType = defineType({
     }),
     defineField({
       name: 'photos',
-      title: 'Attached Images / Timetables (இணைக்கப்படும் படங்கள் / நேரச்சூசிகள்)',
+      title: 'Photos / Images (புகைப்படங்கள்)',
       type: 'array',
       group: 'attachments',
       description:
@@ -150,9 +150,12 @@ export const noticeType = defineType({
       titleEn: 'title_en',
       category: 'category',
       date: 'date',
-      media: 'photos.0.asset',
+      media: 'photos.0',
+      legacyImage: 'image',
+      legacyAttachment: 'attachment',
     },
-    prepare({ titleTa, titleEn, category, date, media }) {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    prepare({ titleTa, titleEn, category, date, media, legacyImage, legacyAttachment }: any) {
       const categoryLabels: Record<string, string> = {
         Urgent: '🚨 Urgent (அவசரம்)',
         Exam: '📝 Exam (பரீட்சை)',
@@ -164,7 +167,7 @@ export const noticeType = defineType({
       return {
         title: titleTa || titleEn || 'புதிய அறிவித்தல் (Untitled Notice)',
         subtitle,
-        media,
+        media: media || legacyImage || legacyAttachment,
       };
     },
   },

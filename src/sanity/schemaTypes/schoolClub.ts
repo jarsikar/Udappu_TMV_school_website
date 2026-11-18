@@ -82,7 +82,7 @@ export const schoolClubType = defineType({
     }),
     defineField({
       name: 'photos',
-      title: 'Photos (புகைப்படங்கள்)',
+      title: 'Photos / Images (புகைப்படங்கள்)',
       type: 'array',
       group: 'media',
       description:
@@ -95,10 +95,9 @@ export const schoolClubType = defineType({
     }),
     defineField({
       name: 'image',
-      title: 'Single Club Photo / Banner (மன்ற நிழற்படம் - விரும்பினால்)',
+      title: 'Single Club Photo (Legacy)',
       type: 'image',
-      group: 'media',
-      options: { hotspot: true },
+      hidden: true,
     }),
     defineField({
       name: 'morePhotosUrl',
@@ -114,16 +113,16 @@ export const schoolClubType = defineType({
       titleEn: 'nameEn',
       categoryTa: 'categoryTa',
       categoryEn: 'categoryEn',
-      media: 'image',
-      photoMedia: 'photos.0.asset',
+      media: 'photos.0',
+      legacyImage: 'image',
       order: 'order',
     },
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    prepare({ title, titleEn, categoryTa, categoryEn, media, photoMedia, order }: any) {
+    prepare({ title, titleEn, categoryTa, categoryEn, media, legacyImage, order }: any) {
       return {
         title: `${order ? order + '. ' : ''}${title || titleEn || 'Club'}`,
         subtitle: categoryTa ? `${categoryTa} (${categoryEn || ''})` : categoryEn || '',
-        media: media || photoMedia,
+        media: media || legacyImage,
       };
     },
   },

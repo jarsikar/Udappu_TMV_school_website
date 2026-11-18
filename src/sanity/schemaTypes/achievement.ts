@@ -102,7 +102,7 @@ export const achievementType = defineType({
     }),
     defineField({
       name: 'photos',
-      title: 'Photos (புகைப்படங்கள்)',
+      title: 'Photos / Images (புகைப்படங்கள்)',
       type: 'array',
       group: 'media',
       description:
@@ -153,9 +153,13 @@ export const achievementType = defineType({
       titleEn: 'titleEn',
       category: 'category',
       date: 'date',
-      media: 'photos.0.asset',
+      media: 'photos.0',
+      legacyImage: 'image',
+      legacyPhoto: 'photo',
+      legacyCover: 'coverImage',
     },
-    prepare({ titleTa, titleEn, category, date, media }) {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    prepare({ titleTa, titleEn, category, date, media, legacyImage, legacyPhoto, legacyCover }: any) {
       const categoryLabels: Record<string, string> = {
         academic: 'Academic (கல்விப் பிரிவு)',
         sports: 'Sports (விளையாட்டுத்துறை)',
@@ -173,7 +177,7 @@ export const achievementType = defineType({
       return {
         title: titleTa || titleEn || 'புதிய சாதனை (Untitled Achievement)',
         subtitle,
-        media,
+        media: media || legacyImage || legacyPhoto || legacyCover,
       };
     },
   },

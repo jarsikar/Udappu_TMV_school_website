@@ -112,7 +112,7 @@ export const eventType = defineType({
     }),
     defineField({
       name: 'photos',
-      title: 'Photos (புகைப்படங்கள்)',
+      title: 'Photos / Images (புகைப்படங்கள்)',
       type: 'array',
       group: 'media',
       description:
@@ -132,6 +132,12 @@ export const eventType = defineType({
     }),
 
     // ─── Hidden Legacy Fallback Fields (Prevents "Unknown fields found" warnings) ───
+    defineField({
+      name: 'image',
+      title: 'Image (Legacy)',
+      type: 'image',
+      hidden: true,
+    }),
     defineField({
       name: 'summary_ta',
       title: 'Summary Tamil (Legacy)',
@@ -189,14 +195,17 @@ export const eventType = defineType({
       titleEn: 'title_en',
       category: 'category',
       date: 'eventDate',
-      media: 'photos.0.asset',
+      media: 'photos.0',
+      legacyImage: 'image',
+      legacyCover: 'coverImage',
     },
-    prepare({ titleTa, titleEn, category, date, media }) {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    prepare({ titleTa, titleEn, category, date, media, legacyImage, legacyCover }: any) {
       const subtitle = [category, date].filter(Boolean).join(' • ');
       return {
         title: titleTa || titleEn || 'புதிய நிகழ்வு (Untitled Event)',
         subtitle,
-        media,
+        media: media || legacyCover || legacyImage,
       };
     },
   },
