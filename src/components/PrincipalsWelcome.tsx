@@ -26,8 +26,8 @@ export function PrincipalsWelcome() {
         <div className="bg-white rounded-3xl shadow-xl border border-slate-200/80 overflow-hidden">
           <div className="grid grid-cols-1 lg:grid-cols-12 items-start">
             
-            {/* Principal Photo Column */}
-            <div className="lg:col-span-5 p-6 sm:p-8 lg:p-10 flex flex-col items-center justify-center bg-gradient-to-b from-maroon-50 to-white relative">
+            {/* Principal Photo Column — below message on mobile, left on desktop */}
+            <div className="order-2 lg:order-1 mt-6 lg:mt-0 lg:col-span-5 p-6 sm:p-8 lg:p-10 flex flex-col items-center justify-center bg-gradient-to-b from-maroon-50 to-white relative">
               <div className="relative w-52 h-64 sm:w-64 sm:h-80 lg:w-72 lg:h-84 rounded-2xl overflow-hidden shadow-2xl border-4 border-amber-400/80 group bg-gradient-to-br from-[#3B000E] via-[#5A0016] to-[#800020] mx-auto">
                 {principalPhoto ? (
                   <Image
@@ -68,7 +68,7 @@ export function PrincipalsWelcome() {
             </div>
 
             {/* Principal Message Column */}
-            <div className="lg:col-span-7 p-6 sm:p-8 lg:p-12 space-y-5">
+            <div className="order-1 lg:order-2 lg:col-span-7 p-6 sm:p-8 lg:p-12 space-y-5">
               
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-maroon-100 text-[#800020] text-xs font-bold uppercase tracking-wider">
                 <Award className="w-3.5 h-3.5 text-amber-600" />

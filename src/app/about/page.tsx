@@ -445,13 +445,13 @@ export default function AboutPage() {
       </section>
 
       {/* 5. Principal's Full Message & Qualifications */}
-      <section className="py-20 bg-[#FAF8F5]">
+      <section className="py-10 sm:py-16 lg:py-20 bg-[#FAF8F5]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden">
-            <div className="grid grid-cols-1 lg:grid-cols-12">
+            <div className="grid grid-cols-1 lg:grid-cols-12 items-start">
               
-              {/* Photo & Identity Side */}
-              <div className="lg:col-span-5 p-8 sm:p-10 bg-gradient-to-b from-maroon-50 to-white flex flex-col items-center justify-center text-center border-b lg:border-b-0 lg:border-r border-slate-200">
+              {/* Photo & Identity Side — below message on mobile, left on desktop */}
+              <div className="order-2 lg:order-1 mt-6 lg:mt-0 lg:col-span-5 p-6 sm:p-8 lg:p-10 bg-gradient-to-b from-maroon-50 to-white flex flex-col items-center justify-center text-center border-t lg:border-t-0 lg:border-r border-slate-200">
                 <div className="relative w-64 h-76 rounded-2xl overflow-hidden shadow-xl border-4 border-amber-400 mb-4 bg-gradient-to-br from-[#3B000E] via-[#5A0016] to-[#800020]">
                   {principalPhoto ? (
                     <Image
@@ -498,7 +498,7 @@ export default function AboutPage() {
               </div>
 
               {/* Message Details */}
-              <div className="lg:col-span-7 p-8 sm:p-12 space-y-6">
+              <div className="order-1 lg:order-2 lg:col-span-7 p-6 sm:p-8 lg:p-12 space-y-6">
                 <div>
                   <span className="text-xs font-bold text-amber-700 uppercase tracking-wider block mb-1">
                     {t('principalSectionBadge')}
