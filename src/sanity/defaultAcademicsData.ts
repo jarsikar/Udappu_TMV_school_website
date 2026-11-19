@@ -360,9 +360,9 @@ export const DEFAULT_ACADEMICS_DATA: AcademicsPageData = {
       tagTa: 'விளையாட்டு வளாகம்',
       tagEn: 'Sports Grounds',
       descriptionTa:
-        '7.8 ஏக்கர் நிலப்பரப்பில் அமைந்துள்ள விசாலமான விளையாட்டு மைதானம், பார்வையாளர் அரங்கம் மற்றும் தடகள ஓடுதளம்.',
+        'விசாலமான பாடசாலை வளாகத்தில் அமைந்துள்ள விளையாட்டு மைதானம், பார்வையாளர் அரங்கம் மற்றும் தடகள ஓடுதளம்.',
       descriptionEn:
-        'Spanning our 7.8-acre grounds, equipped with an athletic track, team sports pitches, and spectator pavilion.',
+        'Spacious school grounds equipped with an athletic track, team sports pitches, and spectator pavilion.',
       featuresTa: [
         'தடகள ஓடுதளம் & உதைபந்தாட்ட களம்',
         'பார்வையாளர் அரங்கம் (Pavilion)',
