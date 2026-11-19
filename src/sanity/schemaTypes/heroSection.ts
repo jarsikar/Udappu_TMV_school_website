@@ -46,7 +46,7 @@ export const heroSectionType = defineType({
     }),
     defineField({
       name: 'heroSubtitleTa',
-      title: 'Vision / Tagline (Tamil - குறிக்கோள் உரை)',
+      title: 'Vision / Tagline (Tamil - தொலைநோக்கு உரை)',
       type: 'text',
       rows: 3,
       group: 'tamil',
@@ -66,10 +66,10 @@ export const heroSectionType = defineType({
     }),
     defineField({
       name: 'mottoTa',
-      title: 'School Motto (Tamil - நன்மொழி / தாரக மந்திரம்)',
+      title: 'School Motto (Tamil - மகுட வாசகம்)',
       type: 'string',
       group: 'tamil',
-      description: 'பாடசாலையின் உத்தியோகபூர்வ 3 தூண்கள்: ஓது - உணர் - ஒழுகு',
+      description: 'பாடசாலையின் உத்தியோகபூர்வ மகுட வாசகம்: ஓது - உணர் - ஒழுகு',
       initialValue: 'ஓது - உணர் - ஒழுகு',
     }),
     defineField({

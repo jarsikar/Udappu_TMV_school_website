@@ -37,10 +37,10 @@ export const siteSettingsType = defineType({
     }),
     defineField({
       name: 'motto_ta',
-      title: 'School Motto (Tamil - மகுடவாக்கியம்)',
+      title: 'School Motto (Tamil - மகுட வாசகம்)',
       type: 'string',
       group: 'tamil',
-      description: 'பாடசாலையின் தமிழ் நன்மொழி / தாரக மந்திரம்',
+      description: 'பாடசாலையின் உத்தியோகபூர்வ மகுட வாசகம்',
       validation: (Rule) =>
         Rule.custom(requirePairedField('motto_en', 'English')),
     }),
