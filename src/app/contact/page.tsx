@@ -439,9 +439,7 @@ export default function ContactPage() {
                 {t('locationCoordinatesTitle')}
               </h3>
               <p className="text-xs text-slate-600 mt-0.5">
-                {language === 'ta'
-                  ? 'பிரதான வீதி, உடப்பு • முந்தல் பிரதேச செயலகப் பிரிவு, புத்தளம்'
-                  : 'Main Street, Udappu • Mundel DS Division, Puttalam'}
+                {language === 'ta' ? 'பிரதான வீதி, உடப்பு' : 'Main Street, Udappu'}
               </p>
             </div>
 

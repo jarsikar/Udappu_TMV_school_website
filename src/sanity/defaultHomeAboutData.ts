@@ -260,8 +260,8 @@ export const DEFAULT_HOME_PAGE_DATA: HomePageData = {
   // Contact Info
   schoolNameTa: 'பு/உடப்பு தமிழ் மகா வித்தியாலயம்',
   schoolNameEn: 'P/Udappu Tamil Maha Vidyalayam',
-  addressTa: 'பிரதான வீதி, உடப்பு-03, சிலாபம் 61004, புத்தளம்',
-  addressEn: 'Main Street, Udappu-03, Chilaw 61004, Puttalam, Sri Lanka',
+  addressTa: 'பிரதான வீதி, உடப்பு',
+  addressEn: 'Main Street, Udappu',
   phone: '032-2258658',
   email: 'udapputmv@gmail.com',
   censusNo: '18136',
@@ -487,8 +487,8 @@ Guided by our motto "Learn • Realize • Practice", our institutional objectiv
         {
           labelTa: 'அஞ்சல் முகவரி:',
           labelEn: 'Campus Address:',
-          valueTa: 'பிரதான வீதி, உடப்பு 61004, புத்தளம்',
-          valueEn: 'Main Street, Udappu 61004, Puttalam',
+          valueTa: 'பிரதான வீதி, உடப்பு',
+          valueEn: 'Main Street, Udappu',
         },
       ],
     },

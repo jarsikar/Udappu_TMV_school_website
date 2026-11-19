@@ -470,14 +470,14 @@ export const homePageType = defineType({
       title: 'Postal Address (Tamil - அஞ்சல் முகவரி)',
       type: 'string',
       group: 'contact_office',
-      initialValue: 'உடப்பு-03, சிலாபம், புத்தளம் மாவட்டம், வடமேல் மாகாணம்',
+      initialValue: 'பிரதான வீதி, உடப்பு',
     }),
     defineField({
       name: 'addressEn',
       title: 'Postal Address (English)',
       type: 'string',
       group: 'contact_office',
-      initialValue: 'Udappu-03, Chilaw, Puttalam District, North Western Province, Sri Lanka',
+      initialValue: 'Main Street, Udappu',
     }),
     defineField({
       name: 'phone',

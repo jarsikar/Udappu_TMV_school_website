@@ -10,7 +10,7 @@ export const translations = {
     adminPortal: "நிர்வாக தளம்",
     schoolPhone: "032-2258658",
     schoolEmail: "udapputmv@gmail.com",
-    schoolLocation: "பிரதான வீதி, உடப்பு 61004, புத்தளம்",
+    schoolLocation: "பிரதான வீதி, உடப்பு",
 
     // Navigation
     navHome: "முகப்பு",
@@ -197,7 +197,7 @@ export const translations = {
     adminPortal: "CMS Admin",
     schoolPhone: "032-2258658",
     schoolEmail: "udapputmv@gmail.com",
-    schoolLocation: "Main Street, Udappu 61004, Puttalam",
+    schoolLocation: "Main Street, Udappu",
 
     // Navigation
     navHome: "Home",
