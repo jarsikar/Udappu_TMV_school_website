@@ -5,10 +5,37 @@ import { plusJakartaSans, notoSansTamil, playfairDisplay, notoSerifTamil } from 
 
 export { plusJakartaSans, notoSansTamil, playfairDisplay, notoSerifTamil };
 
+const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://www.udapputmv.edu.lk").replace(/\/+$/, "");
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: "பு/உடப்பு தமிழ் மகா வித்தியாலயம் | P/Udappu Tamil Maha Vidyalayam",
   description:
     "Official Website of P/Udappu Tamil Maha Vidyalayam, Udappu. ஓது • உணர் • ஒழுகு | Learn • Realize • Practice. 123+ Years of Educational Legacy Since 1903. பு/உடப்பு தமிழ் மகா வித்தியாலயம் உத்தியோகபூர்வ இணையத்தளம்.",
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    type: "website",
+    url: siteUrl,
+    siteName: "P/Udappu Tamil Maha Vidyalayam",
+    title: "பு/உடப்பு தமிழ் மகா வித்தியாலயம் | P/Udappu Tamil Maha Vidyalayam",
+    description:
+      "Official Website of P/Udappu Tamil Maha Vidyalayam, Udappu. ஓது • உணர் • ஒழுகு | Learn • Realize • Practice. 123+ Years of Educational Legacy Since 1903. பு/உடப்பு தமிழ் மகா வித்தியாலயம் உத்தியோகபூர்வ இணையத்தளம்.",
+    images: [
+      {
+        url: "/hero-entrance.png",
+        alt: "P/Udappu Tamil Maha Vidyalayam",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "பு/உடப்பு தமிழ் மகா வித்தியாலயம் | P/Udappu Tamil Maha Vidyalayam",
+    description:
+      "Official Website of P/Udappu Tamil Maha Vidyalayam, Udappu. ஓது • உணர் • ஒழுகு | Learn • Realize • Practice. 123+ Years of Educational Legacy Since 1903.",
+    images: ["/hero-entrance.png"],
+  },
   icons: {
     icon: "/logo.png",
     apple: "/logo.png",
