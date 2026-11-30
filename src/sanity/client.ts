@@ -4,7 +4,19 @@ import { createClient } from 'next-sanity';
 import { createImageUrlBuilder } from '@sanity/image-url';
 import { useState, useEffect } from 'react';
 import { projectId, dataset, apiVersion } from './env';
-export { projectId, dataset, apiVersion };
+import {
+  generateNoticeSlug,
+  generateEventSlug,
+  generateAchievementSlug,
+} from './slugs';
+export {
+  projectId,
+  dataset,
+  apiVersion,
+  generateNoticeSlug,
+  generateEventSlug,
+  generateAchievementSlug,
+};
 import {
   mockSiteSettings,
   Notice,
@@ -147,40 +159,6 @@ export async function getNotices(): Promise<Notice[]> {
   }
 }
 
-/**
- * Automatically generate a URL slug for a Notice from the English Title
- * (title_en) slugified into lowercase words with hyphens + a short suffix from _id,
- * falling back to _id if title is missing.
- */
-export function generateNoticeSlug(
-  titleEn?: string,
-  id?: string,
-  legacySlug?: string
-): string {
-  if (legacySlug && legacySlug.trim()) {
-    return legacySlug.trim().toLowerCase();
-  }
-
-  const cleanId = (id || '').replace(/^drafts\./, '').replace(/[^a-zA-Z0-9]/g, '');
-  const idSuffix = cleanId ? cleanId.slice(-6).toLowerCase() : '';
-
-  if (titleEn && titleEn.trim()) {
-    const slugified = titleEn
-      .toLowerCase()
-      .trim()
-      .replace(/[^a-z0-9\s-]/g, '')
-      .replace(/\s+/g, '-')
-      .replace(/-+/g, '-')
-      .replace(/^-+|-+$/g, '');
-
-    if (slugified) {
-      return idSuffix ? `${slugified}-${idSuffix}` : slugified;
-    }
-  }
-
-  return cleanId ? `notice-${cleanId}` : 'notice';
-}
-
 export async function getNoticeBySlug(slug: string): Promise<Notice | null> {
   const notices = await getNotices();
   if (!notices || notices.length === 0) return null;
@@ -200,69 +178,6 @@ export async function getNoticeBySlug(slug: string): Promise<Notice | null> {
       return false;
     }) || null
   );
-}
-
-/**
- * Automatically generate a URL slug from the English Title (title_en)
- * slugified into lowercase words with hyphens + a short suffix from _id,
- * falling back to _id if title is missing.
- */
-export function generateEventSlug(
-  titleEn?: string,
-  id?: string,
-  legacySlug?: string
-): string {
-  if (legacySlug && legacySlug.trim()) {
-    return legacySlug.trim().toLowerCase();
-  }
-
-  const cleanId = (id || '').replace(/^drafts\./, '').replace(/[^a-zA-Z0-9]/g, '');
-  const idSuffix = cleanId ? cleanId.slice(-6).toLowerCase() : '';
-
-  if (titleEn && titleEn.trim()) {
-    const slugified = titleEn
-      .toLowerCase()
-      .trim()
-      .replace(/[^a-z0-9\s-]/g, '')
-      .replace(/\s+/g, '-')
-      .replace(/-+/g, '-')
-      .replace(/^-+|-+$/g, '');
-
-    if (slugified) {
-      return idSuffix ? `${slugified}-${idSuffix}` : slugified;
-    }
-  }
-
-  return cleanId ? `event-${cleanId}` : 'event';
-}
-
-/**
- * Automatically generate a URL slug for an Achievement from the English Title
- * (title_en) slugified into lowercase words with hyphens + a short suffix from _id,
- * falling back to _id if title is missing.
- */
-export function generateAchievementSlug(
-  titleEn?: string,
-  id?: string
-): string {
-  const cleanId = (id || '').replace(/^drafts\./, '').replace(/[^a-zA-Z0-9]/g, '');
-  const idSuffix = cleanId ? cleanId.slice(-6).toLowerCase() : '';
-
-  if (titleEn && titleEn.trim()) {
-    const slugified = titleEn
-      .toLowerCase()
-      .trim()
-      .replace(/[^a-z0-9\s-]/g, '')
-      .replace(/\s+/g, '-')
-      .replace(/-+/g, '-')
-      .replace(/^-+|-+$/g, '');
-
-    if (slugified) {
-      return idSuffix ? `${slugified}-${idSuffix}` : slugified;
-    }
-  }
-
-  return cleanId ? `achievement-${cleanId}` : 'achievement';
 }
 
 /**
