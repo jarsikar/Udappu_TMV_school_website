@@ -103,6 +103,7 @@ export const translations = {
     footerSchoolHours: "பாடசாலை நேரம்: திங்கள் - வெள்ளி (காலை 7.30 - பிற்பகல் 1.30)",
     footerAdminLink: "ஆசிரியர் & நிர்வாக நுழைவு (Staff CMS)",
     footerCopyright: "© 2026 பு/உடப்பு தமிழ் மகா வித்தியாலயம். அனைத்து உரிமைகளும் பாதுகாக்கப்பட்டவை.",
+    footerCredit: "வடிவமைப்பு & உருவாக்கம்:",
     footerMotto: "« ஓது - உணர் - ஒழுகு »",
 
     // Sub-Pages: About
@@ -290,6 +291,7 @@ export const translations = {
     footerSchoolHours: "School Hours: Monday - Friday (7:30 AM - 1:30 PM)",
     footerAdminLink: "Staff CMS Portal (Admin)",
     footerCopyright: "© 2026 P/Udappu Tamil Maha Vidyalayam. All Rights Reserved.",
+    footerCredit: "Designed & Developed by",
     footerMotto: "« Learn • Realize • Practice »",
 
     // Sub-Pages: About

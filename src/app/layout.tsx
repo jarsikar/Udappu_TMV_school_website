@@ -12,6 +12,8 @@ export const metadata: Metadata = {
   title: "பு/உடப்பு தமிழ் மகா வித்தியாலயம் | P/Udappu Tamil Maha Vidyalayam",
   description:
     "Official Website of P/Udappu Tamil Maha Vidyalayam, Udappu. ஓது • உணர் • ஒழுகு | Learn • Realize • Practice. 123+ Years of Educational Legacy Since 1903. பு/உடப்பு தமிழ் மகா வித்தியாலயம் உத்தியோகபூர்வ இணையத்தளம்.",
+  authors: [{ name: "N. Jarsikar", url: "https://www.linkedin.com/in/jarsikar-nallavairan-9448753a5" }],
+  creator: "N. Jarsikar",
   alternates: {
     canonical: "/",
   },

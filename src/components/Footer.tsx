@@ -203,9 +203,22 @@ export function Footer() {
         </div>
 
         {/* Bottom Bar */}
-        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-400 gap-4">
-          <p>{t('footerCopyright')}</p>
-          <div className="flex items-center gap-4 text-amber-200/70">
+        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
+          <div className="flex flex-col items-center sm:items-start gap-1 text-center sm:text-left">
+            <p>{t('footerCopyright')}</p>
+            <p className="text-xs text-slate-400/75">
+              {t('footerCredit')}{' '}
+              <a
+                href="https://www.linkedin.com/in/jarsikar-nallavairan-9448753a5"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-slate-300/85 hover:text-amber-300 underline-offset-2 hover:underline transition-colors"
+              >
+                {language === 'ta' ? 'ந. ஜர்சிகர்' : 'N. Jarsikar'}
+              </a>
+            </p>
+          </div>
+          <div className="flex items-center gap-4 text-amber-200/70 shrink-0">
             <span>{t('footerMotto')}</span>
             <span>•</span>
             <Link href="/admin" className="hover:text-amber-300 transition-colors">
