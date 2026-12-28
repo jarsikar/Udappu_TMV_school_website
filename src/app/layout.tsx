@@ -38,10 +38,6 @@ export const metadata: Metadata = {
       "Official Website of P/Udappu Tamil Maha Vidyalayam, Udappu. ஓது • உணர் • ஒழுகு | Learn • Realize • Practice. 123+ Years of Educational Legacy Since 1903.",
     images: ["/hero-entrance.png"],
   },
-  icons: {
-    icon: "/logo.png",
-    apple: "/logo.png",
-  },
   keywords: [
     "P/Udappu Tamil Maha Vidyalayam",
     "Udappu TMV",
